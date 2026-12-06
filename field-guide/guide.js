@@ -63,23 +63,26 @@ const FG = {
 /* ---------- photo slots ----------
    When Nora's own photos arrive in photos/, put the filename next to its slot here
    and that frame fills in. Until then each frame says the evidence is still pending. */
+/* each slot: [file, photographer (Unsplash), which part of the picture to keep in the frame, keep its own colours?] */
 const PHOTOS = {
-  cover: "",        /* woods at dusk */
-  gate: "",         /* a dark doorway or shed */
-  lights: "",       /* christmas lights on a wall */
-  tracks: "",       /* a footprint in mud or snow */
-  bike: "",         /* a bike on its side */
-  vines: "",        /* ivy on a fence */
-  lamp: "",         /* a street lamp in fog */
-  torch: "",        /* a torch beam down a hallway */
-  drawing: "",      /* Nora's own drawing of a creature */
+  cover: ["cover.jpg", "Marvin Zettl"],
+  gate: ["gate.jpg", "Roger Starnes Sr"],
+  lights: ["lights.jpg", "Karan Nagpal"],
+  tracks: ["tracks.jpg", "Lydia Verbeke"],
+  footprints: ["footprints.jpg", "Anna Keibalo", "", true],  /* Nora asked for red skin, vines and cracks — keep the red */
+  bats: ["bats.jpg", "Zoha Gohar"],
+  storm: ["storm.jpg", "Felix Mittermeier"],
+  bike: ["bike.jpg", "Galen Crout"],
+  vines: ["vines.jpg", "Ed Stone"],
+  lamp: ["lamp.jpg", "Adrian Mag", "50% 30%"],
 };
 function photoFrame(slot, caption, tilt) {
-  const file = PHOTOS[slot];
+  const [file, by, pos, keep] = Array.isArray(PHOTOS[slot]) ? PHOTOS[slot] : [PHOTOS[slot]];
   return `<div class="photo" style="--tilt:${tilt == null ? -2 : tilt}deg">
     <span class="tape"></span>
     <div class="frame">${file
-      ? `<img src="photos/${file}" alt="${caption}">`
+      ? `<img src="photos/${file}" alt="${caption}"${keep ? ` class="keep"` : ""}${pos ? ` style="object-position:${pos}"` : ""}>` +
+        (by ? `<span class="by">photo: ${by} / Unsplash</span>` : "")
       : `<div class="missing">EVIDENCE<br>PENDING<br><span style="font-size:.7rem;opacity:.7">photo not yet taken</span></div>`}</div>
     <div class="cap">${caption}</div>
   </div>`;

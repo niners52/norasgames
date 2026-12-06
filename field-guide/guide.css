@@ -150,6 +150,9 @@ footer a { color: #b7c3d1; }
     radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .75)),
     repeating-radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px);
 }
+.photo img.keep { filter: contrast(1.1) brightness(.9); }
+.photo .by { position: absolute; right: 5px; bottom: 3px; z-index: 1; font-family: "Special Elite", "Courier New", monospace;
+  font-size: .55rem; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 2px #000; }
 .photo .missing { font-family: "Special Elite", "Courier New", monospace; color: #8fa0b3; font-size: .82rem;
   letter-spacing: 2px; padding: 10px; line-height: 1.5; }
 .photo .cap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center;

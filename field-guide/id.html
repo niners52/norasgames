@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Agent ID · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪪</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .maker { grid-template-columns: 1fr; } }
+  label.f { display: block; font-family: "Special Elite", "Courier New", monospace; font-size: .8rem; letter-spacing: 1.4px;
+            margin: 12px 0 4px; color: var(--ink2); }
+  .maker input[type=text], .maker select { width: 100%; font: 1rem "Lora", Georgia, serif; padding: 8px 10px;
+            border: 2px solid var(--ink); border-radius: 4px; background: rgba(255, 255, 255, .5); color: var(--ink); }
+  .faces { display: flex; flex-wrap: wrap; gap: 6px; }
+  .faces button { font-size: 1.4rem; padding: 4px 8px; background: rgba(255, 255, 255, .4); color: var(--ink); line-height: 1.2; }
+  .faces button.on { background: var(--ink); color: var(--paper); }
+  .faces button.drawit { font-size: .8rem; }
+  .ranks { list-style: none; padding: 0; margin: 4px 0 0; }
+  .ranks li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed rgba(38, 32, 25, .3);
+              font-size: .92rem; }
+  .ranks li .ic { width: 22px; text-align: center; }
+  .ranks li.locked { color: var(--ink2); }
+  .ranks li b { font-family: "Special Elite", "Courier New", monospace; font-weight: 400; min-width: 110px; }
+  .ranks a { color: var(--red); }
+
+  /* ---------- the card itself: real bank-card size when printed ---------- */
+  .cards { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .card { width: 85.6mm; height: 54mm; border-radius: 3.2mm; position: relative; overflow: hidden; color: #e6ecf3;
+          font-family: "Special Elite", "Courier New", monospace; zoom: 1.6;
+          background:
+            radial-gradient(ellipse at 85% 0%, rgba(179, 18, 26, .45), transparent 55%),
+            radial-gradient(ellipse at 0% 100%, rgba(138, 180, 255, .18), transparent 50%),
+            linear-gradient(160deg, #222b36, #0d1116);
+          box-shadow: 0 10px 24px rgba(0, 0, 0, .5); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media (max-width: 520px) { .card { zoom: 1.1; } }
+  .card .hd { position: absolute; left: 4mm; right: 4mm; top: 3mm; display: flex; justify-content: space-between;
+              font-size: 2.1mm; letter-spacing: .5mm; color: #9fb0c4; }
+  .card .hd b { color: #e0353c; font-weight: 400; }
+  .card .stripe { position: absolute; left: 0; right: 0; top: 8mm; height: 1.4mm; background: #b3121a; }
+  .card .face { position: absolute; left: 4mm; top: 12mm; width: 20mm; height: 25mm; border: .4mm solid #9fb0c4;
+                background: #e8e1cf; display: flex; align-items: center; justify-content: center; font-size: 12mm;
+                filter: grayscale(.3); }
+  .card .face.blank { background: #e8e1cf repeating-linear-gradient(0deg, transparent 0 3mm, rgba(38, 32, 25, .07) 3mm 3.2mm);
+                      font-size: 2mm; color: #5a4f40; text-align: center; padding: 1mm; filter: none; }
+  .card .info { position: absolute; left: 27mm; top: 11.5mm; right: 4mm; font-size: 2mm; line-height: 1.25; }
+  .card .info .k { color: #9fb0c4; font-size: 1.6mm; letter-spacing: .35mm; margin-top: 1.2mm; }
+  .card .info .v { font-size: 2.9mm; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .info .v.name { font-family: "Caveat", cursive; font-size: 5mm; line-height: 1; }
+  .card .lvl { display: inline-flex; gap: .8mm; vertical-align: middle; }
+  .card .lvl i { width: 2mm; height: 2mm; border-radius: 50%; border: .3mm solid #9fb0c4; }
+  .card .lvl i.on { background: #e0353c; border-color: #e0353c; }
+  .card .bar { position: absolute; left: 4mm; bottom: 3mm; height: 7mm; width: 40mm; }
+  .card .num { position: absolute; right: 4mm; bottom: 3.3mm; font-size: 2.3mm; letter-spacing: .4mm; color: #9fb0c4; }
+  .card .stampc { position: absolute; right: 5mm; top: 29mm; color: #e0353c; border: .5mm solid #e0353c; border-radius: 1mm;
+                  font-size: 2.2mm; letter-spacing: .5mm; padding: .5mm 1.5mm; transform: rotate(-8deg); opacity: .85; }
+  .card.back .txt { position: absolute; left: 5mm; right: 5mm; top: 12mm; font-family: "Lora", Georgia, serif;
+                    font-size: 2.3mm; line-height: 1.45; color: #dfe6ee; }
+  .card.back .txt b { font-family: "Special Elite", monospace; font-weight: 400; color: #e0353c; letter-spacing: .3mm; }
+  .card.back .sig { position: absolute; left: 5mm; right: 5mm; bottom: 4mm; border-top: .3mm solid #9fb0c4; padding-top: .8mm;
+                    font-size: 1.7mm; letter-spacing: .4mm; color: #9fb0c4; }
+  .cut { font-family: "Caveat", cursive; color: var(--ink2); font-size: 1.1rem; text-align: center; }
+
+  @media print {
+    body * { visibility: hidden; }
+    .cards, .cards * { visibility: visible; }
+    .cards { position: absolute; left: 15mm; top: 15mm; align-items: flex-start; gap: 0; }
+    .card { zoom: 1; box-shadow: none; outline: .2mm dashed #999; outline-offset: 0; margin-bottom: 0; }
+    .cut { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="howto.html">How to Use</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+    <a href="spot.html">🔍 Spot It</a>
+    <a href="test.html">⏱️ 10-Second Test</a>
+    <a href="ink.html">🔦 Secret Page</a>
+    <a href="id.html">🪪 Agent ID</a>
+    <a href="book.html">🖨️ Print the Book</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">for people who've read the guide</p>
+  <h1 class="big">Field Agent<br><span style="font-size:.6em">ID Card</span></h1>
+  <p class="lede">Make your card, earn your ranks, then print it at real size, cut it out, fold it in half and keep it
+    in your pocket.</p>
+
+  <section class="page">
+    <span class="pin"></span>
+    <div class="inset maker">
+      <div>
+        <h2>Your details</h2>
+        <label class="f" for="nm">AGENT NAME</label>
+        <input type="text" id="nm" maxlength="22" placeholder="your name or a code name">
+        <label class="f">PHOTO</label>
+        <div class="faces" id="faces"></div>
+        <label class="f" for="sp">SPECIALITY</label>
+        <select id="sp">
+          <option>Tracks &amp; signs</option><option>Radios &amp; static</option><option>Maps &amp; routes</option>
+          <option>Lights &amp; codes</option><option>Getting people home</option><option>Staying very quiet</option>
+          <option>Noticing things</option>
+        </select>
+        <label class="f" for="rk">RANK</label>
+        <select id="rk"></select>
+        <h3>How to earn ranks</h3>
+        <ul class="ranks" id="ranks"></ul>
+        <div class="row noprint">
+          <button id="print">🖨️ Print my card</button>
+        </div>
+      </div>
+      <div>
+        <div class="cards" id="cards"></div>
+        <p class="cut">print it, cut round the dotted line, and fold it in the middle so the back is on the back</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+/* ---------- ranks, earned by doing things in the guide ---------- */
+const kit = FG.get("kit", {}), journal = FG.get("journal", []), spot = FG.get("spot", {});
+const packedAll = ["torch", "batteries", "walkie", "rope", "chalk", "scarf", "coat", "map", "snacks", "whistle", "song", "friend"]
+  .every(k => kit[k]);
+const RANKS = [
+  { n: "Trainee", ic: "🎒", how: "Everyone starts here.", got: true },
+  { n: "Field Agent", ic: "🔦", how: `Pack every item in the <a href="kit.html">Survival Kit</a>.`, got: packedAll },
+  { n: "Spotter", ic: "🔍", how: `Find every difference in <a href="spot.html">Spot It</a>.`, got: !!spot.cleared },
+  { n: "Recorder", ic: "🗒️", how: `Write 3 sightings in <a href="journal.html">Your Journal</a> (${Math.min(journal.length, 3)} of 3).`,
+    got: journal.length >= 3 },
+];
+RANKS.push({ n: "Senior Agent", ic: "⭐", how: "Earn all the ranks above.", got: RANKS.every(r => r.got) });
+const earned = RANKS.filter(r => r.got);
+
+document.getElementById("ranks").innerHTML = RANKS.map(r => `
+  <li class="${r.got ? "" : "locked"}"><span class="ic">${r.got ? r.ic : "🔒"}</span><b>${r.n}</b><span>${r.how}</span></li>`).join("");
+
+/* ---------- the saved card ---------- */
+const FACES = ["🦊", "🐺", "🦉", "🐱", "🐶", "🦇", "🐸", "🐻", "🐼", "🦝", "🐰", "🦁"];
+const hell = (() => { try { const h = JSON.parse(localStorage.getItem("stHellfire") || "null"); return h && h.name || ""; } catch (e) { return ""; } })();
+const me = Object.assign({ name: hell, face: "🦉", spec: "Noticing things", rank: earned[earned.length - 1].n }, FG.get("agent", {}));
+if (!earned.some(r => r.n === me.rank)) me.rank = earned[earned.length - 1].n;
+
+const nm = document.getElementById("nm"), sp = document.getElementById("sp"), rk = document.getElementById("rk");
+nm.value = me.name; sp.value = me.spec;
+rk.innerHTML = earned.map(r => `<option>${r.n}</option>`).join("");
+rk.value = me.rank;
+const faces = document.getElementById("faces");
+faces.innerHTML = FACES.map(f => `<button type="button" data-f="${f}">${f}</button>`).join("") +
+  `<button type="button" class="drawit" data-f="">✏️ I'll draw<br>it myself</button>`;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function barcode(seed) {
+  /* real barcodes alternate bar, gap, bar, gap — only the widths change */
+  let x = seed || 1, bars = "", pos = 0, on = true;
+  while (pos < 150) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const w = 1 + (x >>> 24) % 3;
+    if (on) bars += `<rect x="${pos}" y="0" width="${w}" height="26" fill="#e6ecf3"/>`;
+    pos += w; on = !on;
+  }
+  return `<svg class="bar" viewBox="0 0 150 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${bars}</svg>`;
+}
+
+function paint() {
+  faces.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === me.face));
+  const h = hash((me.name || "agent").toLowerCase());
+  const num = `UD-${String(h % 10000).padStart(4, "0")}-${String.fromCharCode(65 + h % 26)}${String.fromCharCode(65 + (h >>> 5) % 26)}`;
+  const level = RANKS.findIndex(r => r.n === me.rank) + 1;
+  const today = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  document.getElementById("cards").innerHTML = `
+    <div class="card">
+      <div class="hd"><span>UPSIDE DOWN FIELD SERVICE</span><b>AGENT</b></div>
+      <div class="stripe"></div>
+      <div class="face ${me.face ? "" : "blank"}">${me.face || "draw<br>yourself<br>here"}</div>
+      <div class="info">
+        <div class="k">NAME</div><div class="v name">${esc(me.name) || "&nbsp;"}</div>
+        <div class="k">RANK</div><div class="v">${esc(me.rank)}</div>
+        <div class="k">SPECIALITY</div><div class="v">${esc(me.spec)}</div>
+        <div class="k">CLEARANCE</div><div class="v"><span class="lvl">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= level ? "on" : ""}"></i>`).join("")}</span></div>
+      </div>
+      <div class="stampc">READ THE GUIDE</div>
+      ${barcode(h)}
+      <div class="num">${num}</div>
+    </div>
+    <div class="card back">
+      <div class="hd"><span>IF FOUND</span><b>${num}</b></div>
+      <div class="stripe"></div>
+      <div class="txt">
+        This agent has read the field guide and knows the rules.<br>
+        <b>IN AN EMERGENCY:</b> never go alone · flickering lights mean something is close · don't touch the vines ·
+        keep your song close · friends don't leave friends there.<br>
+        Issued ${today}. <b>Expires:</b> never. You can't unknow it.
+      </div>
+      <div class="sig">AGENT'S SIGNATURE</div>
+    </div>`;
+  FG.set("agent", me);
+}
+
+nm.addEventListener("input", () => { me.name = nm.value.trim(); paint(); });
+sp.addEventListener("change", () => { me.spec = sp.value; paint(); pageTurn(); });
+rk.addEventListener("change", () => { me.rank = rk.value; paint(); pageTurn(); });
+faces.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  me.face = b.dataset.f; tone(620, .06, "triangle"); paint();
+});
+document.getElementById("print").onclick = () => window.print();
+paint();
+</script>
+</body>
+</html>

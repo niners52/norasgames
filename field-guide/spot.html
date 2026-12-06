@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Difference · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+  .pair.tall { max-width: 640px; margin-left: auto; margin-right: auto; }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+  .side { position: relative; }
+  .side b { display: block; font-family: "Special Elite", "Courier New", monospace; font-weight: 400; font-size: .8rem;
+            letter-spacing: 2px; margin-bottom: 4px; }
+  .side.other b { color: var(--red); }
+  .pic { position: relative; cursor: crosshair; background: #f4f0e6; padding: 8px; box-shadow: 0 8px 18px rgba(0, 0, 0, .35); }
+  .pic canvas { display: block; width: 100%; height: auto;
+                filter: saturate(.8) contrast(1.08) brightness(.92); }
+  .ring { position: absolute; border: 3px solid var(--red); border-radius: 50%; transform: translate(-50%, -50%);
+          pointer-events: none; animation: pop .35s ease-out; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+  .ring.hint { border-style: dashed; border-color: #f2c94c; animation: pulse 1s ease-in-out 3; }
+  .miss { position: absolute; transform: translate(-50%, -50%); color: #ff5a5a; font: 700 1.6rem "Special Elite", monospace;
+          pointer-events: none; animation: fade 0.8s forwards; text-shadow: 0 1px 3px #000; }
+  @keyframes pop { from { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+  @keyframes pulse { 50% { transform: translate(-50%, -50%) scale(1.25); } }
+  @keyframes fade { to { opacity: 0; transform: translate(-50%, -90%); } }
+  .score { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); }
+  .dots i.on { background: var(--red); border-color: var(--red); }
+  .rounds { font-family: "Special Elite", "Courier New", monospace; font-size: .85rem; color: var(--ink2); }
+  .done { text-align: center; padding: 10px 0; }
+  .done .stamp { font-size: 1.4rem; margin: 10px 0 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="howto.html">How to Use</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+    <a href="spot.html">🔍 Spot It</a>
+    <a href="test.html">⏱️ 10-Second Test</a>
+    <a href="ink.html">🔦 Secret Page</a>
+    <a href="id.html">🪪 Agent ID</a>
+    <a href="book.html">🖨️ Print the Book</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">field test one</p>
+  <h1 class="big">Spot the<br><span style="font-size:.6em">Difference</span></h1>
+  <p class="lede">The other side is a copy of here, but it's never a perfect copy. Every picture has five things that
+    are wrong. Tap them on either picture.</p>
+
+  <section class="page">
+    <span class="pin"></span>
+    <div class="inset" id="game"></div>
+  </section>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+/* Each round is one of the guide's photos. The right-hand copy is drawn with five changes.
+   Every position is a fraction of the picture's width (x) and height (y), so it works at any size.
+     off   — a light goes dark            tint  — something changes colour
+     clone — copy a patch over a spot     eyes  — two red eyes in the dark
+     vine  — a vine that wasn't there     crack — a crack that wasn't there         */
+const ROUNDS = [
+  { photo: "lights", title: "The jar lights", diffs: [
+    { t: "off", x: .86, y: .358, r: .06 },
+    { t: "tint", x: .345, y: .355, r: .045, c: "#ff2020" },
+    { t: "clone", x: .62, y: .78, r: .06, fx: .495, fy: .27 },
+    { t: "eyes", x: .5, y: .86 },
+    { t: "vine", pts: [[.6, .64], [.65, .56], [.7, .62], [.76, .55]], x: .68, y: .59 },
+  ] },
+  { photo: "gate", title: "The shed", diffs: [
+    { t: "tint", x: .368, y: .62, r: .05, c: "#d01818" },
+    { t: "eyes", x: .335, y: .79 },
+    { t: "vine", pts: [[.4, .26], [.45, .34], [.5, .37], [.56, .35]], x: .48, y: .34 },
+    { t: "clone", x: .79, y: .27, r: .035, fx: .82, fy: .4 },
+    { t: "crack", x: .55, y: .72, ang: 1.4, len: 14 },
+  ] },
+  { photo: "lamp", title: "The lamp in the fog", tall: true, diffs: [
+    { t: "tint", x: .415, y: .395, r: .075, c: "#ff1a1a" },
+    { t: "eyes", x: .78, y: .56 },
+    { t: "vine", pts: [[.2, .8], [.35, .77], [.5, .8], [.65, .78]], x: .43, y: .785 },
+    { t: "clone", x: .75, y: .26, r: .07, fx: .255, fy: .265 },
+    { t: "crack", x: .55, y: .67, ang: -.3, len: 16 },
+  ] },
+  { photo: "bike", title: "The bike nobody claimed", diffs: [
+    { t: "clone", x: .587, y: .045, r: .035, fx: .65, fy: .14 },
+    { t: "tint", x: .6, y: .55, r: .09, c: "#e01a1a" },
+    { t: "eyes", x: .15, y: .2 },
+    { t: "vine", pts: [[.08, .88], [.2, .84], [.32, .87], [.42, .83]], x: .25, y: .855 },
+    { t: "clone", x: .935, y: .295, r: .035, fx: .935, fy: .4 },
+  ] },
+];
+
+/* a little repeatable randomness so cracks look the same every time */
+function seeded(n) { return () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; }
+
+function drawDiff(x, d, W, H, img) {
+  const X = v => v * W, Y = v => v * H;
+  x.save();
+  if (d.t === "off") {
+    /* in fog, the light fades into the fog colour instead of going black */
+    let col = "8,8,12";
+    if (d.sx != null) { const p = x.getImageData(X(d.sx), Y(d.sy), 1, 1).data; col = `${p[0]},${p[1]},${p[2]}`; }
+    const g = x.createRadialGradient(X(d.x), Y(d.y), 0, X(d.x), Y(d.y), d.r * W * 1.6);
+    g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(.6, `rgba(${col},.85)`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(X(d.x), Y(d.y), d.r * W * 1.6, 0, 7); x.fill();
+  } else if (d.t === "tint") {
+    x.beginPath(); x.arc(X(d.x), Y(d.y), d.r * W, 0, 7); x.clip();
+    x.globalCompositeOperation = "hue"; x.fillStyle = d.c; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = "saturation"; x.fillStyle = "#f00"; x.fillRect(0, 0, W, H);
+  } else if (d.t === "clone") {
+    /* copy a soft-edged patch, so there's no hard circle to give it away */
+    const r = d.r * W, t = document.createElement("canvas"); t.width = t.height = Math.ceil(r * 2);
+    const tx = t.getContext("2d");
+    tx.drawImage(img, X(d.fx) - r, Y(d.fy) - r, r * 2, r * 2, 0, 0, r * 2, r * 2);
+    const m = tx.createRadialGradient(r, r, r * .45, r, r, r);
+    m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)");
+    tx.globalCompositeOperation = "destination-in"; tx.fillStyle = m; tx.fillRect(0, 0, r * 2, r * 2);
+    x.drawImage(t, X(d.x) - r, Y(d.y) - r);
+  } else if (d.t === "eyes") {
+    const s = W * .013;
+    x.shadowColor = "#ff2a2a"; x.shadowBlur = s * 3; x.fillStyle = "#ff3b3b";
+    for (const dx of [-1.6, 1.6]) { x.beginPath(); x.ellipse(X(d.x) + dx * s, Y(d.y), s * .75, s * .45, 0, 0, 7); x.fill(); }
+  } else if (d.t === "vine") {
+    const p = d.pts.map(([a, b]) => [X(a), Y(b)]);
+    x.lineCap = "round"; x.lineJoin = "round";
+    for (const [w, col] of [[W * .016, "rgba(10,6,6,.97)"], [W * .005, "rgba(120,40,40,.6)"]]) {
+      x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(...p[0]);
+      for (let i = 1; i < p.length - 1; i++) x.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      x.lineTo(...p[p.length - 1]); x.stroke();
+    }
+  } else if (d.t === "crack") {
+    const rnd = seeded(Math.round(d.x * 1000 + d.y * 7));
+    const line = (px, py, ang, n, w) => {
+      for (let i = 0; i < n; i++) {
+        ang += (rnd() - .5) * .9;
+        const nx = px + Math.cos(ang) * W * .007, ny = py + Math.sin(ang) * W * .007;
+        x.strokeStyle = "rgba(12,8,8,.95)"; x.lineWidth = Math.max(.8, w * (1 - i / n)); x.lineCap = "round";
+        x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
+        if (rnd() < .15 && n > 6) line(nx, ny, ang + (rnd() - .5) * 2, n / 2, w * .6);
+        px = nx; py = ny;
+      }
+    };
+    const back = d.len * W * .0035;
+    line(X(d.x) - Math.cos(d.ang) * back, Y(d.y) - Math.sin(d.ang) * back, d.ang, d.len, W * .006);
+  }
+  x.restore();
+}
+
+const save = FG.get("spot", { round: 0, cleared: false });
+let round = Math.min(save.round, ROUNDS.length), found = [], hints = 3;
+const game = document.getElementById("game");
+
+function load(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }); }
+
+async function start() {
+  if (round >= ROUNDS.length) return finish();
+  const R = ROUNDS[round];
+  found = []; hints = 3;
+  const file = PHOTOS[R.photo][0];
+  game.innerHTML = `
+    <h2>${R.title}</h2>
+    <div class="score">
+      <span class="rounds">PICTURE ${round + 1} OF ${ROUNDS.length}</span>
+      <span class="dots" id="dots">${R.diffs.map(() => "<i></i>").join("")}</span>
+      <button class="light" id="hint">💡 Hint (3 left)</button>
+    </div>
+    <div class="pair ${R.tall ? "tall" : ""}">
+      <div class="side"><b>THIS SIDE</b><div class="pic"><canvas id="a"></canvas></div></div>
+      <div class="side other"><b>THE OTHER SIDE</b><div class="pic"><canvas id="b"></canvas></div></div>
+    </div>
+    <p class="hand" id="say" style="margin-top:12px">look carefully. take your time. nothing over there is in a hurry.</p>`;
+  const img = await load("photos/" + file);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  for (const id of ["a", "b"]) {
+    const c = document.getElementById(id); c.width = W; c.height = H;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    if (id === "b") R.diffs.forEach(d => drawDiff(x, d, W, H, img));
+    c.parentElement.addEventListener("click", e => tap(e, c));
+  }
+  document.getElementById("hint").onclick = hint;
+}
+
+function mark(d, cls) {
+  document.querySelectorAll(".pic").forEach(p => {
+    const c = p.querySelector("canvas"), el = document.createElement("div");
+    const size = Math.max(d.r || 0, .06) * 2.2 * c.clientWidth;
+    el.className = "ring " + (cls || "");
+    el.style.cssText = `left:${8 + d.x * c.clientWidth}px;top:${8 + d.y * c.clientHeight}px;width:${size}px;height:${size}px`;
+    p.appendChild(el);
+    if (cls === "hint") setTimeout(() => el.remove(), 3200);
+  });
+}
+
+function tap(e, c) {
+  const r = c.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return;
+  const R = ROUNDS[round];
+  const hit = R.diffs.findIndex((d, i) => !found.includes(i) &&
+    Math.hypot(fx - d.x, (fy - d.y) * (c.height / c.width)) < Math.max(d.r || 0, .055) * 1.15);
+  if (hit < 0) {
+    const m = document.createElement("div"); m.className = "miss"; m.textContent = "✕";
+    m.style.cssText = `left:${e.clientX - c.parentElement.getBoundingClientRect().left}px;top:${e.clientY - c.parentElement.getBoundingClientRect().top}px`;
+    c.parentElement.appendChild(m); setTimeout(() => m.remove(), 800);
+    tone(140, .15, "sawtooth", .03);
+    return;
+  }
+  found.push(hit);
+  mark(R.diffs[hit]);
+  tone(520 + found.length * 90, .12, "triangle");
+  document.querySelectorAll("#dots i").forEach((i, n) => i.classList.toggle("on", n < found.length));
+  const say = document.getElementById("say");
+  if (found.length < R.diffs.length) {
+    say.textContent = ["one. keep going.", "two. you've got the eye for this.", "three. it's getting colder in here.",
+      "four. one more."][found.length - 1];
+    return;
+  }
+  say.textContent = "all five. you'd notice if something was wrong.";
+  round++;
+  FG.set("spot", { round, cleared: round >= ROUNDS.length || save.cleared });
+  game.insertAdjacentHTML("beforeend", `<div class="row" style="justify-content:center">
+    <button id="next">${round >= ROUNDS.length ? "See your result →" : "Next picture →"}</button></div>`);
+  document.getElementById("next").onclick = () => { pageTurn(); start(); };
+}
+
+function hint() {
+  if (!hints) return;
+  const R = ROUNDS[round], left = R.diffs.findIndex((d, i) => !found.includes(i));
+  if (left < 0) return;
+  hints--;
+  document.getElementById("hint").textContent = `💡 Hint (${hints} left)`;
+  document.getElementById("hint").disabled = !hints;
+  const d = R.diffs[left];
+  mark({ x: d.x, y: d.y, r: .12 }, "hint");
+  tone(880, .1, "sine");
+}
+
+function finish() {
+  FG.set("spot", { round: ROUNDS.length, cleared: true });
+  game.innerHTML = `<div class="done">
+    <h2>Field test passed</h2>
+    <div class="stamp">CLEARED: SPOTTER</div>
+    <p>You found every difference in every picture. On the other side, that's what keeps people alive: noticing the
+      thing that isn't quite right, before it notices you.</p>
+    <p class="hand">You've earned the <b>Spotter</b> rank. It's waiting on your Field Agent ID card.</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn" href="id.html">🪪 Make my ID card</a>
+      <button class="light" id="again">Play again</button>
+    </div></div>`;
+  document.getElementById("again").onclick = () => { round = 0; FG.set("spot", { round: 0, cleared: true }); start(); };
+  for (let i = 0; i < 4; i++) setTimeout(() => tone(440 + i * 110, .2, "triangle"), i * 140);
+}
+
+start();
+</script>
+</body>
+</html>

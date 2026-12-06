@@ -8,17 +8,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="guide.css">
 <style>
-  .cover { max-width: 760px; margin: 0 auto; text-align: center; }
-  .contents { list-style: none; padding: 0; margin: 10px 0 0; }
-  .contents li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0;
-                 border-bottom: 1px dashed rgba(38, 32, 25, .3); }
-  .contents li a { font-family: "Special Elite", "Courier New", monospace; font-size: 1.12rem; color: var(--ink);
-                   text-decoration: none; }
-  .contents li a:hover { color: var(--red); }
-  .contents .num { font-family: "Special Elite", "Courier New", monospace; color: var(--red); min-width: 34px; }
-  .contents .what { margin-left: auto; color: var(--ink2); font-style: italic; font-size: .92rem; text-align: right; }
-  @media (max-width: 560px) { .contents .what { display: none; } }
-  .warning { border: 2px dashed var(--red); border-radius: 4px; padding: 12px 14px; margin-top: 16px; }
+  /* ---------- the front cover: an old cloth notebook that has been somewhere ---------- */
+  .covermain { display: flex; flex-direction: column; align-items: center; }
+  .book {
+    position: relative; width: min(500px, 94vw); aspect-ratio: 3 / 4.1; border-radius: 4px 12px 12px 4px;
+    padding: 9% 10% 8% 14%; text-align: center; color: #cfc4a8; cursor: pointer; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 22% 16%, rgba(255, 255, 255, .07), transparent 40%),
+      radial-gradient(ellipse at 80% 85%, rgba(0, 0, 0, .45), transparent 50%),
+      radial-gradient(circle at 70% 30%, rgba(120, 20, 24, .22), transparent 35%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(-45deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 6px),
+      linear-gradient(160deg, #2a3340, #151b23 70%, #10141a);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .7), inset 0 0 70px rgba(0, 0, 0, .55), inset -3px 0 0 rgba(255, 255, 255, .05);
+    transition: transform .5s ease; transform-origin: left center;
+  }
+  .book:hover { transform: perspective(1400px) rotateY(-6deg); }
+  .book.opening { transform: perspective(1400px) rotateY(-80deg); }
+  .book .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 7%;
+    background: linear-gradient(90deg, #0b0e13, #1d242e 60%, #0f1318); box-shadow: 2px 0 6px rgba(0, 0, 0, .6); }
+  .book .strap { position: absolute; right: 9%; top: 0; bottom: 0; width: 13px; background: linear-gradient(90deg, #5c0d12, #8e1218, #5c0d12);
+    box-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+  .book .edge { position: absolute; inset: 4% 5% 4% 11%; border: 2px solid rgba(207, 196, 168, .3); border-radius: 3px; pointer-events: none; }
+  .book .edge::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(207, 196, 168, .18); }
+  .book .ed { font-family: "Special Elite", "Courier New", monospace; letter-spacing: 4px; font-size: clamp(.62rem, 1.9vw, .8rem);
+    color: #a8a089; margin: 0; }
+  .book h1 { font-family: "Special Elite", "Courier New", monospace; font-weight: 400; margin: 3% 0 1%; line-height: 1;
+    font-size: clamp(2.3rem, 10vw, 4.1rem); letter-spacing: 4px; color: #ddd3b8;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .12), 0 0 24px rgba(179, 18, 26, .35); }
+  .book .rule { width: 60%; height: 2px; margin: 3% auto; background: linear-gradient(90deg, transparent, #b3121a, transparent); }
+  .book .sub { font-style: italic; font-size: clamp(.8rem, 2.3vw, .95rem); line-height: 1.5; color: #b8ae94; margin: 0 auto; max-width: 92%; }
+  .book .ph { width: 50%; margin: 5% auto 0; }
+  .book .ph .photo { width: 100%; }
+  .book .label { position: absolute; left: 18%; right: 16%; bottom: 7%; background: #e8e1cf; color: var(--ink);
+    padding: 6px 10px; border-radius: 2px; transform: rotate(-1.5deg); box-shadow: 0 3px 6px rgba(0, 0, 0, .5);
+    font-family: "Special Elite", "Courier New", monospace; font-size: .72rem; letter-spacing: 1.5px; text-align: left; }
+  .book .label .hand { font-size: 1.5rem; margin-left: 6px; }
+  .book .stampc { position: absolute; right: 13%; bottom: 15.5%; color: #e0353c; border-color: #e0353c; font-size: .72rem;
+    transform: rotate(-12deg); background: rgba(16, 20, 26, .4); }
+  .book .vines { position: absolute; left: 7%; bottom: 0; width: 55%; pointer-events: none; opacity: .85; }
+  .book .vines2 { position: absolute; right: 0; top: 0; width: 34%; pointer-events: none; opacity: .6; transform: rotate(180deg); }
+  .open { margin-top: 26px; }
+  .tip { color: #8c99a8; font-size: .85rem; margin-top: 10px; font-style: italic; }
 </style>
 </head>
 <body>
@@ -27,51 +58,37 @@
   <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
   <nav class="tabs">
     <a href="index.html">Cover</a>
+    <a href="howto.html">How to Use</a>
     <a href="gates.html">Getting There</a>
     <a href="creatures.html">Creatures</a>
     <a href="places.html">Places</a>
     <a href="kit.html">Survival Kit</a>
     <a href="journal.html">Your Journal</a>
+    <a href="spot.html">🔍 Spot It</a>
+    <a href="test.html">⏱️ 10-Second Test</a>
+    <a href="ink.html">🔦 Secret Page</a>
+    <a href="id.html">🪪 Agent ID</a>
     <a href="book.html">🖨️ Print the Book</a>
   </nav>
 </header>
 
-<main>
-  <div class="cover">
-    <p class="chapter">a field guide · second edition · do not lose this</p>
-    <h1 class="big">THE<br>UPSIDE DOWN</h1>
-    <p class="lede">Everything I learned on the other side, written down so that the next person who goes through
-      comes back.</p>
-
-    <div class="row" style="justify-content:center;margin-top:20px" id="coverphoto"></div>
+<main class="covermain">
+  <div class="book" id="book" role="link" tabindex="0" aria-label="Open the guide">
+    <div class="spine"></div>
+    <div class="edge"></div>
+    <svg class="vines" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" id="vines"></svg>
+    <svg class="vines2" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" id="vines2"></svg>
+    <div class="strap"></div>
+    <p class="ed">A FIELD GUIDE · SECOND EDITION</p>
+    <h1>THE<br>UPSIDE<br>DOWN</h1>
+    <div class="rule"></div>
+    <p class="sub">Everything I learned on the other side, written down so that the next person who goes through comes back.</p>
+    <div class="ph" id="coverphoto"></div>
+    <span class="stamp stampc">DO NOT LOSE THIS</span>
+    <div class="label">PROPERTY OF:<span class="hand" id="owner"></span></div>
   </div>
-
-  <section class="page" style="max-width:760px;margin-left:auto;margin-right:auto">
-    <span class="pin"></span>
-    <div class="inset">
-      <h2>How to use this guide</h2>
-      <p>Read it before you go. Not on the way, not when you get there — <b>before</b>. Nothing on the other side
-        waits while you look things up.</p>
-      <p>Each chapter is something I wish somebody had told me. The creature pages are the ones people skip to first.
-        Read the getting-there chapter first instead. Most people who don't come back made their mistake on the way in.</p>
-      <p class="hand">If you've found this on the floor somewhere, the person who owned it got home. Probably.</p>
-
-      <h3>Contents</h3>
-      <ul class="contents">
-        <li><span class="num">I.</span><a href="gates.html">Getting There (and Back)</a><span class="what">gates, signs, the way home</span></li>
-        <li><span class="num">II.</span><a href="creatures.html">Creatures</a><span class="what">what lives there and what stops it</span></li>
-        <li><span class="num">III.</span><a href="places.html">Places</a><span class="what">your town, but wrong</span></li>
-        <li><span class="num">IV.</span><a href="kit.html">Survival Kit &amp; Rules</a><span class="what">what to pack, what never to do</span></li>
-        <li><span class="num">V.</span><a href="journal.html">Your Field Journal</a><span class="what">write down what you see</span></li>
-      </ul>
-
-      <div class="warning">
-        <span class="stamp">WARNING</span>
-        <p style="margin-top:10px">The other side is a copy of here. Same streets, same trees, same houses.
-          That's what gets people. It looks like home, so you relax. <b>Don't.</b></p>
-      </div>
-    </div>
-  </section>
+  <a class="btn open" href="howto.html" id="open">Open the guide →</a>
+  <p class="tip">or tap the cover</p>
 </main>
 
 <footer>
@@ -82,7 +99,41 @@
 <script src="../profiles.js"></script>
 <script src="guide.js"></script>
 <script>
-  document.getElementById("coverphoto").innerHTML = photoFrame("cover", "the woods, about an hour before it went dark", -3);
+"use strict";
+document.getElementById("coverphoto").innerHTML = photoFrame("cover", "the woods", -3);
+
+/* whose guide is it? the name on their agent card, or their Hellfire card */
+const hell = (() => { try { const h = JSON.parse(localStorage.getItem("stHellfire") || "null"); return h && h.name || ""; } catch (e) { return ""; } })();
+document.getElementById("owner").textContent = (FG.get("agent", {}).name || hell || "");
+
+/* thin vines creeping in from the corners of the cover */
+function vines(seed) {
+  let n = seed;
+  const r = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  let out = "";
+  for (let v = 0; v < 6; v++) {
+    let x = 4 + r() * 40, y = 120, d = `M${x.toFixed(1)} ${y}`;
+    const steps = 4 + Math.floor(r() * 4);
+    for (let i = 0; i < steps; i++) {
+      const nx = x + 6 + r() * 28, ny = y - 8 - r() * 22;
+      d += ` Q${(x + (r() - .5) * 30).toFixed(1)} ${((y + ny) / 2).toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+      x = nx; y = ny;
+    }
+    out += `<path d="${d}" stroke="#05070a" stroke-width="${(2.6 - v * .3).toFixed(1)}" fill="none" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+document.getElementById("vines").innerHTML = vines(11);
+document.getElementById("vines2").innerHTML = vines(29);
+
+/* tap the cover and it swings open */
+const book = document.getElementById("book");
+function open() {
+  book.classList.add("opening"); pageTurn();
+  setTimeout(() => { location.href = "howto.html"; }, 450);
+}
+book.addEventListener("click", open);
+book.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
 </script>
 </body>
 </html>

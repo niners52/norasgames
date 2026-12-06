@@ -68,11 +68,16 @@
   <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
   <nav class="tabs">
     <a href="index.html">Cover</a>
+    <a href="howto.html">How to Use</a>
     <a href="gates.html">Getting There</a>
     <a href="creatures.html">Creatures</a>
     <a href="places.html">Places</a>
     <a href="kit.html">Survival Kit</a>
     <a href="journal.html">Your Journal</a>
+    <a href="spot.html">🔍 Spot It</a>
+    <a href="test.html">⏱️ 10-Second Test</a>
+    <a href="ink.html">🔦 Secret Page</a>
+    <a href="id.html">🪪 Agent ID</a>
     <a href="book.html">🖨️ Print the Book</a>
   </nav>
 </header>
@@ -137,6 +142,7 @@ async function build() {
       <h1>THE<br>UPSIDE<br>DOWN</h1>
       <p style="font-style:italic;max-width:120mm">Everything I learned on the other side, written down so that the next
         person who goes through comes back.</p>
+      <div style="width:88mm;margin-top:6mm">${photoFrame("cover", "the woods, just before dark", -3)}</div>
       <div style="margin-top:8mm"><span class="stamp">DO NOT LOSE THIS</span></div>
       <div class="owner">
         <div>THIS GUIDE BELONGS TO: &nbsp;<span class="hand" style="font-size:1.6rem">${owner}</span></div>
@@ -146,7 +152,7 @@ async function build() {
     </div>`);
 
   /* how to use it */
-  const cover = await load("index.html");
+  const cover = await load("howto.html");
   sheet(`<div class="chap">before you start</div>${grab(cover.contentDocument, "main .page")}`, "HOW TO USE THIS GUIDE");
 
   /* chapter one */

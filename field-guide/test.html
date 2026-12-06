@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 10-Second Test · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .q { font-family: "Special Elite", "Courier New", monospace; font-size: clamp(1.15rem, 3.4vw, 1.5rem); line-height: 1.4;
+       margin: 6px 0 14px; min-height: 3.2em; }
+  .timer { height: 14px; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; }
+  .timer i { display: block; height: 100%; width: 100%; background: repeating-linear-gradient(45deg, var(--red) 0 8px, #8e0e14 8px 16px);
+             transform-origin: left; }
+  .secs { font-family: "Special Elite", "Courier New", monospace; color: var(--red); font-size: 1.6rem; float: right; margin-top: -4px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } }
+  .opts button { text-align: left; background: rgba(255, 255, 255, .45); color: var(--ink); font-family: "Lora", Georgia, serif;
+                 font-size: 1rem; letter-spacing: 0; padding: 12px 14px; line-height: 1.35; }
+  .opts button:hover:not(:disabled) { background: rgba(255, 255, 255, .75); }
+  .opts button.right { background: #2f6b3a; border-color: #2f6b3a; color: #fff; opacity: 1; }
+  .opts button.wrong { background: var(--red); border-color: var(--red); color: #fff; opacity: 1; }
+  .why { margin-top: 12px; min-height: 1.6em; }
+  .meta { display: flex; justify-content: space-between; font-family: "Special Elite", "Courier New", monospace;
+          font-size: .82rem; color: var(--ink2); letter-spacing: 1px; }
+  .flicker { animation: flick .9s steps(1) 1; }
+  @keyframes flick { 0%, 20%, 45% { filter: brightness(.35); } 10%, 30%, 60%, 100% { filter: none; } }
+  .result { text-align: center; }
+  .result .big2 { font-family: "Special Elite", "Courier New", monospace; font-size: 3rem; margin: 6px 0; }
+  .result .stamp { font-size: 1.2rem; margin: 8px 0 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="howto.html">How to Use</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+    <a href="spot.html">🔍 Spot It</a>
+    <a href="test.html">⏱️ 10-Second Test</a>
+    <a href="ink.html">🔦 Secret Page</a>
+    <a href="id.html">🪪 Agent ID</a>
+    <a href="book.html">🖨️ Print the Book</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">field test two</p>
+  <h1 class="big">The 10-Second<br><span style="font-size:.6em">Test</span></h1>
+  <p class="lede">Nothing on the other side gives you time to look things up. Something happens, and you've got
+    ten seconds to pick the right rule.</p>
+
+  <section class="page" id="card">
+    <span class="pin"></span>
+    <div class="inset" id="game"></div>
+  </section>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+/* [what happens, the right answer, three wrong answers, why] — all from the guide's own rules */
+const Q = [
+  ["Your friend says: \"Let's have a quick look through the gate. Just you, I'll wait here.\"",
+   "Never go alone. Not once.", ["Go fast so it's quick", "Take a snack first", "Leave your torch behind"],
+   "Rule one. People always skip it, and it's the one that matters most."],
+  ["You're about to step through, and you realise you don't know how you'd get back.",
+   "Stop. Tie your rope on this side first.", ["Go anyway and work it out later", "Run through really fast", "Close your eyes"],
+   "Always know your way back before you take a step forward."],
+  ["The lights in your hallway start blinking on and off by themselves.",
+   "Something is close. Watch them, and tell a grown-up.", ["Change the bulbs", "Ignore it, it's just old wiring", "Turn every light off"],
+   "Flickering lights mean something is close, and sometimes someone's trying to say something."],
+  ["A thick dark vine is lying right across the path in front of you.",
+   "Step over it slowly. Don't touch it.", ["Kick it out of the way", "Cut it with scissors", "Set it on fire"],
+   "They're all one thing. Touch one and the rest know."],
+  ["Little specks of ash are drifting all around you. Some are floating up.",
+   "Cover your nose and mouth with your scarf.", ["Try to catch some", "Breathe through your mouth", "Blow them away"],
+   "The air over there gets into you. Keep it out."],
+  ["Your group wants to split up so you can search faster.",
+   "Stay together.", ["Split into pairs", "Everyone go a different way", "Send the fastest one ahead"],
+   "Splitting up is how every bad story starts."],
+  ["You told a grown-up what you saw, and they laughed.",
+   "Keep telling them until one believes you.", ["Never tell anyone again", "Go and deal with it yourself", "Pretend you made it up"],
+   "Tell a grown-up, and keep telling them."],
+  ["You can hear a clock ticking. There isn't a clock in the room.",
+   "Put your song on, loud. Right now.", ["Go and find the clock", "Count the ticks", "Lie down and rest"],
+   "Your song, your friends' voices, a happy memory held on purpose. That's what works."],
+  ["Your torch goes out. It's completely dark.",
+   "Stop moving and swap the batteries by feel.", ["Run back the way you came", "Shout for help as loud as you can", "Wait for it to come back on"],
+   "That's why you practise changing them in the dark at home."],
+  ["Something is following you, and it's getting closer.",
+   "Don't run straight. Go round things and get to a door.", ["Run in a straight line as fast as you can", "Climb a tree", "Stand very still in the open"],
+   "Round things, through gaps, under stuff. Get somewhere with a door."],
+  ["You've lost your friend somewhere on the other side.",
+   "Go back to where you were together and wait. Use your walkie.", ["Search everywhere on your own", "Go home without them", "Shout their name and run around"],
+   "Two lost people is worse than one."],
+  ["Your friend is still on the other side and it's getting dark.",
+   "Friends don't leave friends there. Get help and go back.", ["Go home and hope they're fine", "Wait until tomorrow", "Go back alone, right now"],
+   "Ever. But you go back with help — rule one still counts."],
+];
+
+const ROUNDS = 10, SECS = 10;
+const game = document.getElementById("game"), card = document.getElementById("card");
+let deck, n, score, timer, t0, answered, times;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function intro() {
+  const best = FG.get("ruletest", null);
+  game.innerHTML = `<h2>Are you ready?</h2>
+    <p>Ten things are going to happen. Each one has four choices, and only one of them is what the guide says to do.
+      You've got <b>10 seconds</b> for each. If the bar runs out, it counts as wrong.</p>
+    <p class="hand">read the Survival Kit rules first if you haven't. I'll wait. (I won't, actually. That's the point.)</p>
+    ${best ? `<p><b>Your best so far:</b> ${best} out of ${ROUNDS}</p>` : ""}
+    <div class="row"><button id="go">Start the test</button><a class="btn light" href="kit.html">Read the rules first</a></div>`;
+  document.getElementById("go").onclick = start;
+}
+
+function start() {
+  deck = shuffle(Q.slice()).slice(0, ROUNDS); n = 0; score = 0; times = [];
+  ask();
+}
+
+function ask() {
+  const [what, right, wrongs, why] = deck[n];
+  answered = false;
+  const opts = shuffle([right, ...wrongs]);
+  game.innerHTML = `
+    <div class="meta"><span>QUESTION ${n + 1} OF ${ROUNDS}</span><span>RIGHT SO FAR: ${score}</span></div>
+    <span class="secs" id="secs">${SECS}</span>
+    <p class="q">${what}</p>
+    <div class="timer"><i id="bar"></i></div>
+    <div class="opts">${opts.map(o => `<button data-o="${o.replace(/"/g, "&quot;")}">${o}</button>`).join("")}</div>
+    <p class="why hand" id="why"></p>`;
+  card.classList.remove("flicker"); void card.offsetWidth; card.classList.add("flicker");
+  tone(90, .25, "sawtooth", .03);
+  game.querySelector(".opts").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (b && !answered) pick(b.dataset.o);
+  });
+  t0 = performance.now();
+  cancelAnimationFrame(timer);
+  (function tick() {
+    const left = Math.max(0, SECS - (performance.now() - t0) / 1000);
+    document.getElementById("bar").style.transform = `scaleX(${left / SECS})`;
+    const s = Math.ceil(left);
+    const el = document.getElementById("secs");
+    if (el.textContent !== String(s)) { el.textContent = s; if (s <= 3 && s > 0) tone(880, .05, "square", .02); }
+    if (left <= 0) return pick(null);
+    timer = requestAnimationFrame(tick);
+  })();
+}
+
+function pick(choice) {
+  if (answered) return;
+  answered = true;
+  cancelAnimationFrame(timer);
+  const [, right, , why] = deck[n];
+  const ok = choice === right;
+  if (ok) { score++; times.push((performance.now() - t0) / 1000); }
+  game.querySelectorAll(".opts button").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.o === right) b.classList.add("right");
+    else if (b.dataset.o === choice) b.classList.add("wrong");
+  });
+  document.getElementById("why").innerHTML = (ok ? "✓ right. " : choice === null ? "✕ too slow. " : "✕ not that one. ") + why;
+  ok ? tone(660, .12, "triangle") : tone(150, .3, "sawtooth", .04);
+  game.insertAdjacentHTML("beforeend", `<div class="row"><button id="next">${n + 1 < ROUNDS ? "Next →" : "See how you did →"}</button></div>`);
+  document.getElementById("next").onclick = () => { pageTurn(); n++; n < ROUNDS ? ask() : finish(); };
+}
+
+function finish() {
+  const best = Math.max(score, FG.get("ruletest", 0) || 0);
+  FG.set("ruletest", best);
+  const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : null;
+  const [stamp, say] =
+    score === ROUNDS ? ["READY", "Every single one. You'd come back. You'd bring people back, too."] :
+    score >= 8 ? ["NEARLY READY", "Very close. Read the rules once more and you'll have every one."] :
+    score >= 5 ? ["NOT YET", "You know some of it. Over there, \"some of it\" isn't enough. Read the kit page again."] :
+                 ["STAY HOME", "Don't go anywhere near a gate yet. Read the guide from the start — it's what it's for."];
+  game.innerHTML = `<div class="result">
+    <h2>Test over</h2>
+    <div class="big2">${score} / ${ROUNDS}</div>
+    ${avg ? `<p>Your right answers took <b>${avg} seconds</b> on average.</p>` : ""}
+    <div class="stamp">${stamp}</div>
+    <p>${say}</p>
+    <p class="hand">best score: ${best} out of ${ROUNDS}</p>
+    <div class="row" style="justify-content:center"><button id="again">Try again</button>
+      <a class="btn light" href="kit.html">Read the rules</a></div></div>`;
+  document.getElementById("again").onclick = start;
+  if (score === ROUNDS) for (let i = 0; i < 4; i++) setTimeout(() => tone(440 + i * 110, .2, "triangle"), i * 140);
+}
+
+intro();
+</script>
+</body>
+</html>
