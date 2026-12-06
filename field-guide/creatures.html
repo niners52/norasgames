@@ -34,6 +34,7 @@
     <a href="places.html">Places</a>
     <a href="kit.html">Survival Kit</a>
     <a href="journal.html">Your Journal</a>
+    <a href="book.html">🖨️ Print the Book</a>
   </nav>
 </header>
 
@@ -194,6 +195,7 @@ function show(id) {
 document.getElementById("picker").addEventListener("click", e => {
   const b = e.target.closest("button"); if (b) show(b.dataset.id);
 });
+window.C = C;
 show(cur);
 </script>
 </body>

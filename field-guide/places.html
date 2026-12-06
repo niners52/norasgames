@@ -35,6 +35,7 @@
     <a href="places.html">Places</a>
     <a href="kit.html">Survival Kit</a>
     <a href="journal.html">Your Journal</a>
+    <a href="book.html">🖨️ Print the Book</a>
   </nav>
 </header>
 
@@ -132,6 +133,7 @@ document.getElementById("map").innerHTML = `
   <text x="796" y="30" text-anchor="end" font-family="Special Elite, monospace" font-size="13" fill="${K}">N ↑</text>
 </svg>`;
 
+window.SPOTS = SPOTS;
 const card = document.getElementById("placecard");
 document.getElementById("map").addEventListener("click", e => {
   const g = e.target.closest(".spot"); if (!g) return;

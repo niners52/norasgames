@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print the Book · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖨️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  /* ---------- on screen: the sheets stacked like a pile of paper ---------- */
+  .toolbar { max-width: 820px; margin: 0 auto; text-align: center; }
+  .toolbar p { color: #b7c3d1; }
+  #book { max-width: 820px; margin: 18px auto 0; }
+  .sheet { position: relative; background: #fbf8f1; color: var(--ink); padding: 18mm 16mm; margin-bottom: 18px;
+           min-height: 270mm; box-shadow: 0 14px 34px rgba(0, 0, 0, .55); overflow: hidden; }
+  .sheet .page { margin-top: 0; box-shadow: none; background: transparent; padding: 0; }
+  .sheet .page::before { display: none; }
+  .sheet .pin, .sheet .noprint, .sheet .picker, .sheet button { display: none !important; }
+  .sheet .inset { padding-left: 0; }
+  .pageno { position: absolute; bottom: 9mm; left: 0; right: 0; text-align: center;
+            font-family: "Special Elite", monospace; font-size: .8rem; color: var(--ink2); }
+  .running { position: absolute; top: 8mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between;
+             font-family: "Special Elite", monospace; font-size: .7rem; letter-spacing: 2px; color: var(--ink2);
+             border-bottom: 1px solid rgba(38, 32, 25, .25); padding-bottom: 3px; }
+  .chap { font-family: "Special Elite", monospace; letter-spacing: 3px; text-transform: uppercase; color: var(--red);
+          font-size: .8rem; margin-bottom: 4px; }
+  .sheet h1 { font-family: "Special Elite", monospace; font-weight: 400; font-size: 2rem; margin: 0 0 10px; }
+
+  /* the cover */
+  .cover2 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            border: 6px double var(--ink); min-height: 230mm; padding: 14mm; }
+  .cover2 h1 { font-size: 3.4rem; line-height: 1.05; letter-spacing: 3px; margin: 8px 0; }
+  .owner { margin-top: 14mm; font-family: "Special Elite", monospace; font-size: 1rem; width: 100%; text-align: left; }
+  .owner div { border-bottom: 1px solid var(--ink); height: 11mm; margin-bottom: 4mm; display: flex; align-items: flex-end; }
+
+  /* places list */
+  .placelist .pl { padding: 6px 0; border-bottom: 1px dashed rgba(38, 32, 25, .3); break-inside: avoid; }
+  .placelist b { font-family: "Special Elite", monospace; }
+
+  /* kit with empty boxes to tick by hand */
+  .handbox { list-style: none; padding: 0; columns: 2; column-gap: 10mm; }
+  .handbox li { break-inside: avoid; display: flex; gap: 8px; padding: 5px 0; }
+  .handbox li::before { content: ""; flex: 0 0 auto; width: 15px; height: 15px; border: 2px solid var(--ink); margin-top: 4px; }
+
+  /* blank journal pages */
+  .jentry { border: 1px solid rgba(38, 32, 25, .5); padding: 8px 10px; margin-bottom: 8mm; break-inside: avoid; }
+  .jentry .lbls { display: flex; gap: 10mm; font-family: "Special Elite", monospace; font-size: .78rem; }
+  .jentry .lines { height: 42mm; background: repeating-linear-gradient(#fff0 0 8.4mm, rgba(38, 32, 25, .35) 8.4mm 8.6mm); margin-top: 4px; }
+  .jentry .lvl { display: flex; gap: 6px; align-items: center; font-family: "Special Elite", monospace; font-size: .78rem; margin-top: 4px; }
+  .jentry .lvl i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); }
+
+  .loading { text-align: center; color: #b7c3d1; font-family: "Special Elite", monospace; }
+
+  /* ---------- on paper ---------- */
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    .toolbar { display: none !important; }
+    #book { max-width: none; margin: 0; }
+    .sheet { box-shadow: none; margin: 0; min-height: 297mm; height: 297mm; break-after: page; background: #fff; }
+    .sheet:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+    <a href="book.html">🖨️ Print the Book</a>
+  </nav>
+</header>
+
+<main>
+  <div class="toolbar">
+    <p class="chapter">the paper edition</p>
+    <h1 class="big" style="font-size:clamp(1.8rem,6vw,3rem)">Print the Book</h1>
+    <p>The whole field guide on real paper — cover, every chapter, every creature, the map, the kit list with boxes to tick
+      by hand, and blank journal pages at the back.</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn dark" id="printbook" disabled>⏳ Putting it together…</button>
+    </div>
+    <p style="font-size:.88rem;margin-top:10px">📎 <b>To make a small booklet:</b> in the print settings choose
+      <b>2 pages per sheet</b> and print on both sides, then fold the pile in half and staple the spine.</p>
+  </div>
+
+  <div id="book"><p class="loading">Collecting the pages…</p></div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+/* Open every chapter in an invisible frame, let it draw itself, then copy its pages
+   into numbered sheets. That way the book always matches the website exactly. */
+const book = document.getElementById("book");
+let pageNo = 0;
+const owner = (() => { try { const h = JSON.parse(localStorage.getItem("stHellfire") || "null"); return h && h.name ? h.name : ""; } catch (e) { return ""; } })();
+
+function load(src) {
+  return new Promise(res => {
+    const f = document.createElement("iframe");
+    f.style.cssText = "position:absolute;width:900px;height:1200px;left:-9999px;top:0;visibility:hidden";
+    f.src = src;
+    f.onload = () => setTimeout(() => res(f), 350);
+    document.body.appendChild(f);
+  });
+}
+function sheet(inner, running) {
+  pageNo++;
+  const s = document.createElement("section");
+  s.className = "sheet";
+  s.innerHTML = (running ? `<div class="running"><span>THE UPSIDE DOWN · A FIELD GUIDE</span><span>${running}</span></div>` : "") +
+    inner + (pageNo > 1 ? `<div class="pageno">— ${pageNo} —</div>` : "");
+  book.appendChild(s);
+  return s;
+}
+const grab = (doc, sel) => [...doc.querySelectorAll(sel)].map(n => n.outerHTML).join("");
+
+async function build() {
+  book.innerHTML = "";
+
+  /* the cover */
+  sheet(`<div class="cover2">
+      <div class="chap">a field guide · second edition</div>
+      <h1>THE<br>UPSIDE<br>DOWN</h1>
+      <p style="font-style:italic;max-width:120mm">Everything I learned on the other side, written down so that the next
+        person who goes through comes back.</p>
+      <div style="margin-top:8mm"><span class="stamp">DO NOT LOSE THIS</span></div>
+      <div class="owner">
+        <div>THIS GUIDE BELONGS TO: &nbsp;<span class="hand" style="font-size:1.6rem">${owner}</span></div>
+        <div>IF FOUND, RETURN TO:</div>
+        <div>DATE I FIRST READ IT:</div>
+      </div>
+    </div>`);
+
+  /* how to use it */
+  const cover = await load("index.html");
+  sheet(`<div class="chap">before you start</div>${grab(cover.contentDocument, "main .page")}`, "HOW TO USE THIS GUIDE");
+
+  /* chapter one */
+  const gates = await load("gates.html");
+  const gp = [...gates.contentDocument.querySelectorAll("main .page")];
+  sheet(`<div class="chap">chapter one</div><h1>Getting There (and Back)</h1>${gp.slice(0, 2).map(n => n.outerHTML).join("")}`, "CHAPTER ONE");
+  sheet(gp.slice(2).map(n => n.outerHTML).join(""), "CHAPTER ONE");
+
+  /* chapter two: one creature to a page */
+  const cr = await load("creatures.html");
+  const cw = cr.contentWindow;
+  sheet(`<div class="chap">chapter two</div><h1>Creatures</h1>
+    <p>I never got a clear look at most of these. Nobody does. What I did get were tracks, sizes, and a good idea of what
+      makes them leave. One to a page, so you can tear out the one you need.</p>
+    <ol style="font-family:'Special Elite',monospace;line-height:2.2;margin-top:8mm">
+      ${cw.C.map(c => `<li>${c.name} <span class="hand" style="font-size:1.2rem">— ${c.nick}</span></li>`).join("")}</ol>`, "CHAPTER TWO");
+  for (const c of cw.C) {
+    cw.show(c.id);
+    sheet(cr.contentDocument.getElementById("entry").outerHTML, "CHAPTER TWO · " + c.name.toUpperCase());
+  }
+
+  /* chapter three: the map and every place */
+  const pl = await load("places.html");
+  const pw = pl.contentWindow;
+  sheet(`<div class="chap">chapter three</div><h1>Places</h1>
+    <p>It's your own town. Every place you know is here — just emptied out, frozen, and wrong.</p>
+    ${pl.contentDocument.getElementById("map").outerHTML}`, "CHAPTER THREE");
+  sheet(`<div class="placelist">${pw.SPOTS.map(s => `<div class="pl"><b>${s.e} ${s.n}</b><br>
+      <i>This side:</i> ${s.here}<br><i>Other side:</i> ${s.there}<br>
+      <span class="hand red">${s.tip}</span></div>`).join("")}</div>`, "CHAPTER THREE");
+
+  /* chapter four: the kit with boxes to tick by hand, then the rules */
+  const kt = await load("kit.html");
+  const kw = kt.contentWindow, kd = kt.contentDocument;
+  sheet(`<div class="chap">chapter four</div><h1>The Survival Kit</h1>
+    <p>Tick each one with a pencil as it goes in your bag.</p>
+    <ul class="handbox">${kw.KIT.map(k => `<li><span><b>${k[1]}</b><br><span style="color:var(--ink2);font-size:.9rem">${k[2]}</span></span></li>`).join("")}</ul>
+    ${[...kd.querySelectorAll("main .page")][1].outerHTML}`, "CHAPTER FOUR");
+  const wi = [...kd.querySelectorAll("main .page")][2];
+  wi.querySelectorAll("details").forEach(d => d.setAttribute("open", ""));
+  sheet(wi.outerHTML, "CHAPTER FOUR");
+
+  /* chapter five: blank pages to fill in */
+  const blank = () => `<div class="jentry">
+      <div class="lbls"><span>WHEN: ______________</span><span>WHERE: ____________________</span></div>
+      <div class="lines"></div>
+      <div class="lvl">HOW STRANGE: <i></i><i></i><i></i><i></i><i></i> &nbsp; KIND: ________________</div>
+    </div>`;
+  sheet(`<div class="chap">chapter five</div><h1>Your Field Journal</h1>
+    <p class="hand">These pages are blank on purpose. Write down anything strange.</p>${blank()}${blank()}`, "CHAPTER FIVE");
+  sheet(blank() + blank() + blank(), "CHAPTER FIVE");
+
+  /* the back */
+  sheet(`<div class="cover2" style="min-height:200mm">
+      <p class="hand" style="font-size:1.9rem">If you're reading this, the person who wrote it got home.</p>
+      <p style="margin-top:10mm;font-family:'Special Elite',monospace">A fan-made field guide by Nora.<br>
+      Not made by or connected to Netflix or the Duffer brothers.</p>
+    </div>`);
+
+  document.querySelectorAll("iframe").forEach(f => f.remove());
+  const b = document.getElementById("printbook");
+  b.disabled = false;
+  b.textContent = `🖨️ Print the book (${pageNo} pages)`;
+  b.onclick = () => window.print();
+}
+build();
+</script>
+</body>
+</html>

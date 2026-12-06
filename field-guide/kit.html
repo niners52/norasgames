@@ -41,6 +41,7 @@
     <a href="places.html">Places</a>
     <a href="kit.html">Survival Kit</a>
     <a href="journal.html">Your Journal</a>
+    <a href="book.html">🖨️ Print the Book</a>
   </nav>
 </header>
 
@@ -133,6 +134,7 @@ const KIT = [
   ["song", "🎵 Your song", "On headphones. Already picked. Don't decide on the day."],
   ["friend", "🧑‍🤝‍🧑 A friend", "Not optional. See rule one."],
 ];
+window.KIT = KIT;
 let packed = FG.get("kit", {});
 const list = document.getElementById("packlist");
 function paint() {
