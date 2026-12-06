@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting There (and Back) · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌀</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
+  .sign { border: 1px solid rgba(38, 32, 25, .3); border-radius: 4px; padding: 12px; background: rgba(255, 255, 255, .25); }
+  .sign b { font-family: "Special Elite", "Courier New", monospace; display: block; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 8px 0 8px 46px; border-bottom: 1px dashed rgba(38, 32, 25, .25); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center;
+    font-family: "Special Elite", "Courier New", monospace; }
+  .gatepic { max-width: 420px; margin: 0 auto; }
+  .gatepic svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">chapter one</p>
+  <h1 class="big">Getting There<br><span style="font-size:.55em">(and back)</span></h1>
+  <p class="lede">The getting there is easy. It's the "and back" that this chapter is really about.</p>
+
+  <section class="page">
+    <span class="pin"></span>
+    <div class="inset">
+      <h2>What a gate is</h2>
+      <p>A gate is a tear between here and there. Some are huge — a wall of something that looks like wet skin, stretched
+        across a room, breathing very slowly. Some are small enough to step over: a crack in the ground, a split in a tree,
+        a gap in a wall you'd swear wasn't there last week.</p>
+      <p>Big ones get noticed and, eventually, closed. <b>The small ones are the dangerous ones</b>, because nobody's looking
+        for them.</p>
+      <div class="gatepic" id="gatepic"></div>
+      <p class="hand" style="text-align:center">this is roughly what the edges look like. Don't touch them. They're warm.</p>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>Signs there's one nearby</h2>
+      <div class="signs">
+        <div class="sign"><b>🥀 Dead patches</b>Plants rotting in a circle, while everything around them is fine.</div>
+        <div class="sign"><b>🥶 Cold spots</b>One part of a room much colder than the rest, and it doesn't move.</div>
+        <div class="sign"><b>💡 Lights</b>Bulbs flickering in no pattern, then in a pattern, which is worse.</div>
+        <div class="sign"><b>📻 Static</b>Radios and walkies picking up noise that sounds almost like breathing.</div>
+        <div class="sign"><b>🐕 Animals</b>Dogs won't walk past it. Birds won't land near it. Cats stare at the wall.</div>
+        <div class="sign"><b>🌫️ Floating dust</b>Little specks drifting in the air, and some of them drift <i>up</i>.</div>
+      </div>
+      <p class="hand red" style="margin-top:12px">two signs together = walk away and tell somebody.</p>
+      <div class="row" style="justify-content:center;margin-top:18px" id="gatephoto"></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>If you really have to cross</h2>
+      <ol class="steps">
+        <li><b>Don't go alone.</b> I'm putting this first because people always skip it.</li>
+        <li><b>Tie a rope</b> to something solid on this side and keep the other end on you. It's your way home.</li>
+        <li><b>Tell someone exactly when</b> to come looking if you're not back. Then be back before that.</li>
+        <li><b>Cover your nose and mouth.</b> The air is full of floating bits and you don't want them inside you.</li>
+        <li><b>Go through fast.</b> It feels like stepping into cold water with your whole body. Don't stop halfway.</li>
+        <li><b>Mark where you came in.</b> Chalk, a sock, anything. Everything over there looks the same.</li>
+        <li><b>Come back the way you went.</b> Not a "shortcut". There are no shortcuts there.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>How you know you're on the other side</h2>
+      <p>Same street, same houses, but: no colour anywhere, as if it's been rinsed out. The sky is a flat grey-blue with
+        something moving in it. It's cold enough to see your breath. It's silent apart from your own footsteps, and
+        sometimes something else's.</p>
+      <p>Everything is covered in thin vines, a bit like veins. They're everywhere, and <b>they're all connected</b>. Step on one
+        and something, somewhere, notices.</p>
+      <p class="hand">Lights from home sometimes glow through from the other side, faintly. If you see one blinking —
+        somebody is trying to reach you. Go towards it.</p>
+    </div>
+  </section>
+
+  <div class="row" style="justify-content:space-between">
+    <a class="btn dark" href="index.html">← Cover</a>
+    <a class="btn dark" href="creatures.html">Creatures →</a>
+  </div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+  /* a plain diagram of a gate's edge: a jagged tear with cracks — no creatures in it */
+  document.getElementById("gatepic").innerHTML = `
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="g1" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#0b0f14"/><stop offset=".7" stop-color="#2a1a20"/><stop offset="1" stop-color="#7a2a2a" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="200" cy="150" rx="170" ry="120" fill="url(#g1)"/>
+    <path d="${Array.from({ length: 26 }, (_, i) => {
+      const a = (i / 26) * Math.PI * 2, r = i % 2 ? 96 : 74;
+      return (i ? "L" : "M") + (200 + Math.cos(a) * r * 1.35).toFixed(1) + " " + (150 + Math.sin(a) * r).toFixed(1);
+    }).join(" ")} Z" fill="#0a0d12" stroke="#262019" stroke-width="3"/>
+    ${Array.from({ length: 14 }, (_, i) => {
+      const a = (i / 14) * Math.PI * 2;
+      return `<path d="M${(200 + Math.cos(a) * 128).toFixed(0)} ${(150 + Math.sin(a) * 94).toFixed(0)}
+        L${(200 + Math.cos(a) * 190).toFixed(0)} ${(150 + Math.sin(a) * 140).toFixed(0)}" stroke="#262019" stroke-width="2"/>`;
+    }).join("")}
+    <text x="320" y="40" font-family="Caveat, cursive" font-size="22" fill="#1f3a6a">← warm</text>
+    <text x="30" y="285" font-family="Caveat, cursive" font-size="22" fill="#b3121a">cracks spread →</text>
+  </svg>`;
+  document.getElementById("gatephoto").innerHTML =
+    photoFrame("gate", "the shed door. it wasn't like this yesterday.", 2) +
+    photoFrame("lights", "they started blinking at 9:40", -3);
+</script>
+</body>
+</html>

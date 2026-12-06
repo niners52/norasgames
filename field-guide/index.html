@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Upside Down — A Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📓</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .cover { max-width: 760px; margin: 0 auto; text-align: center; }
+  .contents { list-style: none; padding: 0; margin: 10px 0 0; }
+  .contents li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0;
+                 border-bottom: 1px dashed rgba(38, 32, 25, .3); }
+  .contents li a { font-family: "Special Elite", "Courier New", monospace; font-size: 1.12rem; color: var(--ink);
+                   text-decoration: none; }
+  .contents li a:hover { color: var(--red); }
+  .contents .num { font-family: "Special Elite", "Courier New", monospace; color: var(--red); min-width: 34px; }
+  .contents .what { margin-left: auto; color: var(--ink2); font-style: italic; font-size: .92rem; text-align: right; }
+  @media (max-width: 560px) { .contents .what { display: none; } }
+  .warning { border: 2px dashed var(--red); border-radius: 4px; padding: 12px 14px; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <div class="cover">
+    <p class="chapter">a field guide · second edition · do not lose this</p>
+    <h1 class="big">THE<br>UPSIDE DOWN</h1>
+    <p class="lede">Everything I learned on the other side, written down so that the next person who goes through
+      comes back.</p>
+
+    <div class="row" style="justify-content:center;margin-top:20px" id="coverphoto"></div>
+  </div>
+
+  <section class="page" style="max-width:760px;margin-left:auto;margin-right:auto">
+    <span class="pin"></span>
+    <div class="inset">
+      <h2>How to use this guide</h2>
+      <p>Read it before you go. Not on the way, not when you get there — <b>before</b>. Nothing on the other side
+        waits while you look things up.</p>
+      <p>Each chapter is something I wish somebody had told me. The creature pages are the ones people skip to first.
+        Read the getting-there chapter first instead. Most people who don't come back made their mistake on the way in.</p>
+      <p class="hand">If you've found this on the floor somewhere, the person who owned it got home. Probably.</p>
+
+      <h3>Contents</h3>
+      <ul class="contents">
+        <li><span class="num">I.</span><a href="gates.html">Getting There (and Back)</a><span class="what">gates, signs, the way home</span></li>
+        <li><span class="num">II.</span><a href="creatures.html">Creatures</a><span class="what">what lives there and what stops it</span></li>
+        <li><span class="num">III.</span><a href="places.html">Places</a><span class="what">your town, but wrong</span></li>
+        <li><span class="num">IV.</span><a href="kit.html">Survival Kit &amp; Rules</a><span class="what">what to pack, what never to do</span></li>
+        <li><span class="num">V.</span><a href="journal.html">Your Field Journal</a><span class="what">write down what you see</span></li>
+      </ul>
+
+      <div class="warning">
+        <span class="stamp">WARNING</span>
+        <p style="margin-top:10px">The other side is a copy of here. Same streets, same trees, same houses.
+          That's what gets people. It looks like home, so you relax. <b>Don't.</b></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+  document.getElementById("coverphoto").innerHTML = photoFrame("cover", "the woods, about an hour before it went dark", -3);
+</script>
+</body>
+</html>

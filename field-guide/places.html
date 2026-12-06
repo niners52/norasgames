@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .mapbox { position: relative; }
+  .mapbox svg { display: block; width: 100%; height: auto; border: 2px solid rgba(38, 32, 25, .5); }
+  .spot { cursor: pointer; }
+  .spot circle { transition: r .15s; }
+  .spot:hover circle.ring { r: 20; }
+  .placecard { margin-top: 16px; border: 1px dashed rgba(38, 32, 25, .4); border-radius: 4px; padding: 14px 16px;
+               background: rgba(255, 255, 255, .25); min-height: 120px; }
+  .placecard h3 { margin: 0 0 4px; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 600px) { .twocol { grid-template-columns: 1fr; } }
+  .twocol div { padding: 8px 10px; border-radius: 4px; }
+  .here2 { background: rgba(255, 255, 255, .35); }
+  .there2 { background: rgba(38, 32, 25, .1); }
+  .twocol b { font-family: "Special Elite", "Courier New", monospace; font-size: .8rem; letter-spacing: 1.2px; display: block; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">chapter three</p>
+  <h1 class="big">Places</h1>
+  <p class="lede">It's your own town. That's the trick of it. Every place you know is here — just emptied out,
+    frozen, and wrong.</p>
+
+  <section class="page">
+    <span class="pin"></span>
+    <div class="inset">
+      <h2>The map I drew on the other side</h2>
+      <p class="hand">tap a mark to read my notes. I drew it from memory so the distances are a bit off.</p>
+      <div class="mapbox" id="map"></div>
+      <div class="placecard" id="placecard"><p style="color:var(--ink2)">Nothing chosen yet.</p></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>Photos from the edge of town</h2>
+      <p>None of these were taken on the other side — cameras don't come back. These are the places on <i>this</i> side
+        that felt closest to it.</p>
+      <div class="row" style="justify-content:center;gap:24px;margin-top:16px" id="photos"></div>
+    </div>
+  </section>
+
+  <div class="row" style="justify-content:space-between">
+    <a class="btn dark" href="creatures.html">← Creatures</a>
+    <a class="btn dark" href="kit.html">Survival Kit →</a>
+  </div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+const SPOTS = [
+  { x: 160, y: 120, n: "The Woods", e: "🌲",
+    here: "Somewhere to ride bikes through as a short cut.",
+    there: "The trees are the same but there's no sound at all — no birds, no wind. The vines are thickest here.",
+    tip: "Don't follow the path. On that side, the path isn't where it was." },
+  { x: 300, y: 210, n: "The House with the Lights", e: "💡",
+    here: "An ordinary house. Somebody's painted letters on the living room wall.",
+    there: "The same room, grey and cold. But when the lights blink on this side, you can see them glowing through on that one.",
+    tip: "If you're lost, this is where to go. Somebody's on the other side of that wall." },
+  { x: 470, y: 140, n: "The School", e: "🏫",
+    here: "Corridors, lockers, a gym with paper decorations.",
+    there: "Every locker door is hanging open. The gym is full of drifting ash, like snow that falls upwards.",
+    tip: "The science room is the one place in here worth checking. Don't ask me why." },
+  { x: 620, y: 90, n: "The Laboratory", e: "🧪",
+    here: "A building behind a fence that says it's an energy company.",
+    there: "The basement is where the biggest tear was. The walls down there look alive.",
+    tip: "Don't go in. I'm serious. There's nothing in there you need." },
+  { x: 560, y: 280, n: "The Lake", e: "🌊",
+    here: "A lake people swim in during summer.",
+    there: "The surface is completely still, like glass. Something circles high above it.",
+    tip: "Never go in the water here. It's not as deep as it looks, and that's worse." },
+  { x: 730, y: 230, n: "The Old House on the Hill", e: "🏚️",
+    here: "Empty for as long as anyone can remember.",
+    there: "The one building over there that looks <i>more</i> lived-in than it does here. That's the giveaway.",
+    tip: "You'll hear a clock in there. Turn round." },
+  { x: 90, y: 260, n: "The Fort in the Trees", e: "🏕️",
+    here: "A tiny den somebody built out of planks and a blanket.",
+    there: "The safest place I found. Small, hidden, and built by someone who really knew how to hide.",
+    tip: "If you need to wait for help, wait here." },
+];
+const K = "#262019";
+document.getElementById("map").innerHTML = `
+<svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg">
+  <rect width="820" height="340" fill="#d9d0b9"/>
+  <path d="M0 175 C120 160 260 190 400 175 C560 158 680 188 820 170" stroke="${K}" stroke-width="10" fill="none" opacity=".25"/>
+  <path d="M400 0 C392 110 410 230 398 340" stroke="${K}" stroke-width="8" fill="none" opacity=".22"/>
+  <ellipse cx="560" cy="285" rx="80" ry="34" fill="#8fa0b3" opacity=".55" stroke="${K}" stroke-width="2"/>
+  ${Array.from({ length: 46 }, (_, i) => {
+    const x = (i * 97) % 300 + 10, y = (i * 53) % 300 + 20;
+    return `<path d="M${x} ${y} l-7 14 h14 z" fill="none" stroke="${K}" stroke-width="1.4" opacity=".55"/>`;
+  }).join("")}
+  ${Array.from({ length: 30 }, (_, i) => {
+    const x = 20 + (i * 131) % 780, y = 20 + (i * 71) % 300;
+    return `<path d="M${x} ${y} c12 -8 20 10 30 0 c10 -10 18 6 26 -2" stroke="${K}" stroke-width="1.3" fill="none" opacity=".35"/>`;
+  }).join("")}
+  ${SPOTS.map((s, i) => `
+    <g class="spot" data-i="${i}">
+      <circle class="ring" cx="${s.x}" cy="${s.y}" r="16" fill="rgba(179,18,26,.14)" stroke="#b3121a" stroke-width="2.4"/>
+      <text x="${s.x}" y="${s.y + 7}" text-anchor="middle" font-size="18">${s.e}</text>
+      <text x="${s.x}" y="${s.y + 36}" text-anchor="middle" font-family="Caveat, cursive" font-size="19" fill="${K}">${s.n}</text>
+    </g>`).join("")}
+  <text x="796" y="30" text-anchor="end" font-family="Special Elite, monospace" font-size="13" fill="${K}">N ↑</text>
+</svg>`;
+
+const card = document.getElementById("placecard");
+document.getElementById("map").addEventListener("click", e => {
+  const g = e.target.closest(".spot"); if (!g) return;
+  const s = SPOTS[+g.dataset.i];
+  card.innerHTML = `<h3>${s.e} ${s.n}</h3>
+    <div class="twocol">
+      <div class="here2"><b>ON THIS SIDE</b>${s.here}</div>
+      <div class="there2"><b>ON THE OTHER SIDE</b>${s.there}</div>
+    </div>
+    <p class="hand red" style="margin-top:10px">${s.tip}</p>`;
+  pageTurn();
+});
+
+document.getElementById("photos").innerHTML =
+  photoFrame("lamp", "the lamp by the bus stop. the fog came in fast.", -3) +
+  photoFrame("bike", "nobody has claimed it", 2) +
+  photoFrame("torch", "the back hallway at night", -1);
+</script>
+</body>
+</html>

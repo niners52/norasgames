@@ -1,3 +1,6 @@
 .claude/
 Thumbs.db
 .DS_Store
+
+# Nora's own pictures — kept on this computer, never put on the website
+pictures/

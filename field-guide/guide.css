@@ -1,0 +1,156 @@
+/* =====================================================================
+   THE UPSIDE DOWN — A FIELD GUIDE
+   Ash in the air, cold blue light, and pages like an old field notebook
+   that has been somewhere it shouldn't.
+   ===================================================================== */
+:root {
+  --ash: #1b2129;
+  --ash2: #10151b;
+  --fog: #9fb0c4;
+  --paper: #e8e1cf;
+  --paper2: #d9d0b9;
+  --ink: #262019;
+  --ink2: #5a4f40;
+  --red: #b3121a;
+  --red2: #e0353c;
+  --vine: #2c3a3f;
+  --glow: #8ab4ff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: #dfe6ee;
+  font-family: "Lora", Georgia, serif; line-height: 1.7;
+  background:
+    radial-gradient(ellipse at 50% -10%, #2c3644 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 110%, rgba(179, 18, 26, .18), transparent 50%),
+    linear-gradient(180deg, var(--ash) 0%, var(--ash2) 100%);
+  background-attachment: fixed;
+}
+#ash { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+/* ---------- the top ---------- */
+.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px clamp(12px, 3vw, 28px);
+  background: linear-gradient(180deg, rgba(10, 13, 18, .96), rgba(10, 13, 18, .82));
+  border-bottom: 1px solid rgba(159, 176, 196, .18);
+  backdrop-filter: blur(6px);
+}
+.top .mark {
+  font-family: "Special Elite", "Courier New", monospace; letter-spacing: 2px;
+  color: #e6ecf3; text-decoration: none; font-size: clamp(.95rem, 2.4vw, 1.15rem);
+}
+.top .mark b { color: var(--red2); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.tabs a {
+  font-family: "Special Elite", "Courier New", monospace; font-size: .84rem; letter-spacing: 1px;
+  color: #c9d3de; text-decoration: none; padding: 7px 12px; border-radius: 4px 4px 0 0;
+  background: rgba(232, 225, 207, .07); border: 1px solid rgba(232, 225, 207, .14); border-bottom: 0;
+}
+.tabs a:hover { background: rgba(232, 225, 207, .16); color: #fff; }
+.tabs a.here { background: var(--paper); color: var(--ink); }
+@media (max-width: 720px) { .tabs { margin-left: 0; } }
+
+/* ---------- layout ---------- */
+main { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: clamp(22px, 5vw, 48px) clamp(14px, 4vw, 26px) 80px; }
+.chapter {
+  font-family: "Special Elite", "Courier New", monospace; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--fog); font-size: .82rem; text-align: center;
+}
+h1.big {
+  font-family: "Special Elite", "Courier New", monospace; font-weight: 400; text-align: center;
+  font-size: clamp(2rem, 8vw, 4.4rem); line-height: 1.05; letter-spacing: 2px; margin: 6px 0 4px;
+  color: #eef2f7; text-shadow: 0 0 22px rgba(138, 180, 255, .25), 0 3px 0 rgba(0, 0, 0, .6);
+}
+h1.big.flip { display: inline-block; transform: rotate(180deg); }
+.lede { text-align: center; color: #b7c3d1; max-width: 640px; margin: 8px auto 0; font-style: italic; }
+
+/* ---------- notebook pages ---------- */
+.page {
+  position: relative; color: var(--ink); border-radius: 3px; padding: clamp(18px, 4vw, 30px);
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(120, 95, 60, .16), transparent 32%),
+    radial-gradient(ellipse at 88% 76%, rgba(110, 80, 50, .14), transparent 36%),
+    radial-gradient(ellipse at 60% 30%, rgba(80, 60, 40, .06), transparent 50%),
+    linear-gradient(180deg, var(--paper), var(--paper2));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 0 50px rgba(110, 85, 50, .18);
+  margin-top: 22px;
+}
+.page::before { /* a faint ruled margin */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 34px; width: 1px; background: rgba(179, 18, 26, .25);
+}
+.page h2 {
+  font-family: "Special Elite", "Courier New", monospace; font-weight: 400; letter-spacing: 1px;
+  font-size: clamp(1.3rem, 4vw, 1.9rem); margin: 0 0 6px; color: var(--ink);
+}
+.page h3 { font-family: "Special Elite", "Courier New", monospace; font-weight: 400; margin: 18px 0 4px; }
+.page p { margin: 0 0 10px; }
+.page .inset { padding-left: 22px; }
+.hand {
+  font-family: "Caveat", cursive; font-size: 1.35rem; line-height: 1.25; color: #1f3a6a;
+}
+.hand.red { color: var(--red); }
+.pin {
+  position: absolute; top: -10px; left: 50%; width: 18px; height: 18px; border-radius: 50%; transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 30%, #ff7a7a, var(--red)); box-shadow: 0 3px 5px rgba(0, 0, 0, .45);
+}
+.tape {
+  position: absolute; top: -12px; width: 110px; height: 26px; background: rgba(235, 225, 190, .7);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transform: rotate(-4deg);
+}
+.stamp {
+  display: inline-block; font-family: "Special Elite", "Courier New", monospace; letter-spacing: 3px;
+  color: var(--red); border: 3px solid var(--red); padding: 4px 12px; border-radius: 4px;
+  transform: rotate(-6deg); opacity: .85; font-size: .9rem;
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+
+/* ---------- buttons ---------- */
+.btn, button {
+  display: inline-block; cursor: pointer; font-family: "Special Elite", "Courier New", monospace; letter-spacing: 1px;
+  font-size: .95rem; padding: 10px 18px; border-radius: 4px; border: 2px solid var(--ink);
+  background: var(--ink); color: var(--paper); text-decoration: none;
+}
+.btn.light, button.light { background: transparent; color: var(--ink); }
+.btn.dark { background: rgba(232, 225, 207, .1); border-color: rgba(232, 225, 207, .4); color: #e6ecf3; }
+button:disabled { opacity: .4; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+
+/* ---------- danger dots ---------- */
+.danger { display: inline-flex; gap: 4px; vertical-align: middle; }
+.danger i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); }
+.danger i.on { background: var(--red); border-color: var(--red); }
+
+footer { position: relative; z-index: 1; text-align: center; color: #7f8c9a; font-size: .85rem; padding: 26px 14px 34px; }
+footer a { color: #b7c3d1; }
+
+@media print {
+  body { background: #fff !important; color: #000; }
+  #ash, .top, footer, .noprint { display: none !important; }
+  .page { box-shadow: none; background: #fff; }
+}
+
+/* ---------- photographs (your own, taped in) ---------- */
+.photo {
+  position: relative; display: inline-block; background: #f4f0e6; padding: 10px 10px 38px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .45); transform: rotate(var(--tilt, -2deg)); max-width: 100%;
+}
+.photo .tape { left: 50%; margin-left: -55px; }
+.photo .frame {
+  width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #1a2129; position: relative;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: grayscale(.55) contrast(1.15) brightness(.82) sepia(.15) hue-rotate(170deg); }
+.photo .frame::after { /* grain and a cold cast over every photo */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .35;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .75)),
+    repeating-radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px);
+}
+.photo .missing { font-family: "Special Elite", "Courier New", monospace; color: #8fa0b3; font-size: .82rem;
+  letter-spacing: 2px; padding: 10px; line-height: 1.5; }
+.photo .cap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center;
+  font-family: "Caveat", cursive; font-size: 1.25rem; color: #2a2a35; }

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Field Journal · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✍️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .form label { display: block; font-family: "Special Elite", monospace; font-size: .78rem; letter-spacing: 1.2px;
+                color: var(--ink2); margin: 12px 0 4px; }
+  .form input, .form textarea, .form select {
+    width: 100%; padding: 10px 12px; font: inherit; color: var(--ink); background: rgba(255, 255, 255, .45);
+    border: 1px solid rgba(38, 32, 25, .4); border-radius: 3px; }
+  .form textarea { min-height: 100px; resize: vertical; font-family: "Caveat", cursive; font-size: 1.35rem; line-height: 1.3; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+  .pick5 { display: flex; gap: 6px; }
+  .pick5 button { width: 38px; height: 38px; padding: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: .9rem; }
+  .pick5 button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .entries { margin-top: 10px; }
+  .ent { padding: 12px 0; border-bottom: 1px dashed rgba(38, 32, 25, .35); }
+  .ent .meta { font-family: "Special Elite", monospace; font-size: .8rem; color: var(--ink2); display: flex; gap: 12px;
+               flex-wrap: wrap; align-items: center; }
+  .ent .what { font-family: "Caveat", cursive; font-size: 1.4rem; line-height: 1.3; color: #1f3a6a; margin-top: 4px; }
+  .ent .del { margin-left: auto; font-size: .75rem; padding: 4px 9px; }
+  .empty { color: var(--ink2); font-style: italic; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">chapter five</p>
+  <h1 class="big">Your Field Journal</h1>
+  <p class="lede">The last pages of every field guide are blank on purpose. These ones are yours. Write down anything
+    strange — it's saved on this device and nobody else can read it.</p>
+
+  <section class="page form noprint">
+    <span class="pin"></span>
+    <div class="inset">
+      <h2>New sighting</h2>
+      <div class="two">
+        <div><label>WHEN</label><input id="f-when" type="text"></div>
+        <div><label>WHERE</label><input id="f-where" type="text" maxlength="60" placeholder="the back garden, by the shed"></div>
+      </div>
+      <label>WHAT I SAW</label>
+      <textarea id="f-what" maxlength="500" placeholder="the kitchen light blinked three times and then the radio went fuzzy…"></textarea>
+      <div class="two">
+        <div>
+          <label>HOW STRANGE (1 = probably nothing · 5 = get help)</label>
+          <div class="pick5" id="f-level"></div>
+        </div>
+        <div>
+          <label>WHAT KIND</label>
+          <select id="f-kind">
+            <option>💡 Lights</option><option>📻 Sounds / static</option><option>🐾 Tracks</option>
+            <option>🥶 Cold spot</option><option>🌿 Vines / rot</option><option>👁️ Something seen</option><option>❓ Not sure</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="save">✍️ Write it in</button>
+        <span class="hand" id="saved" style="font-size:1.2rem"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>Sightings so far</h2>
+      <div class="entries" id="entries"></div>
+      <div class="row noprint">
+        <button class="light" id="printj">🖨️ Print my journal</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="row" style="justify-content:space-between">
+    <a class="btn dark" href="kit.html">← Survival Kit</a>
+    <a class="btn dark" href="index.html">Back to the cover ↺</a>
+  </div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+let level = 2;
+const lv = document.getElementById("f-level");
+lv.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}">${n}</button>`).join("");
+const paintLevel = () => lv.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.n <= level));
+lv.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; level = +b.dataset.n; paintLevel(); tone(300 + level * 90, .06, "triangle"); });
+paintLevel();
+
+const now = new Date();
+document.getElementById("f-when").value =
+  now.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + ", " +
+  now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function draw() {
+  const list = FG.get("journal", []);
+  const box = document.getElementById("entries");
+  if (!list.length) { box.innerHTML = `<p class="empty">Nothing written yet. That's either good news or you haven't been looking.</p>`; return; }
+  box.innerHTML = list.slice().reverse().map((e, i) => {
+    const idx = list.length - 1 - i;
+    return `<div class="ent">
+      <div class="meta"><span>${esc(e.when)}</span><span>📍 ${esc(e.where || "somewhere")}</span><span>${esc(e.kind)}</span>
+        <span class="danger">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= e.level ? "on" : ""}"></i>`).join("")}</span>
+        <button class="light del noprint" data-del="${idx}">cross out</button></div>
+      <div class="what">${esc(e.what)}</div>
+    </div>`;
+  }).join("");
+}
+document.getElementById("save").onclick = () => {
+  const what = document.getElementById("f-what").value.trim();
+  if (!what) { document.getElementById("f-what").focus(); return; }
+  const list = FG.get("journal", []);
+  list.push({
+    when: document.getElementById("f-when").value.trim(),
+    where: document.getElementById("f-where").value.trim(),
+    what, level, kind: document.getElementById("f-kind").value,
+  });
+  FG.set("journal", list.slice(-100));
+  document.getElementById("f-what").value = "";
+  document.getElementById("saved").textContent = "written in. ✓";
+  setTimeout(() => { document.getElementById("saved").textContent = ""; }, 2200);
+  pageTurn();
+  draw();
+};
+document.getElementById("entries").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]"); if (!d) return;
+  if (!confirm("Cross this sighting out for good?")) return;
+  const list = FG.get("journal", []);
+  list.splice(+d.dataset.del, 1);
+  FG.set("journal", list);
+  draw();
+});
+document.getElementById("printj").onclick = () => window.print();
+draw();
+</script>
+</body>
+</html>

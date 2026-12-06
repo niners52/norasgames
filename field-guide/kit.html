@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survival Kit &amp; Rules · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎒</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .packlist { list-style: none; padding: 0; margin: 10px 0 0; }
+  .packlist li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed rgba(38, 32, 25, .3);
+                 cursor: pointer; user-select: none; }
+  .box { flex: 0 0 auto; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 3px; margin-top: 2px;
+         display: flex; align-items: center; justify-content: center; font-family: "Caveat", cursive; font-size: 1.5rem;
+         color: var(--red); line-height: 1; }
+  .packlist li.done .item { text-decoration: line-through; text-decoration-color: var(--red); opacity: .75; }
+  .item b { display: block; }
+  .item span { color: var(--ink2); font-size: .92rem; }
+  .ready { margin-top: 14px; }
+  .ready .track2 { height: 14px; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; }
+  .ready .fill { height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--red) 0 8px, #8e0e14 8px 16px);
+                 transition: width .3s; }
+  .rules { counter-reset: r; list-style: none; padding: 0; }
+  .rules li { counter-increment: r; padding: 10px 0 10px 50px; position: relative; border-bottom: 1px dashed rgba(38, 32, 25, .25); }
+  .rules li::before { content: "RULE " counter(r); position: absolute; left: 0; top: 12px; font-family: "Special Elite", monospace;
+                      font-size: .66rem; color: var(--red); letter-spacing: 1px; width: 46px; }
+  .whatif summary { cursor: pointer; font-family: "Special Elite", monospace; padding: 8px 0; }
+  .whatif details { border-bottom: 1px dashed rgba(38, 32, 25, .3); }
+  .whatif p { margin: 0 0 10px 18px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">chapter four</p>
+  <h1 class="big">Survival Kit<br><span style="font-size:.55em">&amp; the rules</span></h1>
+  <p class="lede">Tick things off as you pack them. Your list is saved on this device.</p>
+
+  <section class="page">
+    <span class="pin"></span>
+    <div class="inset">
+      <h2>The kit</h2>
+      <ul class="packlist" id="packlist"></ul>
+      <div class="ready">
+        <p style="margin:0 0 6px"><b id="readytext">Ready: 0%</b></p>
+        <div class="track2"><div class="fill" id="fill"></div></div>
+        <p class="hand" id="verdict" style="margin-top:8px"></p>
+      </div>
+      <div class="row noprint">
+        <button class="light" id="unpack">Unpack everything</button>
+        <button id="printkit">🖨️ Print the list</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="inset">
+      <h2>The rules</h2>
+      <ol class="rules">
+        <li><b>Never go alone.</b> Not once. Not "just to look".</li>
+        <li><b>Always know your way back</b> before you take a step forward.</li>
+        <li><b>Flickering lights mean something is close</b> — on either side.</li>
+        <li><b>Don't touch the vines.</b> They're all one thing, and it notices.</li>
+        <li><b>Cover your mouth.</b> The air over there gets into you.</li>
+        <li><b>Stay together.</b> Splitting up is how every bad story starts.</li>
+        <li><b>Tell a grown-up</b> — and keep telling them until one believes you.</li>
+        <li><b>Keep your song close.</b> You'll know why if you ever need it.</li>
+        <li><b>Friends don't leave friends there.</b> Ever.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="page whatif">
+    <div class="inset">
+      <h2>What do I do if…</h2>
+      <details><summary>…the lights in my house start blinking on their own?</summary>
+        <p>Don't panic and don't ignore it. Watch which ones blink. If it looks like a pattern, write it down — someone might
+          be trying to say something. Then tell a grown-up.</p></details>
+      <details><summary>…my torch dies?</summary>
+        <p>Stop moving. Swap in your spare batteries by feel, in the dark — practise this at home first. If you have no spares,
+          wait somewhere small and hidden and listen.</p></details>
+      <details><summary>…I lose my friend?</summary>
+        <p>Go back to the last place you were both together and wait there. Use your walkie every few minutes. Don't wander off
+          looking — two lost people is worse than one.</p></details>
+      <details><summary>…something is following me?</summary>
+        <p>Don't run in a straight line. Go round things, through gaps, under stuff. Get to somewhere with a door. Make noise
+          only if your friends are close enough to hear it.</p></details>
+      <details><summary>…I hear a clock and there isn't one?</summary>
+        <p>Put your music on, loud, right now. Say your friends' names out loud. Hold on to a good memory on purpose.
+          And tell somebody that night.</p></details>
+    </div>
+  </section>
+
+  <div class="row" style="justify-content:space-between">
+    <a class="btn dark" href="places.html">← Places</a>
+    <a class="btn dark" href="journal.html">Your Journal →</a>
+  </div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+const KIT = [
+  ["torch", "🔦 A torch", "The most important thing you'll carry."],
+  ["batteries", "🔋 Spare batteries", "Practise changing them in the dark."],
+  ["walkie", "📻 A walkie talkie", "With a friend on the other one."],
+  ["rope", "🪢 Rope", "Tie it on this side. It's your way home."],
+  ["chalk", "🖍️ Chalk", "Mark every turn you take."],
+  ["scarf", "🧣 A scarf", "Over your nose and mouth, for the floating dust."],
+  ["coat", "🧥 Your warmest coat", "It's colder than you'd believe."],
+  ["map", "🗺️ A paper map", "Nothing with a screen works over there."],
+  ["snacks", "🍫 Snacks", "You'll be gone longer than you think."],
+  ["whistle", "📯 A whistle", "Louder than shouting, and it doesn't wear out."],
+  ["song", "🎵 Your song", "On headphones. Already picked. Don't decide on the day."],
+  ["friend", "🧑‍🤝‍🧑 A friend", "Not optional. See rule one."],
+];
+let packed = FG.get("kit", {});
+const list = document.getElementById("packlist");
+function paint() {
+  list.innerHTML = KIT.map(([id, n, d]) => `
+    <li data-id="${id}" class="${packed[id] ? "done" : ""}">
+      <span class="box">${packed[id] ? "✓" : ""}</span>
+      <span class="item"><b>${n}</b><span>${d}</span></span>
+    </li>`).join("");
+  const n = KIT.filter(k => packed[k[0]]).length, pc = Math.round(n / KIT.length * 100);
+  document.getElementById("readytext").textContent = `Ready: ${pc}%`;
+  document.getElementById("fill").style.width = pc + "%";
+  document.getElementById("verdict").textContent =
+    pc === 100 ? "fully packed. still don't go alone." :
+    !packed.friend && pc > 50 ? "you've packed everything except the most important thing." :
+    pc >= 60 ? "nearly there. check the batteries twice." :
+    pc > 0 ? "keep going. you're not ready yet." : "nothing packed. good — read the rules first.";
+}
+list.addEventListener("click", e => {
+  const li = e.target.closest("li"); if (!li) return;
+  packed[li.dataset.id] = !packed[li.dataset.id];
+  FG.set("kit", packed);
+  tone(packed[li.dataset.id] ? 660 : 330, .08, "triangle");
+  paint();
+});
+document.getElementById("unpack").onclick = () => { packed = {}; FG.set("kit", packed); paint(); };
+document.getElementById("printkit").onclick = () => window.print();
+paint();
+</script>
+</body>
+</html>

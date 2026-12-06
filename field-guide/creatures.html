@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatures · Field Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  .picker button { background: rgba(232, 225, 207, .08); border-color: rgba(232, 225, 207, .3); color: #e6ecf3; font-size: .88rem; }
+  .picker button.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .entry { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, .9fr); gap: 22px; }
+  @media (max-width: 760px) { .entry { grid-template-columns: 1fr; } }
+  .facts { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  .facts td { padding: 7px 4px; border-bottom: 1px dashed rgba(38, 32, 25, .28); vertical-align: top; }
+  .facts td:first-child { font-family: "Special Elite", "Courier New", monospace; width: 112px; color: var(--ink2); font-size: .86rem; }
+  .works { border-left: 4px solid #2f6f4f; padding: 6px 10px; background: rgba(47, 111, 79, .1); margin-top: 8px; }
+  .nope { border-left: 4px solid var(--red); padding: 6px 10px; background: rgba(179, 18, 26, .08); margin-top: 8px; }
+  .side svg { display: block; width: 100%; height: auto; }
+  .boxlbl { font-family: "Special Elite", "Courier New", monospace; font-size: .76rem; letter-spacing: 1.4px;
+            color: var(--ink2); margin: 14px 0 4px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="index.html">📓 THE UPSIDE DOWN · <b>FIELD GUIDE</b></a>
+  <nav class="tabs">
+    <a href="index.html">Cover</a>
+    <a href="gates.html">Getting There</a>
+    <a href="creatures.html">Creatures</a>
+    <a href="places.html">Places</a>
+    <a href="kit.html">Survival Kit</a>
+    <a href="journal.html">Your Journal</a>
+  </nav>
+</header>
+
+<main>
+  <p class="chapter">chapter two</p>
+  <h1 class="big">Creatures</h1>
+  <p class="lede">I never got a clear look at most of these. Nobody does. What I did get were tracks, sizes, and
+    a good idea of what makes them leave.</p>
+
+  <div class="picker" id="picker"></div>
+  <section class="page" id="entry"></section>
+
+  <div class="row" style="justify-content:space-between">
+    <a class="btn dark" href="gates.html">← Getting There</a>
+    <a class="btn dark" href="places.html">Places →</a>
+  </div>
+</main>
+
+<footer>
+  A fan-made field guide by <b>Nora</b> · not made by or connected to Netflix or the Duffer brothers ·
+  <a href="../index.html">back to Nora's Games</a>
+</footer>
+
+<script src="../profiles.js"></script>
+<script src="guide.js"></script>
+<script>
+"use strict";
+/* Written as field notes. No pictures of the creatures themselves:
+   just their tracks, how big they are next to a person, and what works. */
+const C = [
+  { id: "demogorgon", name: "The Demogorgon", nick: "the one with the flower face",
+    size: 1.25, danger: 5, track: "claw3",
+    habitat: "Moves between both sides on its own, through openings it makes. Hunts alone.",
+    signs: "Lights going mad in one house. A wet, slimy trail. Walls that look like they're stretching outwards.",
+    habits: "Smells blood from a long way off. Fast in straight lines. Takes what it catches back to its own side.",
+    works: "Fire. Bright light right in its face. Lots of people making lots of noise. A trap, if you've planned one.",
+    never: "Never get a cut near a gate. Never run in a straight line away from it.",
+    note: "If its head starts to open, you have about two seconds. Use them." },
+  { id: "demodog", name: "Demodogs", nick: "the pack",
+    size: .55, danger: 4, track: "paw",
+    habitat: "Tunnels under fields and farms. Always in groups.",
+    signs: "Rotting pumpkins. Holes in the ground. Livestock that's gone quiet. Something small and slimy that someone thinks is a pet.",
+    habits: "They start out tiny and cute. They do not stay tiny or cute. Hunt as a pack, and the pack moves as one thing.",
+    works: "They're connected to something much bigger. Hurt that, and every one of them feels it at once.",
+    never: "Never keep one. Never feed one. I know someone who did both.",
+    note: "One is a problem. Five is a reason to leave the building." },
+  { id: "demobat", name: "Demobats", nick: "the swarm",
+    size: .3, danger: 3, track: "wing",
+    habitat: "Above water and gates. They roost on the other side and pour through when something opens.",
+    signs: "A shrieking that comes from everywhere. Dark shapes circling in a ring over one spot.",
+    habits: "Go for your neck and wrap their tails around it. One is survivable. A hundred is a different story.",
+    works: "Fire, a lot of it. Loud noise to pull them away from someone. A tight group with your backs together.",
+    never: "Never go into water near a gate on your own.",
+    note: "They follow sound. Whoever's making the loudest noise is who they come for." },
+  { id: "flayer", name: "The Shadow in the Sky", nick: "the big one",
+    size: 6, danger: 5, track: "storm",
+    habitat: "The sky over the other side. A shape bigger than a building, made of something like storm cloud.",
+    signs: "A sudden red storm. People acting not like themselves. Somebody who wants to be cold all the time.",
+    habits: "Doesn't hunt with teeth. Gets inside people and steers them. Everything smaller over there answers to it.",
+    works: "Heat. It hates heat. Keeping someone warm, and reminding them who they are, pushes it out.",
+    never: "Never trust a friend who suddenly wants to go somewhere cold, alone.",
+    note: "If someone you love says they're fine, and their eyes say they aren't — believe the eyes." },
+  { id: "vecna", name: "The One with the Clock", nick: "you'll hear it first",
+    size: 1.15, danger: 5, track: "clock",
+    habitat: "Somewhere very deep on the other side, in a house that shouldn't still be standing.",
+    signs: "Headaches. Nightmares about the same place. A grandfather clock chiming when there's no clock in the room.",
+    habits: "Doesn't come to you. It reaches into your head and pulls you to it, using whatever you're most sad about.",
+    works: "Your favourite song, played loud. Your friends talking to you. A happy memory you hold on to on purpose.",
+    never: "Never keep your worries to yourself. It feeds on the ones nobody else knows about.",
+    note: "Pick your song now, before you need it. Write it on your hand if you have to." },
+  { id: "vines", name: "The Vines", nick: "the whole place, really",
+    size: .2, danger: 2, track: "vine",
+    habitat: "Everywhere on the other side. Walls, floors, trees, cars, ceilings.",
+    signs: "Thin dark ropes that pulse very slightly, like they've got a heartbeat.",
+    habits: "They're all one thing. Touch one and the rest know. Cut one and the whole place screams.",
+    works: "Stepping over them, slowly. Not touching them at all.",
+    never: "Never burn them unless you want everything over there to know where you are.",
+    note: "Watch where you put your feet. That's the whole lesson." },
+];
+
+/* ---------- the drawings that are allowed: tracks and sizes ---------- */
+function track(kind) {
+  const K = "#262019";
+  const prints = {
+    claw3: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+      <ellipse cx="0" cy="10" rx="10" ry="12" fill="${K}" opacity=".75"/>
+      <path d="M-8 -2 L-16 -26 M0 -4 L0 -32 M8 -2 L16 -26" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>`,
+    paw: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${K}" opacity=".75">
+      <ellipse cx="0" cy="6" rx="9" ry="8"/><circle cx="-10" cy="-8" r="4"/><circle cx="-3" cy="-13" r="4"/>
+      <circle cx="5" cy="-13" r="4"/><circle cx="11" cy="-7" r="4"/></g>`,
+    wing: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${K}" stroke-width="3" fill="none" opacity=".7">
+      <path d="M-20 0 Q-10 -12 0 0 Q10 -12 20 0"/></g>`,
+    storm: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${K}" stroke-width="3" fill="none" opacity=".6">
+      <path d="M-24 -6 Q-12 -18 0 -6 Q12 -18 24 -6"/><path d="M-4 0 L-10 14 L0 12 L-6 26" stroke="#b3121a"/></g>`,
+    clock: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${K}" stroke-width="3" fill="none" opacity=".7">
+      <circle r="14"/><path d="M0 0 V-9 M0 0 L7 4"/></g>`,
+    vine: (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${K}" stroke-width="3" fill="none" opacity=".65">
+      <path d="M-26 6 C-14 -10 -4 14 6 -2 C14 -14 22 2 28 -6"/></g>`,
+  };
+  const p = prints[kind];
+  const steps = [[50, 120, 1], [100, 80, 1], [150, 120, 1], [200, 80, 1], [250, 120, 1]];
+  return `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="170" fill="rgba(255,255,255,.25)" stroke="${K}" stroke-opacity=".25"/>
+    ${steps.map(([x, y, s]) => p(x, y, s)).join("")}
+    <text x="150" y="160" text-anchor="middle" font-family="Caveat, cursive" font-size="18" fill="#1f3a6a">tracks, life size-ish</text>
+  </svg>`;
+}
+function sizeChart(rel) {
+  /* a plain person outline next to a dark bar for how big it is */
+  const K = "#262019";
+  const ph = 100, ch = Math.min(150, ph * rel), scaleNote = rel > 2 ? "(much bigger than this)" : "";
+  return `<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="190" fill="rgba(255,255,255,.25)" stroke="${K}" stroke-opacity=".25"/>
+    <line x1="20" y1="170" x2="280" y2="170" stroke="${K}" stroke-width="2"/>
+    <g transform="translate(90 ${170 - ph})" fill="none" stroke="${K}" stroke-width="3">
+      <circle cx="0" cy="12" r="11"/><path d="M0 23 V64 M-20 36 H20 M0 64 L-14 ${ph} M0 64 L14 ${ph}"/></g>
+    <text x="90" y="186" text-anchor="middle" font-family="Special Elite, monospace" font-size="11" fill="${K}">YOU</text>
+    <rect x="180" y="${170 - ch}" width="48" height="${ch}" fill="${K}" opacity=".78"/>
+    <text x="204" y="186" text-anchor="middle" font-family="Special Elite, monospace" font-size="11" fill="${K}">IT</text>
+    <text x="236" y="${170 - ch + 14}" font-family="Caveat, cursive" font-size="16" fill="#b3121a">${scaleNote}</text>
+  </svg>`;
+}
+const dots = n => `<span class="danger">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+
+let cur = C[0].id;
+document.getElementById("picker").innerHTML = C.map(c => `<button data-id="${c.id}">${c.name}</button>`).join("");
+function show(id) {
+  cur = id;
+  const c = C.find(x => x.id === id);
+  document.querySelectorAll("#picker button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  document.getElementById("entry").innerHTML = `
+    <span class="pin"></span>
+    <div class="inset entry">
+      <div>
+        <p class="chapter" style="text-align:left;color:var(--ink2)">field entry · ${C.indexOf(c) + 1} of ${C.length}</p>
+        <h2>${c.name}</h2>
+        <p class="hand" style="margin-top:-4px">"${c.nick}"</p>
+        <table class="facts">
+          <tr><td>DANGER</td><td>${dots(c.danger)}</td></tr>
+          <tr><td>WHERE</td><td>${c.habitat}</td></tr>
+          <tr><td>SIGNS</td><td>${c.signs}</td></tr>
+          <tr><td>HABITS</td><td>${c.habits}</td></tr>
+        </table>
+        <div class="works"><b>What works:</b> ${c.works}</div>
+        <div class="nope"><b>Never:</b> ${c.never}</div>
+        <p class="hand red" style="margin-top:12px">${c.note}</p>
+      </div>
+      <div class="side">
+        <div class="boxlbl">SIZE NEXT TO A PERSON</div>${sizeChart(c.size)}
+        <div class="boxlbl">TRACKS</div>${track(c.track)}
+        <div class="boxlbl">PHOTO</div>
+        <div style="text-align:center">${photoFrame(c.id === "demogorgon" ? "drawing" : c.id === "vines" ? "vines" : "tracks",
+          c.id === "demogorgon" ? "my drawing of it — couldn't get a photo" : c.id === "vines" ? "on the fence behind the garage" : "found these in the morning", c.id.length % 2 ? 2 : -2)}</div>
+      </div>
+    </div>`;
+  pageTurn();
+}
+document.getElementById("picker").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) show(b.dataset.id);
+});
+show(cur);
+</script>
+</body>
+</html>
