@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tiny 🐭</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐭</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -37,6 +38,20 @@ button.on{background:#ffd45e}.go{background:#79c96b;font-size:24px;padding:10px 
 .grid button{display:flex;gap:10px;align-items:center;text-align:left;font-size:15px}.grid small{display:block;font-weight:500}
 .grid button:disabled{opacity:.55;cursor:default}.grid span{font-size:26px}
 #btns button{pointer-events:auto;font-size:15px;padding:6px 12px}#btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(430px,52vw)}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+#pad{position:fixed;inset:0;pointer-events:none;z-index:2}
+#stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:#fff8e766;border:4px solid #4a322677;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:39px;top:39px;width:64px;height:64px;border-radius:50%;background:#fff8e7e6;border:4px solid #4a3226}
+#pad button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;padding:0;border-width:4px;background:#fff8e7dd}
+#tJump{right:26px;bottom:34px;width:92px;height:92px;font-size:17px;background:#ffd45edd!important}
+#tDo{right:130px;bottom:26px;width:76px;height:76px;font-size:30px}
+#tFun{right:34px;bottom:140px;width:62px;height:62px;font-size:26px}
+#funs{position:absolute;right:104px;bottom:122px;display:flex;gap:6px;background:#fff8e7ee;border:3px solid #4a3226;border-radius:22px;padding:8px;pointer-events:auto}
+#pad #funs button{position:static;width:52px;height:52px;font-size:24px}
+.touch #goal{bottom:auto;top:146px;max-width:min(260px,36vw);font-size:13px}
+.touch #prompt{pointer-events:auto;bottom:26%;font-size:20px;padding:10px 18px}
+.touch .keys{display:none}
 </style>
 </head>
 <body>
@@ -48,6 +63,7 @@ button.on{background:#ffd45e}.go{background:#79c96b;font-size:24px;padding:10px 
   <div class="pill" id="prompt" hidden></div>
   <div class="pill" id="goal"></div>
 </div>
+<div id="pad" hidden><div id="stick"><div id="nub"></div></div><button id="tFun" aria-label="Fun moves">💃</button><button id="tDo" aria-label="Do it">✋</button><button id="tJump">JUMP</button><div id="funs" hidden></div></div>
 <div id="toast"><b></b><span></span></div>
 <div id="fade"></div>
 
@@ -57,7 +73,7 @@ button.on{background:#ffd45e}.go{background:#79c96b;font-size:24px;padding:10px 
   <div class="lab">Fur color</div><div class="row" id="fur"></div>
   <button class="go" id="go">PLAY</button>
   <p style="margin:10px 0 0"><a href="../index.html" style="color:#4a3226;font-weight:700">← Nora's Games</a></p>
-  <p style="margin:12px 0 0;font-size:15px">W A S D to walk · Move the mouse or use the arrows to look around · Space to jump</p>
+  <p id="titleKeys" style="margin:12px 0 0;font-size:15px">W A S D to walk · Move the mouse or use the arrows to look around · Space to jump</p>
 </div></div>
 <div class="screen" id="clothes" hidden><div class="card"><h2>👒 Your clothes</h2><p>Do things in the room to earn more!</p><div class="grid" id="wear"></div><button class="go" data-close>Done</button></div></div>
 <div class="screen" id="decor" hidden><div class="card"><h2>🏡 Decorate your home</h2><p id="decorText"></p><div class="row" id="paints"></div><div class="grid" id="stuff" style="margin-top:12px"></div><button class="go" data-close>Done</button></div></div>
@@ -65,7 +81,7 @@ button.on{background:#ffd45e}.go{background:#79c96b;font-size:24px;padding:10px 
 <div class="screen" id="wishes" hidden><div class="card"><h2>🌠 Make a wish</h2><p>One wish each night. It comes true in the morning!</p><div class="grid" id="wishList"></div><button class="go" data-close>Not now</button></div></div>
 <div class="screen" id="taxi" hidden><div class="card"><h2>🐌 Snail taxi</h2><p>Where to? I am very slow, but very comfy.</p><div class="grid" id="stops"></div><button class="go" data-close>Never mind</button></div></div>
 <div class="screen" id="riddle" hidden><div class="card" style="background:#e8f8ff"><h2>🐟 The riddle goldfish</h2><p id="riddleText" style="font-size:20px"></p><p id="riddleMsg" style="font-weight:700"></p><div class="row" id="answers"></div><button class="go" data-close>Bye, fish!</button></div></div>
-<div class="screen" id="help" hidden><div class="card"><h2>How to play</h2><p><b>Walk</b> W A S D &nbsp; <b>Jump</b> Space &nbsp; <b>Run</b> Shift<br><b>Look around</b> arrow keys, or click the game and move the mouse (Esc lets go)<br><b>Role-play</b> 1 sit · 2 wave · 3 dance · 4 nap · 5 squeak<br><b>M</b> music &nbsp; <b>I</b> ideas on or off<br><b>Do things</b> E &nbsp; <b>Clothes</b> C</p><p>🛏️ Find a matchbox, a doll pillow and a scrap of fabric, then make your bed at home.<br>🗝️ Find the key to open the big door!<br>🧀 Cheese unlocks decorations for your home (R).<br>🚗 Press E next to the toy car or the train to ride it.<br>🕳️ Mouse holes in the walls lead to secret tunnels.<br>⭐ At night, look for the starlight in the bedroom and make a wish.<br>🐈 Snickers mostly wakes up at night. If you are <b>within 10 feet</b>, Snickers runs after you! Hide under or behind things, climb high, or go home.</p><button class="go" data-close>Got it</button></div></div>
+<div class="screen" id="help" hidden><div class="card"><h2>How to play</h2><p id="helpKeys"><b>Walk</b> W A S D &nbsp; <b>Jump</b> Space &nbsp; <b>Run</b> Shift<br><b>Look around</b> arrow keys, or click the game and move the mouse (Esc lets go)<br><b>Role-play</b> 1 sit · 2 wave · 3 dance · 4 nap · 5 squeak<br><b>M</b> music &nbsp; <b>I</b> ideas on or off<br><b>Do things</b> E &nbsp; <b>Clothes</b> C</p><p>🛏️ Find a matchbox, a doll pillow and a scrap of fabric, then make your bed at home.<br>🗝️ Find the key to open the big door!<br>🧀 Cheese unlocks decorations for your home (R).<br>🚗 Press E next to the toy car or the train to ride it.<br>🕳️ Mouse holes in the walls lead to secret tunnels.<br>⭐ At night, look for the starlight in the bedroom and make a wish.<br>🐈 Snickers mostly wakes up at night. If you are <b>within 10 feet</b>, Snickers runs after you! Hide under or behind things, climb high, or go home.</p><button class="go" data-close>Got it</button></div></div>
 
 <script src="../profiles.js"></script>
 <script type="module">
@@ -109,6 +125,7 @@ const CLOTHES = [
   { id: 'beret',   slot: 'hat',  icon: '🎨', name: 'Painter beret',     how: 'Walk into a painting' },
   { id: 'sockhat', slot: 'hat',  icon: '🧦', name: 'Lost sock hat',     how: 'Reach the top of the sock dimension' },
   { id: 'bubble',  slot: 'face', icon: '🐠', name: 'Fishbowl helmet',   how: 'Answer all the goldfish riddles' },
+  { id: 'googly',  slot: 'face', icon: '👀', name: 'Googly eyes',       how: 'Make friends with all 8 googly socks' },
   { id: 'halo',    slot: 'hat',  icon: '🤫', name: '???', how: 'Find all 5 secrets' },
   { id: 'crown',   slot: 'hat',  icon: '👑', name: 'Tiny crown',       how: 'Earn everything else' },
 ];
@@ -457,7 +474,7 @@ function buildMouse() {
   dress();
 }
 function dress() {
-  for (const g of parts.clothes || []) g.parent?.remove(g); parts.clothes = []; parts.cape = parts.wings = null;
+  for (const g of parts.clothes || []) g.parent?.remove(g); parts.clothes = []; parts.cape = parts.wings = parts.googly = null;
   const H = parts.head, B = parts.body, put = (par, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(0, y, z); par.add(g); parts.clothes.push(g); return g; };
   const w = Object.values(S.wear), on = id => w.includes(id);
   if (on('scarf')) { const g = put(B, 1.3, .06), m = M('#e2453a', { roughness: 1 }); const t = add(new THREE.TorusGeometry(.4, .14, 12, 28), m, 0, 0, 0, g); t.rotation.x = Math.PI / 2; const e = add(new RoundedBoxGeometry(.22, .6, .1, 2, .04), m, .22, -.28, .52, g); e.rotation.z = .12; }
@@ -472,6 +489,7 @@ function dress() {
   if (on('beret')) { const g = put(H, .5), m = M('#c0394b', { roughness: 1 }); const b = ball(.55, m, .1, .06, 0, g, 1, .35, 1); b.rotation.z = -.15; ball(.07, m, .12, .28, 0, g); }
   if (on('sockhat')) { const g = put(H, .42), m = M('#ffffff', { roughness: 1, map: tex(64, 128, q => { ['#ff8fb0', '#fff3dc', '#8fd0c4', '#fff3dc', '#c9a6ff', '#fff3dc'].forEach((c, i) => { q.fillStyle = c; q.fillRect(0, i * 22, 64, 22); }); }) }); add(new THREE.CylinderGeometry(.36, .47, .7, 24), m, 0, .3, 0, g); const t = add(new THREE.CapsuleGeometry(.28, .5, 6, 16), m, .34, .72, 0, g); t.rotation.z = 1.9; }
   if (on('bubble')) { const g = put(H, .1); ball(1, new THREE.MeshStandardMaterial({ color: '#c8efff', transparent: true, opacity: .25, roughness: .03, depthWrite: false }), 0, 0, 0, g); const t = add(new THREE.TorusGeometry(.72, .09, 8, 32), M('#ffcf3f', { metalness: .6, roughness: .3 }), 0, -.7, 0, g); t.rotation.x = Math.PI / 2; }
+  if (on('googly')) { const g = put(H, .14, .5); g.userData.pupils = []; for (const q of [-1, 1]) { ball(.25, M('#ffffff', { roughness: .1 }), q * .26, 0, .05, g, 1, 1, .5); g.userData.pupils.push(ball(.12, M('#1c1414', { roughness: .1 }), q * .26, 0, .17, g, 1, 1, .5)); } parts.googly = g; }
   if (on('shower')) { const g = put(H, .3), m = M('#ffb8d2', { roughness: .4 }); ball(.62, m, 0, .12, -.04, g, 1, .72, 1); const t = add(new THREE.TorusGeometry(.56, .07, 8, 28), M('#ffffff'), 0, .02, -.02, g); t.rotation.x = Math.PI / 2; for (let i = 0; i < 6; i++) ball(.07, M('#ffffff'), Math.cos(i * 1.05) * .45, .38, Math.sin(i * 1.05) * .45, g); }
   if (on('shell')) { const g = put(B, .95, -.62), a = M('#d9a066', { roughness: .5 }), b = M('#a8683a', { roughness: .5 }); ball(.5, a, 0, 0, 0, g, .7, 1, 1); for (const [q, w] of [[.36, 0], [.24, .04], [.12, .08]]) for (const sd of [-1, 1]) { const t = add(new THREE.TorusGeometry(q, .05, 8, 22), b, sd * (.28 + w), 0, 0, g); t.rotation.y = Math.PI / 2; } }
   if (on('halo')) { const g = put(H, .95), m = new THREE.MeshStandardMaterial({ color: '#fff0a8', emissive: '#ffd23c', emissiveIntensity: 1.2 }); const t = add(new THREE.TorusGeometry(.38, .05, 10, 32), m, 0, 0, 0, g); t.rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) ball(.09, m, Math.cos(i * 1.257) * .38, 0, Math.sin(i * 1.257) * .38, g); }
@@ -536,10 +554,10 @@ let noteT = 0, noteI = 0; const TUNE = [[523, 659, 784, 988], [440, 523, 659, 78
 function music(dt) { if (!AC || S.mute) return; if ((noteT -= dt) > 0) return; const ch = TUNE[Math.floor(noteI / 8) % 4]; if (noteI % 8 === 0) beep(ch[0] / 4, 3.2, 'sine', .05); if (Math.random() < .62) beep(ch[Math.floor(Math.random() * 4)] * (isNight() ? .5 : 1), 1.7, 'sine', .028); noteI++; noteT = isNight() ? .62 : .48; }
 
 /* ---------- screens and messages ---------- */
-let toastT; function toast(a, b = '') { const t = $('toast'); t.children[0].textContent = a; t.children[1].textContent = b; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
+let toastT; function toast(a, b = '') { if (TOUCH) b = b.replace(/\s*\(press [A-Z]\)/g, '').replace(/ Press C to change outfits/, '').replace(/W A S D to/, 'Left circle to').replace(/, Space to (honk|quack), E to (get out|hop off)/, ', 🚪 to hop off').replace(/ ?E to hop off/, ' Tap 🚪 to hop off'); const t = $('toast'); t.children[0].textContent = a; t.children[1].textContent = b; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
 function earn(id) { if (S.own.includes(id)) return; const c = CLOTHES.find(c => c.id === id); S.own.push(id); S.wear[c.slot] = id; dress(); save(); SFX.win(); setTimeout(() => toast(`${c.icon} New clothes: ${c.name}!`, c.how + ' ✓  Press C to change outfits'), 500); if (CLOTHES.every(c => c.id === 'crown' || S.own.includes(c.id))) setTimeout(() => earn('crown'), 4500); }
 let mode = 'title';
-function open(id) { $(id).hidden = false; mode = id; unlock(); keys.clear(); if (id === 'clothes') drawClothes(); if (id === 'decor') drawDecor(); if (id === 'wishes') drawWishes(); if (id === 'taxi') drawTaxi(); if (id === 'riddle') drawRiddle(); }
+function open(id) { $(id).hidden = false; mode = id; unlock(); keys.clear(); if (TOUCH) $('pad').hidden = true; if (id === 'clothes') drawClothes(); if (id === 'decor') drawDecor(); if (id === 'wishes') drawWishes(); if (id === 'taxi') drawTaxi(); if (id === 'riddle') drawRiddle(); }
 function close() { for (const i of ['clothes', 'help', 'decor', 'page', 'wishes', 'taxi', 'riddle']) $(i).hidden = true; mode = 'play'; document.activeElement?.blur(); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = close); $('bClothes').onclick = () => open('clothes'); $('bHome').onclick = () => open('decor'); $('bHelp').onclick = () => open('help');
 function drawClothes() { const g = $('wear'); g.replaceChildren(); for (const c of CLOTHES) { const own = S.own.includes(c.id), on = S.wear[c.slot] === c.id, b = document.createElement('button'); b.disabled = !own; b.className = on ? 'on' : ''; const i = document.createElement('span'), t = document.createElement('div'), s = document.createElement('small'); i.textContent = own ? c.icon : '🔒'; t.textContent = c.name; s.textContent = own ? (on ? 'Wearing it' : 'Click to wear') : c.how; t.append(s); b.append(i, t); b.onclick = () => { if (on) delete S.wear[c.slot]; else S.wear[c.slot] = c.id; dress(); save(); drawClothes(); }; g.append(b); } }
@@ -548,7 +566,7 @@ function choices() {
   $('fur').replaceChildren(...SET.furColors.map((c, i) => { const b = document.createElement('button'); b.className = 'sw' + (S.fur === i ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', 'Fur color ' + (i + 1)); b.onclick = () => { S.fur = i; choices(); buildMouse(); }; return b; }));
 }
 S.name = 'Tiny'; if (S.played) $('go').textContent = 'KEEP PLAYING';
-$('go').onclick = () => { const first = !S.played; S.played = true; save(); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} $('title').hidden = true; $('hud').hidden = false; mode = 'play'; document.activeElement?.blur(); SFX.squeak(); toast(first ? `Good morning, Tiny! ☀️` : `Welcome back, Tiny!`, first ? 'Explore, decorate, nap... do whatever you like' : 'Day ' + S.day); };
+$('go').onclick = () => { const first = !S.played; S.played = true; save(); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume?.(); } catch (e) {} $('title').hidden = true; $('hud').hidden = false; mode = 'play'; document.activeElement?.blur(); SFX.squeak(); toast(first ? `Good morning, Tiny! ☀️` : `Welcome back, Tiny!`, first ? 'Explore, decorate, nap... do whatever you like' : 'Day ' + S.day); };
 
 /* ---------- controls ---------- */
 const keys = new Set(); const MAP = { KeyW: 'f', KeyS: 'b', KeyA: 'l', KeyD: 'r', ArrowUp: 'lu', ArrowDown: 'ld', ArrowLeft: 'll', ArrowRight: 'lr', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump' };
@@ -562,11 +580,29 @@ addEventListener('keydown', e => {
   if (!e.repeat) { if (e.code === 'KeyE') act(); if (e.code === 'KeyC') open('clothes'); if (MOVES[e.code]) doMove(MOVES[e.code]); if (e.code === 'KeyM') { S.mute = !S.mute; save(); toast(S.mute ? '🔇 Music off' : '🎵 Music on'); } if (e.code === 'KeyI') { S.quiet = !S.quiet; save(); } if (e.code === 'KeyR') open('decor'); if (e.code === 'KeyH') open('help'); }
 });
 addEventListener('keyup', e => { if (MAP[e.code]) keys.delete(MAP[e.code]); }); addEventListener('blur', () => keys.clear());
+/* ---------- touch controls for iPad ---------- */
+const JOY = { on: false, x: 0, y: 0 }; let TOUCH = false;
+function touchOn() {
+  if (TOUCH) return; TOUCH = true; document.body.classList.add('touch'); $('pad').hidden = mode === 'title'; renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5)); resize();
+  $('bClothes').textContent = '👒 Clothes'; $('bHome').textContent = '🏡 Decorate'; $('bHelp').textContent = '❓ Help'; $('titleKeys').textContent = 'Left circle to walk · Slide your finger on the screen to look around · JUMP to jump';
+  $('helpKeys').innerHTML = '<b>Walk</b> left circle (push all the way to run)<br><b>Look around</b> slide your finger on the screen<br><b>Do things</b> ✋ or tap the yellow message<br><b>Fun moves</b> 💃';
+}
+{
+  const st = $('stick'), nub = $('nub'); let id = null;
+  const set = e => { const b = st.getBoundingClientRect(); let x = (e.clientX - b.left - b.width / 2) / 52, y = (e.clientY - b.top - b.height / 2) / 52; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } JOY.x = x; JOY.y = y; JOY.on = Math.hypot(x, y) > .16; nub.style.transform = `translate(${x * 42}px,${y * 42}px)`; for (const [k, v] of [['f', y < -.35], ['b', y > .35], ['l', x < -.35], ['r', x > .35], ['run', d > .97]]) v && JOY.on ? keys.add(k) : keys.delete(k); };
+  const end = e => { if (e.pointerId !== id) return; id = null; JOY.on = false; JOY.x = JOY.y = 0; nub.style.transform = ''; for (const k of ['f', 'b', 'l', 'r', 'run']) keys.delete(k); };
+  st.addEventListener('pointerdown', e => { if (mode !== 'play') return; id = e.pointerId; try { st.setPointerCapture(id); } catch (x) {} set(e); }); st.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+  const tap = (el, f) => $(el).addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') f(e); });
+  tap('tJump', () => { jumpBuf = .14; keys.add('jump'); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('tJump').addEventListener(ev, () => keys.delete('jump'));
+  tap('tDo', () => act()); tap('prompt', () => act()); tap('tFun', () => { $('funs').hidden = !$('funs').hidden; });
+  $('funs').append(...[['sit', '🪑'], ['wave', '👋'], ['dance', '💃'], ['nap', '😴'], ['squeak', '🐭'], ['music', '🎵']].map(([m, i]) => { const b = document.createElement('button'); b.textContent = i; b.setAttribute('aria-label', m); b.onclick = () => { if (m === 'music') { S.mute = !S.mute; save(); toast(S.mute ? '🔇 Music off' : '🎵 Music on'); } else doMove(m); $('funs').hidden = true; }; return b; }));
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touchOn(); }, true); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('touchmove', e => { if (mode === 'play' && e.cancelable) e.preventDefault(); }, { passive: false });
+}
 const cam = { yaw: -Math.PI / 2, pitch: .32, dist: 9, idle: 9, drag: false, pos: new THREE.Vector3(), look: new THREE.Vector3() };
 const locked = () => document.pointerLockElement === $('c'), unlock = () => { if (locked()) document.exitPointerLock(); };
-$('c').addEventListener('pointerdown', e => { if (mode !== 'play') return; cam.drag = true; try { $('c').setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === 'mouse' && !locked()) { try { $('c').requestPointerLock()?.catch?.(() => {}); } catch (x) {} } });
-$('c').addEventListener('pointerup', () => cam.drag = false); $('c').addEventListener('pointercancel', () => cam.drag = false);
-$('c').addEventListener('pointermove', e => { if (mode !== 'play' || (!cam.drag && !locked())) return; const k = locked() ? .0032 : .006; look(-Math.max(-120, Math.min(120, e.movementX)) * k, Math.max(-120, Math.min(120, e.movementY)) * k * .85); });
+$('c').addEventListener('pointerdown', e => { if (mode !== 'play') return; if (cam.drag && e.pointerType === 'touch' && cam.id !== e.pointerId) return; cam.drag = true; cam.id = e.pointerId; cam.lx = e.clientX; cam.ly = e.clientY; try { $('c').setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === 'mouse' && !locked()) { try { $('c').requestPointerLock()?.catch?.(() => {}); } catch (x) {} } });
+for (const ev of ['pointerup', 'pointercancel']) $('c').addEventListener(ev, e => { if (e.pointerType !== 'touch' || e.pointerId === cam.id) cam.drag = false; });
+$('c').addEventListener('pointermove', e => { if (mode !== 'play' || (!cam.drag && !locked())) return; if (!locked() && e.pointerId !== cam.id && e.pointerType === 'touch') return; const fin = e.pointerType === 'touch', mx = fin ? e.clientX - cam.lx : e.movementX, my = fin ? e.clientY - cam.ly : e.movementY; cam.lx = e.clientX; cam.ly = e.clientY; const k = locked() ? .0032 : .006; look(-Math.max(-120, Math.min(120, mx)) * k, Math.max(-120, Math.min(120, my)) * k * .85); });
 function look(a, b) { cam.yaw += a; cam.pitch = Math.max(-.65, Math.min(1.3, cam.pitch + b)); cam.idle = 0; }
 $('c').addEventListener('wheel', e => { cam.dist = Math.max(4.5, Math.min(18, cam.dist + e.deltaY * .01)); }, { passive: true });
 
@@ -575,8 +611,8 @@ const P = { p: new THREE.Vector3(-36, .1, 31), v: new THREE.Vector3(), face: Mat
 const R = .55, TALL = 2, STEP = .75;
 const hit = (b, x, y, z, r = R, h = TALL) => x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1 && y + h > b.y0 && y < b.y1;
 function stepMouse(dt) {
-  const f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0), s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), len = Math.hypot(f, s);
-  P.swim = inTub() && P.p.y < TUB.y + .4 && roomOf(P.p) === 4; const sp = (keys.has('run') ? SET.runSpeed : SET.walkSpeed) * (P.swim ? .5 : 1); let wx = 0, wz = 0;
+  const f = JOY.on ? -JOY.y : (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0), s = JOY.on ? JOY.x : (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), len = Math.hypot(f, s);
+  P.swim = inTub() && P.p.y < TUB.y + .4 && roomOf(P.p) === 4; const sp = (keys.has('run') ? SET.runSpeed : SET.walkSpeed) * (P.swim ? .5 : 1) * (JOY.on ? Math.min(1, len + .1) : 1); let wx = 0, wz = 0;
   if (len) { const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw); wx = (-sy * f + cy * s) / len * sp; wz = (-cy * f - sy * s) / len * sp; const want = Math.atan2(wx, wz); let d = want - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 13); }
   const k = Math.min(1, dt * (P.ground ? 14 : 5)); P.v.x += (wx - P.v.x) * k; P.v.z += (wz - P.v.z) * k;
   jumpBuf -= dt; P.coyote = P.ground ? .1 : P.coyote - dt;
@@ -705,11 +741,13 @@ function stepRules(dt) {
   if (!near && !sleeping && !P.held && !CAR.on && !TRAIN.riding && !P.busy && !P.ride) { nearSpot = USE.find(u => (u.any || P.p.y < 4) && (!u.ok || u.ok()) && Math.hypot(P.p.x - u.x, P.p.z - u.z) < u.r); if (nearSpot && !(nearSpot === seat && !S.door)) near = 'spot'; } if (TRAIN.riding || P.busy || P.ride) near = null;
 }
 const say = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+const tidy = t => TOUCH ? t.replace(/^E\s+/, '👆 ') : t;
 function hud() {
+  if (TOUCH) { const rd = CAR.on || TRAIN.riding || P.ride; $('pad').hidden = false; say($('tDo'), rd ? '🚪' : '✋'); $('tDo').style.background = near || rd ? '#9be08a' : ''; say($('tJump'), CAR.on ? 'HONK' : P.ride === 'duck' ? 'QUACK' : 'JUMP'); }
   const mins = Math.floor(((time * 24 + 6) % 24) * 60), h = Math.floor(mins / 60); say($('clock'), `${isNight() ? '🌙' : time > .48 ? '🌇' : '☀️'} Day ${S.day} · ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`);
   say($('count'), `${S.secrets.length ? '🤫 ' + S.secrets.length + '/5   ' : ''}🧀 ${S.cheese.length}/13   🔘 ${S.buttons.length}/10${S.moon.length ? '   🌙 ' + S.moon.length + '/3' : ''}${S.key && !S.door ? '   🗝️' : ''}`); $('mats').hidden = S.bed; say($('mats'), '🛏️ ' + ['matchbox', 'pillow', 'fabric'].map(m => S.mats.includes(m) ? MATS[m].split(' ')[0] : '▫️').join(' '));
   const away = roomOf(cat.position) !== roomOf(P.p) ? ' (other room)' : ''; say($('catHud'), { sleep: `😴 ${SET.catName} is sleeping`, stretch: `🙀 ${SET.catName} is waking up!`, patrol: `🐈 ${SET.catName} is awake${away}`, curious: `❓ ${SET.catName} heard something`, spot: `❗ ${SET.catName} sees you!`, chase: `🐾 ${SET.catName} is after you!`, carry: `😺 ${SET.catName} caught you`, home: `🥱 ${SET.catName} is sleepy` }[C.state]);
-  $('prompt').hidden = !near; if (near) say($('prompt'), near === 'spot' ? nearSpot.label() : { build: 'E  Make your bed', sleep: 'E  Go to sleep', door: 'E  Open the door with your key', locked: '🔒 Locked! There must be a key somewhere...', car: 'E  Drive the toy car', need: `Bed goes here! Still need ${3 - S.mats.length} thing${S.mats.length === 2 ? '' : 's'}` }[near]);
+  $('prompt').hidden = !near; if (near) say($('prompt'), tidy(near === 'spot' ? nearSpot.label() : { build: 'E  Make your bed', sleep: 'E  Go to sleep', door: 'E  Open the door with your key', locked: '🔒 Locked! There must be a key somewhere...', car: 'E  Drive the toy car', need: `Bed goes here! Still need ${3 - S.mats.length} thing${S.mats.length === 2 ? '' : 's'}` }[near]));
   const al = C.state === 'spot' || C.state === 'chase'; $('alert').hidden = !al; $('bar').hidden = true; if (al) say($('alertText'), safe() ? '🤫 Stay hidden...' : 'Hide, little mouse! 🐾');
   say($('goal'), S.quiet ? '💡 Ideas are off (I)' : !S.bed ? (S.mats.length < 3 ? '💡 Cozy idea: find a matchbox, a doll pillow and a scrap of fabric for a bed' : '💡 Go home to your shoebox and make your bed!') : isNight() && !S.own.includes('nightcap') ? '💡 Go home and sleep in your new bed' : !S.key ? '💡 Find the key to the big door. Try climbing somewhere VERY high!' : !S.door ? '💡 You have the key! Go open the big door' : S.cheese.length < 13 ? '💡 Explore! Find all the cheese, and look for the golden one' : S.buttons.length < 10 ? '💡 Find all the glowing buttons. Look high AND low!' : S.own.length < CLOTHES.length ? '💡 Earn the rest of the clothes (press C)' : '👑 You did everything! You rule the whole house!');
 }
@@ -958,6 +996,20 @@ world(8, () => {
   const roll = (x, y, z, i) => { const [a, b] = PAL[i % 6]; const g = ball(3.4, M('#ffffff', { roughness: 1, map: tex(64, 128, q => { for (let j = 0; j < 10; j++) { q.fillStyle = j % 2 ? a : b; q.fillRect(0, j * 13, 64, 13); } }) }), x, y, z, scene, 1, .62, 1); solid(x, y - 2, z, 5.4, 4, 5.4); }; [[-8, 4, -612], [-14, 9, -621], [-8, 14, -630], [2, 19, -634], [11, 24, -628], [13, 29, -617], [5, 34, -610], [-4, 39, -616]].forEach((q, i) => roll(...q, i));
   const cr = add(new THREE.TorusGeometry(1.6, .3, 12, 32), new THREE.MeshStandardMaterial({ color: '#ffe27a', emissive: '#ffc93c', emissiveIntensity: .8 }), -4, 45, -616); GEARS.push([cr, 1]);
 });
+/* tiny socks with googly eyes (Nora's idea!) */
+const BUDS = [], BUD_SAYS = ['HELLO! I AM A SOCK!', 'Have you seen my other half?', 'I smell like flowers. Mostly.', 'My eyes do this ALL the time.', 'I fell behind the dryer in 1997. Best day ever!', 'Do NOT put me on a foot. Please.', 'We hop because we have no knees.', 'You are very warm for a mouse. Are you a mitten?'];
+{ const from = scene.children.length, cols = [['#ff7ab0', '#fff3dc'], ['#58b8e8', '#ffffff'], ['#ffd45e', '#ff8f5a'], ['#7fd08a', '#fff3dc'], ['#b48cf0', '#ffe0f0'], ['#ff8f7a', '#ffffff'], ['#4fc0b0', '#ffd98a'], ['#8a90f0', '#ffd0e8']];
+  cols.forEach(([a, b], i) => { const g = new THREE.Group(), an = i * .785 + .4, q = 12 + (i % 3) * 5; g.position.set(Math.cos(an) * q, 0, -618 + Math.sin(an) * q); scene.add(g); const m = M('#ffffff', { roughness: 1, map: tex(32, 128, c => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? a : b; c.fillRect(0, k * 16, 32, 16); } }) }), t = M(a, { roughness: 1 }); add(new THREE.CapsuleGeometry(.62, 1.1, 6, 20), m, 0, 1.45, 0, g); const f = add(new THREE.CapsuleGeometry(.56, .8, 6, 20), t, 0, .56, .5, g); f.rotation.x = Math.PI / 2; const cu = add(new THREE.TorusGeometry(.56, .17, 10, 24), t, 0, 2.5, 0, g); cu.rotation.x = Math.PI / 2;
+    const eyes = [-1, 1].map(e => { const k = i % 2 && e > 0 ? .42 : .34; ball(k, M('#ffffff', { roughness: .08 }), e * .34, 1.95, .55, g, 1, 1, .5); return { m: ball(k * .5, M('#1c1414', { roughness: .1 }), e * .34, 1.95, .55 + k * .45, g, 1, 1, .5), x: e * .34, k, px: 0, py: 0, vx: 0, vy: 0 }; });
+    const bud = { g, eyes, home: g.position.clone(), i, pal: false, hop: i * .9, turn: 0 }; BUDS.push(bud); bud.spot = use({ x: 0, z: 0, r: 4, ok: () => roomOf(P.p) === 8 && !bud.pal, label: () => 'E  Say hi to the googly sock 👀', act: () => { bud.pal = true; bud.n = BUDS.filter(o => o.pal).length; for (let k = 0; k < 4; k++) beep(600 + Math.random() * 700, .09, 'square', .03, 500 + Math.random() * 900, k * .08); toast('🧦 "' + BUD_SAYS[i] + '"', bud.n < 8 ? `${bud.n} of 8 socks are following you` : 'ALL the socks are your friends now!'); if (bud.n === 8) { earn('googly'); party = 10; } } }); });
+  scene.children.slice(from).forEach(c => WORLD[8].add(c)); }
+let party = 0;
+function googly(e, dt, ax, ay) { e.vx += (-e.px * 60 + ax) * dt; e.vy += (-e.py * 60 - 9 + ay) * dt; e.vx *= Math.exp(-dt * 3); e.vy *= Math.exp(-dt * 3); e.px += e.vx * dt; e.py += e.vy * dt; const d = Math.hypot(e.px, e.py), mx = e.k * .45; if (d > mx) { e.px *= mx / d; e.py *= mx / d; e.vx *= -.5; e.vy *= -.5; } }
+function stepBuds(dt) {
+  party -= dt; for (const b of BUDS) { b.spot.x = b.g.position.x; b.spot.z = b.g.position.z; let tx, tz, gap; if (b.pal) { const lead = BUDS.find(o => o.pal && o.n === b.n - 1); tx = lead ? lead.g.position.x : P.p.x; tz = lead ? lead.g.position.z : P.p.z; gap = lead ? 2.3 : 3; } else { b.turn -= dt; if (b.turn < 0 || b.tx === undefined) { b.turn = 2 + Math.random() * 4; b.tx = b.home.x + (Math.random() - .5) * 10; b.tz = b.home.z + (Math.random() - .5) * 10; } tx = b.tx; tz = b.tz; gap = .6; }
+    const dx = tx - b.g.position.x, dz = tz - b.g.position.z, d = Math.hypot(dx, dz), go = d > gap, sp = b.pal ? Math.min(15, 3 + (d - gap) * 3) : 2.6; if (go) { b.g.position.x += dx / d * sp * dt; b.g.position.z += dz / d * sp * dt; } b.hop += dt * (go || party > 0 ? 9 : 2.2); const h = Math.abs(Math.sin(b.hop)); b.g.position.y = h * (go ? .9 : party > 0 ? 1.8 : .08); b.g.scale.y = .88 + h * .18; const see = !b.pal && Math.hypot(P.p.x - b.g.position.x, P.p.z - b.g.position.z) < 9, w = see || !go ? Math.atan2(P.p.x - b.g.position.x, P.p.z - b.g.position.z) : Math.atan2(dx, dz), o = w - b.g.rotation.y; b.g.rotation.y += party > 0 ? dt * 7 : Math.atan2(Math.sin(o), Math.cos(o)) * Math.min(1, dt * 6);
+    for (const e of b.eyes) { googly(e, dt, Math.sin(T * 7 + b.i + e.x * 9) * (go ? 45 : 7), Math.cos(b.hop) * (go || party > 0 ? 60 : 6)); e.m.position.x = e.x + e.px; e.m.position.y = 1.95 + e.py; } }
+}
 exitDoor(0, -596, 'Tumble back into the laundry', -84, 50, 0);
 
 /* ---------- 42 and 41: the cookie jar elevator and the starry attic ---------- */
@@ -993,6 +1045,8 @@ function stepWorlds(dt) {
   const w = roomOf(P.p), hr = (time * 24 + 6) % 24; hands[0].rotation.z = hr / 12 * Math.PI * 2; hands[1].rotation.z = hr * Math.PI * 2; CLOCK.pend.rotation.z = Math.sin(T * 2.2) * .13; CLOCK.sock.rotation.z += dt * 1.4; const mid = isMidnight(); CLOCK.open += ((mid ? 1 : 0) - CLOCK.open) * Math.min(1, dt * 2); CLOCK.door.rotation.y = CLOCK.open * 1.9; CLOCK.glow.visible = CLOCK.open > .05;
   if (mid && !CLOCK.rang) { CLOCK.rang = 1; if (w < 3 || w === 4) for (let i = 0; i < 4; i++) beep(196, 2, 'sine', .1, 194, i * 1.1); if (S.door) setTimeout(() => toast('🕰️ BONG... BONG...', 'It is midnight. Something opened in the living room'), 900); } if (!mid) CLOCK.rang = 0;
   GEARS.forEach(([g, q]) => g.rotation.y += q * dt); if (w === 5 && P.ground && P.p.y > 18) earn('tophat'); if (w === 8 && P.ground && P.p.y > 40) earn('sockhat');
+  if (w === 8) stepBuds(dt);
+  if (parts.googly) parts.googly.userData.pupils.forEach((m, i) => { m.position.x = (i ? .26 : -.26) + Math.sin(T * 9 + i * 2) * .1 * Math.min(1, .25 + P.moving / 9); m.position.y = -.06 + Math.cos(T * 11 + i) * .08 * Math.min(1, .2 + P.moving / 9); });
   if (w === 8) for (const [g, y, i] of SOCKS) { g.position.y = y + Math.sin(T * .8 + i) * 1.4; g.rotation.z = Math.sin(T * .6 + i) * .25; g.rotation.y += dt * .15; }
   if (w === 7) { PUDDLES[5][3].color.setHSL(T * .15 % 1, .85, .65); if (P.ground && !P.busy) for (const [x, z, c] of PUDDLES) if (Math.hypot(P.p.x - x, P.p.z - z) < 3 && painted !== c) { paintTiny(c); beep(500, .18, 'sine', .08, 900); beep(700, .15, 'sine', .06, 300, .1); } } else if (painted && w !== 7) paintTiny(null); if (painted === 'rainbow') furMat().color.setHSL(T * .25 % 1, .75, .68);
   if (w === 6) for (const q of STARS) { const on = S.stars.includes(q.i); q.m.rotation.y += dt * (on ? 1.5 : .5); q.m.position.y = q.y + Math.sin(T * 1.5 + q.i) * .2; q.m.material.color.set(on ? '#ffe27a' : '#cfe0ff'); q.m.material.emissive.set(on ? '#ffb51f' : '#9fc0ff'); if (!q.cool && Math.hypot(q.m.position.x - P.p.x, q.m.position.y - P.p.y - 1.4, q.m.position.z - P.p.z) < 2) { q.cool = 1; beep([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349][q.i], 1.6, 'sine', .08); if (!on) { S.stars.push(q.i); save(); if (S.stars.length === STARS.length) { shootFor = 14; earn('starcape'); } else toast(`⭐ Star ${S.stars.length} of ${STARS.length}`); } setTimeout(() => q.cool = 0, 900); } }
@@ -1027,7 +1081,7 @@ function update(dt) {
   bedParts.ring.scale.setScalar(1 + Math.sin(T * 3) * .06); light();
   if (mode === 'title') { camera.position.set(-15.5 + Math.sin(T * .2), 3.6, 35); camera.lookAt(-26, 2.4, 29); } else stepCam(dt);
 }
-choices(); buildMouse(); showBed(); furnish();
+choices(); buildMouse(); showBed(); furnish(); if (matchMedia('(pointer: coarse)').matches) touchOn();
 const go = $('go'), start = go.onclick; go.onclick = () => { start(); P.p.set(-36, .1, 31); P.face = Math.PI / 2; mouse.position.copy(P.p); stepCam(0, true); };
 let last = performance.now();
 // if the computer is struggling, draw a little less detail so it stays smooth
@@ -1038,7 +1092,7 @@ function keepSmooth(ms) {
   slow = frames = 0;
 }
 renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); keepSmooth(now - last); last = now; const n = dt > .02 ? 2 : 1; for (let i = 0; i < n; i++) update(dt / n); renderer.render(scene, camera); });
-window.TINY = { WORLD, STARS, PUDDLES, dusty, DUST, isMidnight, open, MOUNT, duck, snail, SN, NODE, getOff, breatheOut, beams, bubbles, TRAIN, USE, hopOff, morning, bug, crumbs, flakes, near: () => near && (near === 'spot' ? nearSpot.label() : near), cam2: camera, look, doMove, CAR, car, roomOf, inView, setCat, SET, S, P, C, cat, keys, cam, solids, pickups, update, act, setTime: t => time = t, getTime: () => time, earn, safe, jump: () => { jumpBuf = .14; }, render: () => renderer.render(scene, camera), info: renderer.info };
+window.TINY = { BUDS, JOY, touchOn, WORLD, STARS, PUDDLES, dusty, DUST, isMidnight, open, MOUNT, duck, snail, SN, NODE, getOff, breatheOut, beams, bubbles, TRAIN, USE, hopOff, morning, bug, crumbs, flakes, near: () => near && (near === 'spot' ? nearSpot.label() : near), cam2: camera, look, doMove, CAR, car, roomOf, inView, setCat, SET, S, P, C, cat, keys, cam, solids, pickups, update, act, setTime: t => time = t, getTime: () => time, earn, safe, jump: () => { jumpBuf = .14; }, render: () => renderer.render(scene, camera), info: renderer.info };
 </script>
 </body>
 </html>
