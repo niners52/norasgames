@@ -5117,6 +5117,41 @@
       genreBg: "rgba(80,40,140,0.4)",
       desc: "The Official Scientific Database",
       features: ["🐦 Species catalog", "🧬 Classifications", "📖 Field guide", "🏆 Discoveries"]
+    },
+    {
+      id: "volcano_academy",
+      file: "volcano-academy.html",
+      title: "VOLCANO ACADEMY",
+      emoji: "🌋",
+      banner: "linear-gradient(135deg, #2a0500, #aa3300)",
+      genre: "🌋 Story Adventure",
+      genreBg: "rgba(170,51,0,0.4)",
+      desc: "Join Nova at a school for girls who burn brighter. Go to class, train your volcanic powers, make friends, and uncover the academy's secrets.",
+      features: ["📖 10 Chapters", "🔥 Power Training", "👭 Friendships"]
+    },
+    {
+      id: "study_with_me",
+      file: "study-with-me.html",
+      visitSite: true,
+      title: "STUDY WITH ME",
+      emoji: "📚",
+      banner: "linear-gradient(135deg, #3a1a5a, #aa5599)",
+      genre: "📚 Study Buddy",
+      genreBg: "rgba(170,85,153,0.4)",
+      desc: "Design your very own study buddy, give them a name, and study together with a timer.",
+      features: ["🎨 Design a buddy", "⏰ Study timer", "📝 Notepad"]
+    },
+    {
+      id: "nora_fantasy",
+      file: "nora-fantasy.html",
+      visitSite: true,
+      title: "NORA'S FANTASY PORTRAIT",
+      emoji: "🎨",
+      banner: "linear-gradient(135deg, #1a0a3a, #6a3a8a)",
+      genre: "🎨 Interactive Art",
+      genreBg: "rgba(106,58,138,0.4)",
+      desc: "A fantasy portrait with Inkblot and a very cute octopus friend. Improve it one part at a time, then download it.",
+      features: ["🐙 Inkblot", "✨ 8 parts to improve", "💾 Download it"]
     }
   ];
 
@@ -6363,7 +6398,7 @@
       </div>
     `;
     setTimeout(() => {
-      body.innerHTML = `<iframe id="game-frame" class="game-frame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"></iframe>`;
+      body.innerHTML = `<iframe id="game-frame" class="game-frame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads allow-top-navigation-by-user-activation"></iframe>`;
       const frame = document.getElementById('game-frame');
       let loaded = false;
       frame.addEventListener('load', () => { loaded = true; });

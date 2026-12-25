@@ -542,7 +542,7 @@
 </head>
 <body>
 
-<a href="../portfiolio/noras-studio.html" class="back-btn">← Nora's Studio</a>
+<a href="index.html" target="_top" class="back-btn">← Nora's Studio</a>
 
 <!-- ============ SCREEN 1: CREATE ============ -->
 <div id="create-screen" class="screen active">
@@ -3274,7 +3274,7 @@ function loop(){
 // ====================================================================
 function init(){
   previewCtx = document.getElementById('preview-canvas').getContext('2d');
-  nameCtx = document.getElementById('name-canvas').getContext('2d');
+  nameCtx = document.getElementById('name-screen-canvas').getContext('2d');
 
   initPowerParticles(character);
   buildCustomUI();
