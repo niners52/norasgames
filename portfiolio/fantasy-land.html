@@ -216,6 +216,64 @@ function drawBackground() {
 }
 
 // ── Level 0: Enchanted Forest ─────────────────────────────────────────────
+// ── Shared: distant snow-capped mountain range ────────────────────────────
+// Drawn behind each level's foreground. horizonY is where the bases sit;
+// scale shrinks the peaks for scenes with little open sky.
+function drawMountains(horizonY, farColor, nearColor, shadeColor, snowColor, scale) {
+  const k = scale || 1;
+
+  // Far range — hazier, sits behind
+  ctx.fillStyle = farColor;
+  [[0.05, 0.19], [0.21, 0.25], [0.39, 0.17], [0.57, 0.23], [0.75, 0.18], [0.92, 0.24]]
+    .forEach(([px, ph]) => {
+      const x = W * px, top = horizonY - H * ph * k, half = W * 0.13;
+      ctx.beginPath();
+      ctx.moveTo(x - half, horizonY);
+      ctx.lineTo(x, top);
+      ctx.lineTo(x + half, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+  // Near range — larger, darker, snow-capped
+  [[0.14, 0.34], [0.40, 0.42], [0.67, 0.36], [0.90, 0.30]].forEach(([px, ph]) => {
+    const h = H * ph * k;
+    const x = W * px, top = horizonY - h, half = W * 0.20;
+
+    // Mountain body
+    ctx.fillStyle = nearColor;
+    ctx.beginPath();
+    ctx.moveTo(x - half, horizonY);
+    ctx.lineTo(x, top);
+    ctx.lineTo(x + half, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shaded right face
+    ctx.fillStyle = shadeColor;
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x + half, horizonY);
+    ctx.lineTo(x, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow cap with a ragged lower edge
+    const drop = h * 0.3;
+    const capHalf = half * (drop / h);
+    ctx.fillStyle = snowColor;
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x + capHalf, top + drop);
+    ctx.lineTo(x + capHalf * 0.45, top + drop * 0.70);
+    ctx.lineTo(x + capHalf * 0.15, top + drop * 0.95);
+    ctx.lineTo(x - capHalf * 0.4, top + drop * 0.72);
+    ctx.lineTo(x - capHalf, top + drop);
+    ctx.closePath();
+    ctx.fill();
+  });
+}
+
 function drawBgEnchantedForest(time) {
   // Dark sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -252,6 +310,9 @@ function drawBgEnchantedForest(time) {
   ctx.beginPath();
   ctx.arc(W * 0.82 + 10, H * 0.1 - 5, 22, 0, Math.PI * 2);
   ctx.fill();
+
+  // Distant mountains
+  drawMountains(H * 0.72, '#162032', '#0f1724', '#0a111c', '#c8d6ea', 1);
 
   // Ground
   ctx.fillStyle = '#0a1a0a';
@@ -334,6 +395,9 @@ function drawBgCastleCourtyard(time) {
   sky.addColorStop(1, '#5a6080');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
+
+  // Mountain peaks above the walls
+  drawMountains(H * 0.15, '#5a5a70', '#47475c', '#3a3a4d', '#d8d8e8', 0.3);
 
   // Castle walls (background)
   ctx.fillStyle = '#4a4a55';
@@ -448,6 +512,9 @@ function drawBgHauntedSwamp(time) {
   sky.addColorStop(1, '#2a3020');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
+
+  // Distant mountains
+  drawMountains(H * 0.50, '#23301f', '#1a2618', '#131d12', '#aebba6', 0.7);
 
   // Murky water
   const waterY = H * 0.5;
@@ -624,6 +691,9 @@ function drawBgStormySky(time) {
     ctx.stroke();
     ctx.shadowBlur = 0;
   }
+
+  // Distant mountains
+  drawMountains(H * 0.78, '#1a1a26', '#12121c', '#0d0d15', '#b8b8cc', 0.8);
 
   // Rain streaks
   ctx.strokeStyle = 'rgba(150,160,200,0.3)';
@@ -1956,235 +2026,275 @@ const CARTOON_DRAW = {
     ctx.restore();
   },
 
-  // ── ENEMY_WANDER — chibi goblin ──────────────────────────────────────
+  // ── ENEMY_WANDER — chibi bear-lion with horns ────────────────────────
   enemy_wander: (ctx, s, wobble) => {
     const bob = Math.sin(wobble * 1.2) * 2;
+    const maneWave = Math.sin(wobble * 2);
     ctx.save();
     ctx.translate(0, bob);
 
     // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.beginPath();
-    ctx.ellipse(0, 22, 10, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 22, 14, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tiny legs
-    ctx.fillStyle = '#44aa44';
+    // Tail with lion tuft
+    ctx.strokeStyle = '#8B4513';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.ellipse(-4, 19, 3, 4, 0, 0, Math.PI * 2);
-    ctx.ellipse(4, 19, 3, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Feet
-    ctx.fillStyle = '#339933';
+    ctx.moveTo(-12, 12);
+    ctx.quadraticCurveTo(-21 + maneWave * 2, 10, -22, 2);
+    ctx.stroke();
+    ctx.fillStyle = '#5D2906';
     ctx.beginPath();
-    ctx.ellipse(-4, 22, 4, 2, 0, 0, Math.PI * 2);
-    ctx.ellipse(4, 22, 4, 2, 0, 0, Math.PI * 2);
+    ctx.arc(-22, 0, 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(-4, 22, 4, 2, 0, 0, Math.PI * 2);
-    ctx.ellipse(4, 22, 4, 2, 0, 0, Math.PI * 2);
+    ctx.arc(-22, 0, 4.5, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Body (tiny)
-    ctx.fillStyle = '#55bb55';
+    // Back legs
+    ctx.fillStyle = '#8B4513';
     ctx.beginPath();
-    ctx.ellipse(0, 12, 8, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(-7, 17, 4, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(7, 17, 4, 5, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Tattered red vest
-    ctx.fillStyle = '#cc3333';
+    // Paws
+    ctx.fillStyle = '#6B3510';
     ctx.beginPath();
-    ctx.moveTo(-6, 6);
-    ctx.lineTo(-7, 18);
-    ctx.lineTo(-2, 18);
-    ctx.lineTo(-1, 6);
-    ctx.closePath();
+    ctx.ellipse(-7, 21, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(7, 21, 5, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(6, 6);
-    ctx.lineTo(7, 18);
-    ctx.lineTo(2, 18);
-    ctx.lineTo(1, 6);
-    ctx.closePath();
-    ctx.fill();
-    // Vest tatter marks
-    ctx.strokeStyle = '#aa2222';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-6, 16);
-    ctx.lineTo(-7, 19);
-    ctx.moveTo(-3, 17);
-    ctx.lineTo(-3, 20);
-    ctx.moveTo(6, 16);
-    ctx.lineTo(7, 19);
-    ctx.moveTo(3, 17);
-    ctx.lineTo(3, 20);
+    ctx.ellipse(-7, 21, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(7, 21, 5, 3, 0, 0, Math.PI * 2);
     ctx.stroke();
+    // Claws
+    ctx.fillStyle = '#f5f0e0';
+    ctx.beginPath();
+    ctx.arc(-10, 22, 1.2, 0, Math.PI * 2);
+    ctx.arc(-7, 23, 1.2, 0, Math.PI * 2);
+    ctx.arc(-4, 22, 1.2, 0, Math.PI * 2);
+    ctx.arc(4, 22, 1.2, 0, Math.PI * 2);
+    ctx.arc(7, 23, 1.2, 0, Math.PI * 2);
+    ctx.arc(10, 22, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body (bulky bear)
+    ctx.fillStyle = '#A0522D';
+    ctx.beginPath();
+    ctx.ellipse(0, 11, 11, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Chest fur (lighter)
+    ctx.fillStyle = '#D2A067';
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 6, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
     // Body outline
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(0, 12, 8, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 11, 11, 10, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Arms (green skin)
-    ctx.fillStyle = '#55bb55';
+    // Front arms
+    ctx.fillStyle = '#8B4513';
     ctx.beginPath();
-    ctx.ellipse(-10, 10, 3, 5, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(10, 10, 3, 5, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(-12, 9, 3.5, 5, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(12, 9, 3.5, 5, -0.3, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(-10, 10, 3, 5, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(10, 10, 3, 5, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(-12, 9, 3.5, 5, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(12, 9, 3.5, 5, -0.3, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Head (big round, green skin, 65% of height)
-    ctx.fillStyle = '#66cc66';
+    // Lion mane — ring of fur around the head
+    ctx.fillStyle = '#5D2906';
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2;
+      const d = 14 + Math.sin(wobble * 2 + i) * 1.5;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * d, -4 + Math.sin(a) * d * 0.85, 6, 4.5, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#7B3F14';
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.3;
+      const d = 11;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * d, -4 + Math.sin(a) * d * 0.85, 4.5, 3.5, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bear ears
+    ctx.fillStyle = '#8B4513';
     ctx.beginPath();
-    ctx.arc(0, -4, 13, 0, Math.PI * 2);
+    ctx.arc(-10, -15, 5, 0, Math.PI * 2);
+    ctx.arc(10, -15, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-10, -15, 5, 0, Math.PI * 2);
+    ctx.arc(10, -15, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#D2A067';
+    ctx.beginPath();
+    ctx.arc(-10, -15, 2.2, 0, Math.PI * 2);
+    ctx.arc(10, -15, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Horns — curved, dark
+    ctx.fillStyle = '#3a3a3a';
+    ctx.beginPath();
+    ctx.moveTo(-7, -16);
+    ctx.quadraticCurveTo(-13, -24, -15, -31);
+    ctx.quadraticCurveTo(-10, -26, -5, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(7, -16);
+    ctx.quadraticCurveTo(13, -24, 15, -31);
+    ctx.quadraticCurveTo(10, -26, 5, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -16);
+    ctx.quadraticCurveTo(-13, -24, -15, -31);
+    ctx.quadraticCurveTo(-10, -26, -5, -15);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(7, -16);
+    ctx.quadraticCurveTo(13, -24, 15, -31);
+    ctx.quadraticCurveTo(10, -26, 5, -15);
+    ctx.closePath();
+    ctx.stroke();
+    // Horn ridges
+    ctx.strokeStyle = '#666';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-8, -19); ctx.lineTo(-11, -20);
+    ctx.moveTo(-10, -23); ctx.lineTo(-13, -24);
+    ctx.moveTo(8, -19); ctx.lineTo(11, -20);
+    ctx.moveTo(10, -23); ctx.lineTo(13, -24);
+    ctx.stroke();
+
+    // Head (big, bear-shaped)
+    ctx.fillStyle = '#A0522D';
+    ctx.beginPath();
+    ctx.arc(0, -4, 12, 0, Math.PI * 2);
     ctx.fill();
     // Head shading
-    ctx.fillStyle = '#55bb55';
+    ctx.fillStyle = '#8B4513';
     ctx.beginPath();
-    ctx.arc(3, -2, 10, 0, Math.PI * 2);
+    ctx.arc(3, -2, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#66cc66';
+    ctx.fillStyle = '#A0522D';
     ctx.beginPath();
-    ctx.arc(-2, -6, 10, 0, Math.PI * 2);
+    ctx.arc(-2, -6, 9, 0, Math.PI * 2);
     ctx.fill();
     // Head outline
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, -4, 13, 0, Math.PI * 2);
+    ctx.arc(0, -4, 12, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Pointy ears
-    ctx.fillStyle = '#66cc66';
+    // Snout
+    ctx.fillStyle = '#D2A067';
     ctx.beginPath();
-    ctx.moveTo(-12, -4);
-    ctx.lineTo(-20, -8);
-    ctx.lineTo(-12, 0);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(12, -4);
-    ctx.lineTo(20, -8);
-    ctx.lineTo(12, 0);
+    ctx.ellipse(0, 1, 7, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-12, -4);
-    ctx.lineTo(-20, -8);
-    ctx.lineTo(-12, 0);
-    ctx.moveTo(12, -4);
-    ctx.lineTo(20, -8);
-    ctx.lineTo(12, 0);
+    ctx.ellipse(0, 1, 7, 5.5, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Tiny horns
-    ctx.fillStyle = '#886633';
+    // Nose
+    ctx.fillStyle = '#1a1a1a';
     ctx.beginPath();
-    ctx.moveTo(-5, -16);
-    ctx.lineTo(-7, -22);
-    ctx.lineTo(-3, -16);
+    ctx.ellipse(0, -1.5, 3.5, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = '#555';
     ctx.beginPath();
-    ctx.moveTo(5, -16);
-    ctx.lineTo(7, -22);
-    ctx.lineTo(3, -16);
+    ctx.ellipse(-1, -2.2, 1.2, 0.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-5, -16);
-    ctx.lineTo(-7, -22);
-    ctx.lineTo(-3, -16);
-    ctx.moveTo(5, -16);
-    ctx.lineTo(7, -22);
-    ctx.lineTo(3, -16);
-    ctx.stroke();
 
-    // Eyes (big yellow)
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(-5, -5, 5, 5.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(5, -5, 5, 5.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(-5, -5, 5, 5.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(5, -5, 5, 5.5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    // Iris (yellow)
-    ctx.fillStyle = '#ddcc00';
-    ctx.beginPath();
-    ctx.arc(-5, -4, 3.2, 0, Math.PI * 2);
-    ctx.arc(5, -4, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#bbaa00';
-    ctx.beginPath();
-    ctx.arc(-5, -3.5, 2.2, 0, Math.PI * 2);
-    ctx.arc(5, -3.5, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    // Pupil (slit)
-    ctx.fillStyle = '#222';
-    ctx.beginPath();
-    ctx.ellipse(-5, -4, 1, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(5, -4, 1, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Eye shine
+    // Fangs
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(-6, -6, 1.3, 0, Math.PI * 2);
-    ctx.arc(4, -6, 1.3, 0, Math.PI * 2);
+    ctx.moveTo(-3.5, 4);
+    ctx.lineTo(-2.5, 7.5);
+    ctx.lineTo(-1.5, 4);
+    ctx.closePath();
     ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(3.5, 4);
+    ctx.lineTo(2.5, 7.5);
+    ctx.lineTo(1.5, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-3.5, 4);
+    ctx.lineTo(-2.5, 7.5);
+    ctx.lineTo(-1.5, 4);
+    ctx.moveTo(3.5, 4);
+    ctx.lineTo(2.5, 7.5);
+    ctx.lineTo(1.5, 4);
+    ctx.stroke();
 
-    // Mischievous eyebrows
-    ctx.strokeStyle = '#338833';
+    // Eyes (fierce, glowing)
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(-5, -7, 4, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(5, -7, 4, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-9, -11);
-    ctx.quadraticCurveTo(-5, -9, -1, -11);
-    ctx.moveTo(9, -11);
-    ctx.quadraticCurveTo(5, -9, 1, -11);
+    ctx.ellipse(-5, -7, 4, 4.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(5, -7, 4, 4.5, 0, 0, Math.PI * 2);
     ctx.stroke();
-
-    // Big nose
-    ctx.fillStyle = '#55aa55';
+    ctx.fillStyle = '#ffaa00';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 3, 2.5, 0, 0, Math.PI * 2);
+    ctx.arc(-5, -6.5, 2.6, 0, Math.PI * 2);
+    ctx.arc(5, -6.5, 2.6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = '#1a1a1a';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 3, 2.5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Grin with snaggle tooth
-    ctx.strokeStyle = '#338833';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 2, 5, 0.1, Math.PI - 0.1);
-    ctx.stroke();
-    // Snaggle tooth
-    ctx.fillStyle = '#ffffee';
-    ctx.beginPath();
-    ctx.moveTo(3, 4);
-    ctx.lineTo(2, 8);
-    ctx.lineTo(4, 4);
+    ctx.ellipse(-5, -6.5, 1.3, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(5, -6.5, 1.3, 2, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.moveTo(3, 4);
-    ctx.lineTo(2, 8);
-    ctx.lineTo(4, 4);
+    ctx.arc(-6, -8, 1.1, 0, Math.PI * 2);
+    ctx.arc(4, -8, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angry brows
+    ctx.strokeStyle = '#4a2208';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9, -12);
+    ctx.lineTo(-2, -9.5);
+    ctx.moveTo(9, -12);
+    ctx.lineTo(2, -9.5);
     ctx.stroke();
+    ctx.lineCap = 'butt';
 
     ctx.restore();
   },
