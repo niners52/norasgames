@@ -1,0 +1,5683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Midnight Ocean</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Press+Start+2P&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: #020a18;
+    font-family: 'Nunito', sans-serif;
+    color: #e8f4ff;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    background: radial-gradient(ellipse at center, #061a2e 0%, #020a18 70%);
+  }
+
+  .back-btn {
+    position: fixed; top: 16px; left: 16px;
+    color: #aaddff; text-decoration: none;
+    font-family: 'Nunito', sans-serif; font-size: 0.85rem;
+    opacity: 0.3; transition: opacity 0.3s;
+    z-index: 200;
+    padding: 6px 12px;
+    border: 1px solid rgba(170,221,255,0.3);
+    border-radius: 12px;
+    background: rgba(2,10,24,0.6);
+  }
+  .back-btn:hover { opacity: 1; }
+
+  /* Screen layout */
+  .screen {
+    position: relative;
+    width: 700px; max-width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  .screen.active { display: flex; }
+
+  canvas {
+    display: block;
+    width: 700px; height: 500px;
+    max-width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 12px 60px rgba(0,0,0,0.7), 0 0 40px rgba(80,160,255,0.1);
+    cursor: crosshair;
+  }
+
+  /* SLEEPING SCREEN */
+  #sleeping-screen .overlay-text {
+    position: absolute;
+    top: 30px; left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+  #sleeping-screen h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3.4rem;
+    color: #d4a857;
+    text-shadow: 0 2px 20px rgba(212,168,87,0.5), 0 0 40px rgba(0,0,0,0.6);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  #sleeping-screen .subtitle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: #a8c5dc;
+    margin-top: 10px;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.8);
+  }
+  #sleeping-screen .come-back {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem;
+    color: #87a5bf;
+    font-style: italic;
+    margin-top: 6px;
+  }
+  #sleeping-screen .secret-hint {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.6rem;
+    color: rgba(170,200,220,0.35);
+    font-style: italic;
+    margin-top: 14px;
+  }
+  #sleeping-screen .countdown {
+    position: absolute;
+    bottom: 60px; left: 0; right: 0;
+    text-align: center;
+    color: #6b95b8;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    pointer-events: none;
+    text-shadow: 0 0 12px rgba(0,0,0,0.7);
+  }
+  .key-icon {
+    position: absolute;
+    bottom: 18px; right: 22px;
+    width: 26px; height: 26px;
+    opacity: 0.15;
+    cursor: pointer;
+    transition: opacity 0.4s, transform 0.3s;
+    z-index: 10;
+  }
+  .key-icon:hover { opacity: 0.9; transform: scale(1.15) rotate(-12deg); }
+
+  /* PASSWORD MODAL */
+  #password-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,8,20,0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 500;
+  }
+  #password-modal.show { display: flex; }
+  .password-box {
+    background: linear-gradient(180deg, #061a2e, #020a18);
+    border: 1px solid rgba(150,220,255,0.3);
+    border-radius: 22px;
+    padding: 36px 40px;
+    max-width: 380px; width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(80,160,255,0.2), 0 20px 80px rgba(0,0,0,0.7);
+  }
+  .password-box.shake { animation: shakeIt 0.5s; }
+  @keyframes shakeIt {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-12px); }
+    40% { transform: translateX(12px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+  .password-box canvas { width: 90px; height: 90px; box-shadow: none; margin: 0 auto 16px; cursor: default; }
+  .password-box h2 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.9rem;
+    color: #aaddff;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+  #password-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(150,220,255,0.08);
+    border: 1px solid rgba(150,220,255,0.3);
+    border-radius: 30px;
+    color: #e8f4ff;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    text-align: center;
+    outline: none;
+  }
+  #password-input:focus { border-color: rgba(150,220,255,0.7); background: rgba(150,220,255,0.12); }
+  .password-submit {
+    margin-top: 16px;
+    padding: 10px 22px;
+    background: linear-gradient(180deg, #2a4d70, #163048);
+    border: 1px solid rgba(150,220,255,0.4);
+    border-radius: 24px;
+    color: #e8f4ff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .password-submit:hover { background: linear-gradient(180deg, #386390, #1d3e5e); box-shadow: 0 0 20px rgba(150,220,255,0.4); }
+  #password-error {
+    margin-top: 14px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #ff8aa8;
+    min-height: 22px;
+  }
+
+  /* NIGHT SCREEN */
+  #night-screen .zone-name {
+    position: absolute;
+    top: 24px; left: 0; right: 0;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: rgba(170,221,255,0.8);
+    pointer-events: none;
+    text-shadow: 0 0 20px rgba(80,160,255,0.6);
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  #night-screen .zone-name.show { opacity: 1; }
+
+  #zone-map-wrap {
+    margin-top: 18px;
+    width: 700px;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(150,220,255,0.3) transparent;
+    padding: 10px 0;
+  }
+  #zone-map-wrap::-webkit-scrollbar { height: 4px; }
+  #zone-map-wrap::-webkit-scrollbar-thumb { background: rgba(150,220,255,0.3); border-radius: 2px; }
+  #zone-map {
+    display: inline-flex;
+    gap: 14px;
+    align-items: center;
+    background: rgba(2,10,24,0.6);
+    padding: 10px 22px;
+    border-radius: 30px;
+    border: 1px solid rgba(150,220,255,0.15);
+    margin: 0 auto;
+    min-width: max-content;
+  }
+  .zone-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--zc, rgba(150,220,255,0.4));
+    opacity: 0.5;
+    cursor: pointer;
+    transition: all 0.4s;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .zone-dot:hover { opacity: 0.85; transform: scale(1.2); }
+  .zone-dot.active {
+    opacity: 1;
+    box-shadow: 0 0 16px var(--zc, #aaddff), 0 0 30px var(--zc, rgba(170,221,255,0.6));
+    transform: scale(1.4);
+  }
+  .zone-dot.unvisited::before {
+    content: '✨';
+    position: absolute;
+    top: -16px; left: 50%; transform: translateX(-50%);
+    font-size: 0.55rem;
+    pointer-events: none;
+    animation: sparkleBlink 2s infinite;
+  }
+  @keyframes sparkleBlink {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  .zone-dot.cave-found::after {
+    content: '★';
+    position: absolute;
+    top: -22px; left: 50%; transform: translateX(-50%);
+    color: #ffcc44;
+    font-size: 1rem;
+    text-shadow: 0 0 10px #ffcc44;
+  }
+
+  .controls-hint {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: rgba(170,221,255,0.4);
+    font-style: italic;
+  }
+
+  /* DISCOVERY POPUP */
+  .discovery-popup {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(2,10,24,0.95);
+    border: 1px solid rgba(150,220,255,0.3);
+    border-radius: 20px;
+    padding: 20px 28px;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 20px rgba(100,180,255,0.15);
+    animation: popupRise 0.4s ease;
+    z-index: 100;
+    display: none;
+  }
+  .discovery-popup.show { display: block; }
+  @keyframes popupRise {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .discovery-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: #aaddff;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .discovery-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.15rem;
+    color: #e8f4ff;
+    line-height: 1.6;
+  }
+
+  /* LOG */
+  .log-icon {
+    position: fixed;
+    top: 18px; right: 22px;
+    width: 38px; height: 38px;
+    background: rgba(2,10,24,0.8);
+    border: 1px solid rgba(150,220,255,0.3);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    z-index: 200;
+    color: #aaddff;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+  }
+  .log-icon:hover { background: rgba(20,40,70,0.9); box-shadow: 0 0 16px rgba(170,221,255,0.4); }
+
+  #discovery-log {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,8,20,0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 400;
+    padding: 20px;
+  }
+  #discovery-log.show { display: flex; }
+  .log-box {
+    background: linear-gradient(180deg, #061a2e, #020a18);
+    border: 1px solid rgba(150,220,255,0.3);
+    border-radius: 22px;
+    padding: 32px 36px;
+    max-width: 560px; width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 0 60px rgba(80,160,255,0.2);
+  }
+  .log-box h2 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.4rem;
+    color: #aaddff;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .log-box .stat {
+    text-align: center;
+    color: #c0d8ee;
+    font-family: 'Nunito', sans-serif;
+    margin: 4px 0;
+  }
+  .log-box .stat strong { color: #ffcc44; }
+  .log-discoveries {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .log-entry {
+    background: rgba(150,220,255,0.05);
+    border: 1px solid rgba(150,220,255,0.15);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    color: #d8eaff;
+  }
+  .log-entry canvas { width: 60px; height: 50px; box-shadow: none; margin: 0 auto 6px; display: block; cursor: default; }
+  .log-close {
+    margin: 22px auto 0;
+    display: block;
+    padding: 10px 22px;
+    background: linear-gradient(180deg, #2a4d70, #163048);
+    border: 1px solid rgba(150,220,255,0.4);
+    border-radius: 24px;
+    color: #e8f4ff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    cursor: pointer;
+  }
+
+  .new-badge {
+    position: absolute;
+    top: -10px;
+    background: linear-gradient(180deg, #ffcc44, #cc8822);
+    color: #1a1000;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.4rem;
+    padding: 2px 5px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  /* Library zone dot — warm amber */
+  .zone-dot.zone-dot-library {
+    background: rgba(255,180,90,0.35);
+  }
+  .zone-dot.zone-dot-library:hover {
+    background: rgba(255,180,90,0.6);
+  }
+  .zone-dot.zone-dot-library.active {
+    background: #ffb45a;
+    box-shadow: 0 0 16px #ffb45a, 0 0 30px rgba(255,180,90,0.6);
+  }
+
+  /* Inline adopt button inside discovery popup */
+  .inline-adopt-btn {
+    margin-top: 12px;
+    background: linear-gradient(135deg, #224488, #4488cc);
+    border: none;
+    border-radius: 24px;
+    padding: 8px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(100,150,255,0.35);
+  }
+  .inline-adopt-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(100,150,255,0.55);
+  }
+  .inline-adopt-btn:disabled {
+    background: linear-gradient(135deg, #553388, #884488);
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  /* Companion panel */
+  .companion-panel {
+    position: fixed;
+    top: 20px;
+    right: 70px;
+    background: rgba(2,10,24,0.85);
+    border: 1px solid rgba(150,220,255,0.25);
+    border-radius: 16px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .companion-emoji {
+    font-size: 1.5rem;
+    animation: companionFloat 3s ease infinite;
+  }
+  @keyframes companionFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .companion-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.45rem;
+    color: #aaddff;
+    line-height: 1.4;
+  }
+  .companion-species {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(150,200,255,0.5);
+  }
+
+  /* Adopt modal */
+  .adopt-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 600;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .adopt-modal-inner {
+    background: linear-gradient(160deg, #020a18, #0a1a2a);
+    border: 2px solid rgba(150,220,255,0.3);
+    border-radius: 24px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 30px rgba(100,180,255,0.15);
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .adopt-preview {
+    margin: 0 auto 16px;
+    width: 120px;
+    height: 120px;
+    background: rgba(100,180,255,0.05);
+    border-radius: 50%;
+    border: 2px solid rgba(150,220,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+  }
+  .adopt-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    color: #aaddff;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .adopt-desc {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: rgba(200,220,255,0.7);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .adopt-name-input {
+    width: 100%;
+    background: rgba(150,220,255,0.06);
+    border: 2px solid rgba(150,220,255,0.2);
+    border-radius: 30px;
+    padding: 12px 20px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #e8f4ff;
+    text-align: center;
+    margin-bottom: 18px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+    letter-spacing: 1px;
+    outline: none;
+  }
+  .adopt-name-input:focus {
+    border-color: rgba(150,220,255,0.5);
+    background: rgba(150,220,255,0.1);
+  }
+  .adopt-name-input::placeholder {
+    color: rgba(150,200,255,0.3);
+  }
+  .adopt-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .adopt-confirm-btn {
+    background: linear-gradient(135deg, #224488, #4488cc);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(100,150,255,0.4);
+  }
+  .adopt-confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(100,150,255,0.6);
+  }
+  .adopt-cancel-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 30px;
+    padding: 12px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(184,216,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .adopt-cancel-btn:hover {
+    border-color: rgba(255,255,255,0.25);
+    color: white;
+  }
+
+  /* Kraken Zone dot — deep purple glow */
+  .zone-dot.zone-dot-kraken {
+    background: rgba(170,68,255,0.5);
+    animation: krakenPulse 3s ease infinite;
+  }
+  .zone-dot.zone-dot-kraken:hover {
+    background: rgba(170,68,255,0.7);
+  }
+  .zone-dot.zone-dot-kraken.active {
+    background: #aa44ff;
+    box-shadow: 0 0 16px #aa44ff, 0 0 30px rgba(170,68,255,0.6);
+  }
+  @keyframes krakenPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(170,68,255,0.3); }
+    50% { box-shadow: 0 0 14px rgba(170,68,255,0.7); }
+  }
+
+  /* Kraken password modal */
+  #kraken-password-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,2,8,0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 500;
+  }
+  #kraken-password-modal.show { display: flex; }
+  .kraken-password-box {
+    background: linear-gradient(180deg, #0a0418, #020208);
+    border: 1px solid rgba(170,68,255,0.4);
+    border-radius: 22px;
+    padding: 36px 40px;
+    max-width: 400px; width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(150,50,255,0.25), 0 20px 80px rgba(0,0,0,0.8);
+  }
+  .kraken-password-box.shake { animation: shakeIt 0.5s; }
+  .kraken-password-box h2 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: #cc88ff;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .kraken-password-box p {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(200,160,255,0.7);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  #kraken-password-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(150,50,255,0.08);
+    border: 1px solid rgba(170,68,255,0.4);
+    border-radius: 30px;
+    color: #e8d4ff;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    text-align: center;
+    outline: none;
+  }
+  #kraken-password-input:focus { border-color: rgba(170,68,255,0.8); background: rgba(150,50,255,0.14); }
+  .kraken-password-submit {
+    margin-top: 16px;
+    padding: 10px 22px;
+    background: linear-gradient(180deg, #4a2080, #2a1050);
+    border: 1px solid rgba(170,68,255,0.5);
+    border-radius: 24px;
+    color: #e8d4ff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .kraken-password-submit:hover { background: linear-gradient(180deg, #6030a0, #3a1868); box-shadow: 0 0 20px rgba(170,68,255,0.5); }
+  #kraken-password-error {
+    margin-top: 14px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #ff88cc;
+    min-height: 22px;
+  }
+
+  /* Kraken Zone entry text overlay */
+  .kraken-entry-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(2,2,8,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 50;
+    pointer-events: none;
+    animation: krakenFadeIn 1s ease;
+  }
+  @keyframes krakenFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .kraken-entry-overlay h2 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+    color: #aa44ff;
+    text-shadow: 0 0 20px rgba(170,68,255,0.8);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+  .kraken-entry-overlay p {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    color: rgba(200,160,255,0.8);
+    text-align: center;
+    line-height: 2;
+    max-width: 400px;
+    padding: 0 20px;
+  }
+
+  /* Kraken creature interaction panel */
+  .kraken-creature-panel {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,4,24,0.95);
+    border: 1px solid rgba(170,68,255,0.35);
+    border-radius: 20px;
+    padding: 20px 28px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 20px rgba(150,50,255,0.2);
+    animation: popupRise 0.4s ease;
+    z-index: 100;
+    display: none;
+    text-align: center;
+  }
+  .kraken-creature-panel.show { display: block; }
+  .kraken-creature-panel .kc-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: #cc88ff;
+    margin-bottom: 4px;
+  }
+  .kraken-creature-panel .kc-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem;
+    color: rgba(200,160,255,0.5);
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .kraken-creature-panel .kc-desc {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: #e8d4ff;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .kraken-creature-panel .kc-message {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #ff88cc;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .kraken-creature-panel .kc-reward {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    color: #ffcc44;
+    font-weight: 700;
+    margin-top: 8px;
+    animation: krakenFadeIn 0.5s ease;
+  }
+  .kraken-creature-panel .kc-clicks {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(200,160,255,0.4);
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<a href="noras-studio.html" class="back-btn">← Nora's Studio</a>
+
+<!-- ====== SLEEPING SCREEN ====== -->
+<div id="sleeping-screen" class="screen">
+  <canvas id="sleeping-canvas" width="700" height="500"></canvas>
+  <div class="overlay-text">
+    <h1>THE MIDNIGHT OCEAN</h1>
+    <div class="subtitle">This world sleeps until dark.</div>
+    <div class="come-back">Come back after 8pm...</div>
+    <div class="secret-hint">...or do you know the secret?</div>
+  </div>
+  <div class="countdown" id="countdown-text"></div>
+  <div class="key-icon" id="key-icon" title="?">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#aaddff" stroke-width="2">
+      <circle cx="8" cy="15" r="4"/>
+      <line x1="11" y1="13" x2="20" y2="4"/>
+      <line x1="17" y1="7" x2="20" y2="10"/>
+      <line x1="14" y1="9" x2="17" y2="12"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ====== PASSWORD MODAL ====== -->
+<div id="password-modal">
+  <div class="password-box" id="password-box">
+    <canvas id="lock-canvas" width="180" height="180"></canvas>
+    <h2>Do you know the secret word?</h2>
+    <input type="text" id="password-input" placeholder="whisper it..." autocomplete="off">
+    <button class="password-submit" id="password-submit">UNLOCK THE OCEAN 🌊</button>
+    <div id="password-error"></div>
+  </div>
+</div>
+
+<!-- ====== NIGHT SCREEN ====== -->
+<div id="night-screen" class="screen">
+  <div style="position:relative; width:700px; max-width:100%;">
+    <canvas id="ocean-canvas" width="700" height="500"></canvas>
+    <div class="zone-name" id="zone-name-display"></div>
+  </div>
+  <div id="zone-map-wrap">
+    <div id="zone-map">
+      <div class="zone-dot" data-zone="0" title="The Shallows" style="--zc:#ffcc44"></div>
+      <div class="zone-dot" data-zone="1" title="The Kelp Forest" style="--zc:#44aa44"></div>
+      <div class="zone-dot" data-zone="2" title="The Coral City" style="--zc:#ff6644"></div>
+      <div class="zone-dot" data-zone="3" title="The Sunken Library" style="--zc:#ffb45a"></div>
+      <div class="zone-dot" data-zone="4" title="The Mirror Lake" style="--zc:#aaccff"></div>
+      <div class="zone-dot" data-zone="5" title="The Crystal Caves" style="--zc:#8844ff"></div>
+      <div class="zone-dot" data-zone="6" title="The Whispering Trenches" style="--zc:#44ffcc"></div>
+      <div class="zone-dot" data-zone="7" title="Garden of Forgotten Things" style="--zc:#88aa44"></div>
+      <div class="zone-dot" data-zone="8" title="The Aurora Depths" style="--zc:#ff44cc"></div>
+      <div class="zone-dot" data-zone="9" title="The Moon Temple" style="--zc:#c0c8ff"></div>
+      <div class="zone-dot" data-zone="10" title="The Deep Dark" style="--zc:#224466"></div>
+      <div class="zone-dot zone-dot-kraken" data-zone="12" title="The Kraken Zone" style="--zc:#aa44ff; display:none;"></div>
+    </div>
+  </div>
+  <div class="controls-hint">← → arrow keys or click edges to move • click creatures to discover</div>
+</div>
+
+<div class="log-icon" id="log-icon" style="display:none;">📖</div>
+
+<!-- COMPANION PANEL -->
+<div id="companion-panel" class="companion-panel" style="display:none;">
+  <div class="companion-emoji" id="companion-emoji"></div>
+  <div class="companion-info">
+    <div class="companion-name" id="companion-name"></div>
+    <div class="companion-species" id="companion-species"></div>
+  </div>
+</div>
+
+<!-- ADOPT MODAL -->
+<div id="adopt-modal" class="adopt-modal" style="display:none;">
+  <div class="adopt-modal-inner">
+    <div class="adopt-preview" id="adopt-preview"></div>
+    <h3 class="adopt-title" id="adopt-title">Adopt this creature?</h3>
+    <p class="adopt-desc" id="adopt-desc">Give them a name and they will remember you every time you visit.</p>
+    <input type="text" id="adopt-name-input" class="adopt-name-input" placeholder="Give them a name..." maxlength="16">
+    <div class="adopt-buttons">
+      <button class="adopt-confirm-btn" onclick="confirmAdoption()">💜 Adopt</button>
+      <button class="adopt-cancel-btn" onclick="closeAdoptModal()">Not yet</button>
+    </div>
+  </div>
+</div>
+
+<!-- KRAKEN PASSWORD MODAL -->
+<div id="kraken-password-modal">
+  <div class="kraken-password-box" id="kraken-password-box">
+    <h2>You found a kraken egg!!</h2>
+    <p>It is warm and glowing and something inside it is tapping. Could there be more where this came from??<br>Enter password to find out...</p>
+    <input type="text" id="kraken-password-input" placeholder="whisper the secret..." autocomplete="off">
+    <button class="kraken-password-submit" id="kraken-password-submit">ENTER THE KRAKEN ZONE 🦑</button>
+    <div id="kraken-password-error"></div>
+  </div>
+</div>
+
+<!-- KRAKEN CREATURE PANEL -->
+<div class="kraken-creature-panel" id="kraken-creature-panel">
+  <div class="kc-name" id="kc-name"></div>
+  <div class="kc-title" id="kc-title"></div>
+  <div class="kc-desc" id="kc-desc"></div>
+  <div class="kc-message" id="kc-message"></div>
+  <div class="kc-reward" id="kc-reward" style="display:none;"></div>
+  <div class="kc-clicks" id="kc-clicks"></div>
+</div>
+
+<!-- DISCOVERY POPUP -->
+<div class="discovery-popup" id="discovery-popup">
+  <div class="discovery-name" id="discovery-name"></div>
+  <div class="discovery-text" id="discovery-text"></div>
+</div>
+
+<!-- DISCOVERY LOG -->
+<div id="discovery-log">
+  <div class="log-box">
+    <h2>The Discovery Log</h2>
+    <div class="stat" id="log-discoveries-stat"></div>
+    <div class="stat" id="log-messages-stat"></div>
+    <div class="stat" id="log-cave-stat"></div>
+    <div class="stat" id="log-visits-stat"></div>
+    <div class="log-discoveries" id="log-grid"></div>
+    <button class="log-close" id="log-close">CLOSE</button>
+  </div>
+</div>
+
+<script>
+// ============================================
+// NORA — EDIT THIS TO ADD NEW THINGS!! 🌊
+// ============================================
+const worldUpdates = [
+  {
+    zone: 'coral_city',
+    date: 'April 2026',
+    description: 'The Coral City has expanded — a new market district has opened on the eastern reef',
+  },
+];
+// ============================================
+
+const SECRET_PASSWORD = 'ocean123';
+let worldUnlocked = false;
+
+// === SAVE / LOAD ===
+const SAVE_KEY = 'midnightOcean';
+let saveData = {
+  unlocked: false,
+  totalVisits: 0,
+  firstVisit: null,
+  lastVisit: null,
+  discoveries: [],
+  messagesFound: 0,
+  caveFound: false,
+  totalTimeSpent: 0,
+  adoptedCreature: null,
+  adoptedName: null,
+  adoptedSpecies: null,
+  adoptedEmoji: null,
+  adoptionDate: null,
+  visitedZones: [],
+  krakenZoneUnlocked: false,
+  krakenEggFound: false,
+  krakenCreatureClicks: {},
+  krakenRewardsEarned: [],
+};
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+  } catch(e) {}
+}
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch(e) {}
+}
+loadSave();
+saveData.totalVisits++;
+if (!saveData.firstVisit) saveData.firstVisit = new Date().toISOString();
+saveData.lastVisit = new Date().toISOString();
+persistSave();
+
+// === TIME + PASSWORD SYSTEM ===
+function isNightTime() {
+  const hour = new Date().getHours();
+  return hour >= 20 || hour < 6;
+}
+function checkAccess() {
+  if (worldUnlocked) return true;
+  if (isNightTime()) { worldUnlocked = true; return true; }
+  if (localStorage.getItem('midnightOceanKey') === SECRET_PASSWORD) {
+    worldUnlocked = true; return true;
+  }
+  return false;
+}
+function getTimeUntilNight() {
+  const now = new Date();
+  const hour = now.getHours();
+  const minutes = now.getMinutes();
+  if (hour >= 20 || hour < 6) return null;
+  let hoursLeft = 20 - hour - 1;
+  let minsLeft = 60 - minutes;
+  if (minsLeft === 60) { minsLeft = 0; hoursLeft++; }
+  return `The ocean wakes in ${hoursLeft}h ${minsLeft}m`;
+}
+
+// === GLOBAL STATE ===
+let frameCount = 0;
+const canvasW = 700, canvasH = 500;
+
+// ===========================================
+// SLEEPING SCREEN
+// ===========================================
+const sleepCanvas = document.getElementById('sleeping-canvas');
+const sleepCtx = sleepCanvas.getContext('2d');
+
+function drawSleepingScene() {
+  const ctx = sleepCtx;
+  ctx.clearRect(0,0,canvasW,canvasH);
+
+  // muted blue-grey water gradient
+  const grad = ctx.createLinearGradient(0,0,0,canvasH);
+  grad.addColorStop(0, '#2a4866');
+  grad.addColorStop(0.5, '#1a3a5a');
+  grad.addColorStop(1, '#0f2840');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  // soft light rays from above
+  ctx.save();
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 6; i++) {
+    const x = 50 + i * 110 + Math.sin(frameCount * 0.005 + i) * 12;
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 70, 0);
+    ctx.lineTo(x + 110, 380);
+    ctx.lineTo(x - 30, 380);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // sandy floor
+  ctx.fillStyle = '#3a4658';
+  ctx.beginPath();
+  ctx.moveTo(0, 430);
+  for (let x = 0; x <= canvasW; x += 20) {
+    ctx.lineTo(x, 430 + Math.sin(x * 0.03) * 6);
+  }
+  ctx.lineTo(canvasW, canvasH);
+  ctx.lineTo(0, canvasH);
+  ctx.closePath();
+  ctx.fill();
+  // ripple lines
+  ctx.strokeStyle = 'rgba(100,120,140,0.3)';
+  ctx.lineWidth = 1;
+  for (let y = 440; y < 490; y += 8) {
+    ctx.beginPath();
+    for (let x = 0; x <= canvasW; x += 10) {
+      ctx.lineTo(x, y + Math.sin(x * 0.05 + y) * 2);
+    }
+    ctx.stroke();
+  }
+
+  // grey sleeping coral
+  drawSleepingCoral(ctx, 60, 440, '#4a5568');
+  drawSleepingCoral(ctx, 590, 440, '#52606d');
+  drawSleepingCoral(ctx, 130, 445, '#3f4a59');
+  drawSleepingCoral(ctx, 660, 445, '#465364');
+
+  // sleepy seaweed
+  drawSleepingSeaweed(ctx, 30, 440, 80);
+  drawSleepingSeaweed(ctx, 685, 445, 70);
+  drawSleepingSeaweed(ctx, 100, 442, 60);
+
+  // frozen fish
+  drawSleepyFish(ctx, 200, 200, '#4a5868');
+  drawSleepyFish(ctx, 480, 240, '#525e6d');
+  drawSleepyFish(ctx, 560, 180, '#454f5d');
+
+  // THE GATE
+  drawGate(ctx, 350, 470, 1.0, false);
+}
+
+function drawSleepingCoral(ctx, x, y, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - 20, y);
+  ctx.bezierCurveTo(x - 25, y - 30, x - 10, y - 40, x, y - 50);
+  ctx.bezierCurveTo(x + 10, y - 40, x + 25, y - 30, x + 20, y);
+  ctx.closePath();
+  ctx.fill();
+  // branches
+  ctx.beginPath();
+  ctx.arc(x - 8, y - 45, 4, 0, Math.PI*2);
+  ctx.arc(x + 8, y - 42, 4, 0, Math.PI*2);
+  ctx.arc(x, y - 55, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSleepingSeaweed(ctx, x, y, h) {
+  ctx.save();
+  ctx.strokeStyle = '#3a4a3e';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  const sway = Math.sin(frameCount * 0.008) * 3;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x + sway, y - h*0.4, x - sway, y - h*0.7, x + sway*0.5, y - h);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSleepyFish(ctx, x, y, color) {
+  ctx.save();
+  const wob = Math.sin(frameCount * 0.01) * 1;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y + wob, 14, 7, 0, 0, Math.PI*2);
+  ctx.fill();
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y + wob);
+  ctx.lineTo(x - 22, y + wob - 6);
+  ctx.lineTo(x - 22, y + wob + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGate(ctx, cx, cy, scale, glowing) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  // stone arch
+  ctx.fillStyle = '#2a3848';
+  ctx.beginPath();
+  ctx.moveTo(-130, -180);
+  ctx.lineTo(-130, -210);
+  ctx.bezierCurveTo(-130, -260, 130, -260, 130, -210);
+  ctx.lineTo(130, -180);
+  ctx.lineTo(115, -180);
+  ctx.lineTo(115, -205);
+  ctx.bezierCurveTo(115, -245, -115, -245, -115, -205);
+  ctx.lineTo(-115, -180);
+  ctx.closePath();
+  ctx.fill();
+
+  // arch text
+  ctx.fillStyle = glowing ? '#ffcc77' : '#5a6878';
+  ctx.font = 'bold 13px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('THE MIDNIGHT OCEAN', 0, -215);
+
+  // posts
+  ctx.fillStyle = '#1a2632';
+  ctx.fillRect(-115, -180, 14, 180);
+  ctx.fillRect(101, -180, 14, 180);
+  // post curls top
+  ctx.strokeStyle = '#1a2632';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(-108, -185, 12, Math.PI, 0);
+  ctx.arc(108, -185, 12, Math.PI, 0);
+  ctx.stroke();
+
+  // bars
+  ctx.strokeStyle = '#1a2632';
+  ctx.lineWidth = 4;
+  for (let i = -90; i <= 90; i += 22) {
+    ctx.beginPath();
+    ctx.moveTo(i, -180);
+    ctx.lineTo(i, 0);
+    ctx.stroke();
+  }
+  // chains
+  ctx.strokeStyle = '#0a1018';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-115, -120);
+  ctx.bezierCurveTo(-60, -100, 60, -140, 115, -120);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-115, -60);
+  ctx.bezierCurveTo(-60, -40, 60, -80, 115, -60);
+  ctx.stroke();
+
+  // central lock
+  const lockGlow = glowing ? 1 : 0.3 + Math.sin(frameCount * 0.04) * 0.1;
+  ctx.shadowBlur = 20 * lockGlow;
+  ctx.shadowColor = '#ffcc77';
+  ctx.fillStyle = glowing ? '#ffcc77' : '#3a4858';
+  ctx.beginPath();
+  ctx.arc(0, -90, 22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#1a2030';
+  ctx.beginPath();
+  ctx.arc(0, -90, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillRect(-2, -90, 4, 12);
+
+  // seaweed growing on gate
+  ctx.strokeStyle = '#2a3a30';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-108, 0);
+  ctx.bezierCurveTo(-110, -30, -100, -50, -105, -80);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(108, 0);
+  ctx.bezierCurveTo(112, -40, 100, -60, 105, -100);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// ===========================================
+// LOCK CANVAS in modal
+// ===========================================
+const lockCanvas = document.getElementById('lock-canvas');
+const lockCtx = lockCanvas.getContext('2d');
+function drawLockCanvas() {
+  const ctx = lockCtx;
+  ctx.clearRect(0,0,180,180);
+  const pulse = 0.6 + Math.sin(frameCount * 0.05) * 0.4;
+  ctx.shadowBlur = 30 * pulse;
+  ctx.shadowColor = '#aaddff';
+  // shackle
+  ctx.strokeStyle = '#aaddff';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(90, 75, 28, Math.PI, 0);
+  ctx.stroke();
+  // body
+  ctx.fillStyle = '#aaddff';
+  ctx.fillRect(55, 70, 70, 70);
+  ctx.shadowBlur = 0;
+  // keyhole
+  ctx.fillStyle = '#020a18';
+  ctx.beginPath();
+  ctx.arc(90, 100, 7, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillRect(87, 100, 6, 18);
+}
+
+// ===========================================
+// NIGHT WORLD
+// ===========================================
+const oceanCanvas = document.getElementById('ocean-canvas');
+const oceanCtx = oceanCanvas.getContext('2d');
+
+let currentZoneIndex = 0;
+const zoneNames = ['The Shallows', 'The Kelp Forest', 'The Coral City', 'The Sunken Library', 'The Mirror Lake', 'The Crystal Caves', 'The Whispering Trenches', 'Garden of Forgotten Things', 'The Aurora Depths', 'The Moon Temple', 'The Deep Dark', 'The Secret Cave', 'The Kraken Zone'];
+const zoneIds = ['shallows', 'kelp_forest', 'coral_city', 'sunken_library', 'mirror_lake', 'crystal_caves', 'whispering_trenches', 'garden_of_forgotten', 'the_aurora_depths', 'moon_temple', 'deep_dark', 'secret_cave', 'kraken_zone'];
+const NAV_MAX = 10; // highest navigable zone index (deep_dark)
+const ZONE_DEEP_DARK = 10;
+const ZONE_LIBRARY = 3;
+const ZONE_KRAKEN = 12;
+
+let mouseX = 350, mouseY = 250;
+let zoneTransition = 0; // 0..1 fade
+let inSecretCave = false;
+let inKrakenZone = false;
+let caveGlowFlash = 0;
+
+// Visitor bubble
+const visitorBubble = {
+  x: 350, y: 260,
+  radius: 12,
+  trail: [],
+  near: false,
+};
+
+// Particle system
+const particles = [];
+function spawnParticle(x, y, color) {
+  particles.push({
+    x, y,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: -0.3 - Math.random() * 0.5,
+    life: 1,
+    color,
+    size: 1 + Math.random() * 1.5,
+  });
+}
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.008;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+function drawParticles(ctx) {
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.life * 0.8;
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+// ===========================================
+// CREATURE / OBJECT REGISTRY
+// ===========================================
+// each creature: {id, name, zone, x, y, radius, color, draw(ctx), text}
+const creatures = [];
+
+function registerCreature(c) { creatures.push(c); }
+
+// helpers
+function pulseGlow(offset) { return 15 + Math.sin(frameCount * 0.04 + offset) * 8; }
+
+// ===========================================
+// ZONE 1 — THE SHALLOWS
+// ===========================================
+// Lumis fish school
+const lumisSchool = [];
+for (let i = 0; i < 9; i++) {
+  lumisSchool.push({
+    baseX: 150 + (i % 4) * 35,
+    baseY: 220 + Math.floor(i/4) * 40,
+    phase: Math.random() * Math.PI * 2,
+  });
+}
+registerCreature({
+  id: 'lumis',
+  name: 'LUMIS',
+  zone: 0,
+  getCenter() { return { x: 200, y: 240, r: 60 }; },
+  draw(ctx) {
+    lumisSchool.forEach((f, i) => {
+      const x = f.baseX + Math.sin(frameCount * 0.02 + f.phase) * 15;
+      const y = f.baseY + Math.cos(frameCount * 0.025 + f.phase) * 8;
+      ctx.save();
+      ctx.shadowBlur = pulseGlow(i);
+      ctx.shadowColor = '#ffcc44';
+      ctx.fillStyle = '#ffcc44';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 8, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#cc8822';
+      ctx.beginPath();
+      ctx.moveTo(x - 8, y);
+      ctx.lineTo(x - 13, y - 4);
+      ctx.lineTo(x - 13, y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      if (Math.random() < 0.02) spawnParticle(x, y, '#ffcc44');
+    });
+  },
+  text: 'Lumis are the welcoming fish of the Midnight Ocean. They glow gold to guide new visitors safely to shore. They have been doing this for longer than anyone can remember.'
+});
+
+registerCreature({
+  id: 'singing_coral',
+  name: 'SINGING CORAL',
+  zone: 0,
+  getCenter() { return { x: 530, y: 410, r: 60 }; },
+  draw(ctx) {
+    const x = 530, y = 440;
+    ctx.save();
+    for (let b = 0; b < 5; b++) {
+      const branchAngle = -Math.PI/2 + (b - 2) * 0.4;
+      const len = 40 + b * 4;
+      const ex = x + Math.cos(branchAngle) * len;
+      const ey = y + Math.sin(branchAngle) * len;
+      ctx.shadowBlur = 10 + Math.sin(frameCount * 0.05 + b) * 6;
+      ctx.shadowColor = '#cc88cc';
+      ctx.strokeStyle = '#cc88cc';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      // glowing tip
+      ctx.shadowBlur = 18 + Math.sin(frameCount * 0.06 + b) * 8;
+      ctx.shadowColor = '#ffffff';
+      ctx.fillStyle = '#ffe8ff';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 4, 0, Math.PI*2);
+      ctx.fill();
+      if (Math.random() < 0.03) spawnParticle(ex, ey, '#ffaadd');
+    }
+    ctx.restore();
+  },
+  text: 'The singing coral does not make sound you can hear. It makes light — each pulse is a note in a song that plays forever. Scientists who discovered it said it was the most beautiful thing they had ever seen.'
+});
+
+const bubbleSprites = [];
+for (let i = 0; i < 6; i++) {
+  bubbleSprites.push({ x: 350 + i * 40, y: 400, phase: Math.random() * 100 });
+}
+registerCreature({
+  id: 'bubble_sprites',
+  name: 'BUBBLE SPRITES',
+  zone: 0,
+  getCenter() { return { x: 410, y: 280, r: 80 }; },
+  draw(ctx) {
+    bubbleSprites.forEach((b, i) => {
+      b.y -= 0.4;
+      b.x += Math.sin(frameCount * 0.03 + b.phase) * 0.3;
+      if (b.y < 80) {
+        if (b.y > 78) for (let s = 0; s < 5; s++) spawnParticle(b.x, b.y, '#ffffff');
+        b.y = 440;
+        b.x = 100 + Math.random() * 500;
+      }
+      ctx.save();
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#aaeeff';
+      ctx.strokeStyle = 'rgba(170,238,255,0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 6, 0, Math.PI*2);
+      ctx.stroke();
+      // rainbow rim
+      ctx.strokeStyle = 'rgba(255,200,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(b.x - 1, b.y - 1, 4, Math.PI*0.7, Math.PI*1.3);
+      ctx.stroke();
+      ctx.restore();
+    });
+  },
+  text: 'Nobody is quite sure if Bubble Sprites are alive or just magic. They appear in The Shallows every night and pop before morning. What they are doing here is a question the Midnight Ocean has not answered yet.'
+});
+
+// hidden message bottle in shallows
+registerCreature({
+  id: 'msg1',
+  name: 'A MESSAGE IN A BOTTLE',
+  zone: 0,
+  hidden: true,
+  getCenter() { return { x: 80, y: 460, r: 14 }; },
+  draw(ctx) {
+    ctx.save();
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = '#aaffcc';
+    ctx.fillStyle = 'rgba(180,220,200,0.6)';
+    ctx.beginPath();
+    ctx.ellipse(80, 460, 9, 4, -0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#ddccaa';
+    ctx.fillRect(74, 458, 3, 2);
+    ctx.restore();
+  },
+  onClick() {
+    if (!saveData.discoveries.includes('msg1')) {
+      saveData.messagesFound++;
+      persistSave();
+    }
+  },
+  text: 'You found the first message. There are four more hidden in the ocean. Find them all and the Midnight Ocean will show you something nobody else has seen. — N'
+});
+
+// ===========================================
+// ZONE 2 — THE KELP FOREST
+// ===========================================
+const kelpColumns = [];
+for (let i = 0; i < 10; i++) {
+  kelpColumns.push({
+    x: 60 + i * 65,
+    swaySpeed: 0.005 + Math.random() * 0.01,
+    swayAmt: 4 + Math.random() * 4,
+    color: `hsl(${100 + Math.random() * 40}, 60%, ${30 + Math.random() * 15}%)`,
+    glowColor: `hsl(${100 + Math.random() * 40}, 80%, 60%)`,
+  });
+}
+
+function drawKelpForest(ctx) {
+  // bg
+  ctx.fillStyle = '#050f1a';
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // light shafts between columns
+  ctx.save();
+  for (let i = 0; i < 5; i++) {
+    const x = 100 + i * 130;
+    ctx.fillStyle = 'rgba(180,255,200,0.04)';
+    ctx.beginPath();
+    ctx.moveTo(x - 15, 0);
+    ctx.lineTo(x + 30, 0);
+    ctx.lineTo(x + 50, 500);
+    ctx.lineTo(x - 35, 500);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  // floor
+  ctx.fillStyle = '#0a1820';
+  ctx.fillRect(0, 460, canvasW, 40);
+  // anemones
+  for (let i = 0; i < 6; i++) {
+    const ax = 50 + i * 110;
+    ctx.save();
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#88ffaa';
+    ctx.fillStyle = '#88ffaa';
+    for (let j = 0; j < 5; j++) {
+      const ang = -Math.PI/2 + (j - 2) * 0.3;
+      const wob = Math.sin(frameCount * 0.03 + i + j) * 2;
+      ctx.beginPath();
+      ctx.arc(ax + Math.cos(ang) * 6, 470 + Math.sin(ang) * 6 + wob, 2, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // kelp columns
+  kelpColumns.forEach((k, i) => {
+    ctx.save();
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = k.glowColor;
+    ctx.strokeStyle = k.color;
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(k.x, 460);
+    for (let y = 460; y >= 0; y -= 30) {
+      const sway = Math.sin(frameCount * k.swaySpeed + y * 0.02 + i) * k.swayAmt;
+      ctx.lineTo(k.x + sway, y);
+    }
+    ctx.stroke();
+    // inner brighter line
+    ctx.strokeStyle = k.glowColor;
+    ctx.lineWidth = 4;
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(k.x, 460);
+    for (let y = 460; y >= 0; y -= 30) {
+      const sway = Math.sin(frameCount * k.swaySpeed + y * 0.02 + i) * k.swayAmt;
+      ctx.lineTo(k.x + sway, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+registerCreature({
+  id: 'inkling',
+  name: 'INKLING',
+  zone: 1,
+  getCenter() {
+    const sway = Math.sin(frameCount * 0.01) * 6;
+    return { x: 250 + sway, y: 280, r: 30 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    ctx.shadowBlur = pulseGlow(0);
+    ctx.shadowColor = '#aa66ff';
+    ctx.fillStyle = '#3a2050';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 18, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    // tentacles
+    for (let t = 0; t < 6; t++) {
+      const ang = (t / 6) * Math.PI * 2;
+      ctx.strokeStyle = '#3a2050';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(c.x + Math.cos(ang) * 14, c.y + Math.sin(ang) * 10);
+      const len = 14 + Math.sin(frameCount * 0.04 + t) * 3;
+      ctx.lineTo(c.x + Math.cos(ang) * (14 + len), c.y + Math.sin(ang) * (10 + len));
+      ctx.stroke();
+    }
+    // bioluminescent spots
+    for (let s = 0; s < 5; s++) {
+      ctx.shadowBlur = 10 + Math.sin(frameCount * 0.06 + s * 1.3) * 6;
+      ctx.shadowColor = '#cc88ff';
+      ctx.fillStyle = '#ffaaff';
+      ctx.beginPath();
+      ctx.arc(c.x - 8 + s * 4, c.y - 4 + (s % 2) * 6, 1.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+  text: 'Inkling lives in the kelp forest and has never left it. Every night Inkling writes something on the kelp wall using bioluminescent ink. Every morning the ocean washes it away. Nobody knows what Inkling writes. Inkling seems okay with this.'
+});
+
+registerCreature({
+  id: 'ribbon_eels',
+  name: 'RIBBON EELS',
+  zone: 1,
+  getCenter() { return { x: 480, y: 250, r: 60 }; },
+  draw(ctx) {
+    ctx.save();
+    for (let e = 0; e < 2; e++) {
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#4488ff';
+      ctx.strokeStyle = '#4488ff';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const baseX = 440 + e * 50;
+      const baseY = 200 + e * 40;
+      ctx.moveTo(baseX, baseY);
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        const x = baseX + i * 12 + Math.sin(frameCount * 0.03 + i + e) * 6;
+        const y = baseY + Math.sin(frameCount * 0.04 + i * 0.5 + e * 2) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // yellow head
+      ctx.shadowColor = '#ffee44';
+      ctx.fillStyle = '#ffee44';
+      ctx.beginPath();
+      ctx.arc(baseX + Math.sin(frameCount * 0.03 + e) * 6, baseY, 3, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+  text: 'Ribbon eels change from female to male as they age — or the other way around, scientists are still figuring it out. In the Midnight Ocean they are known as the Weavers because they weave the kelp columns together at night to keep the forest standing.'
+});
+
+const oracleQuestions = [
+  'what is something you know is true that you cannot explain?',
+  'when did you last surprise yourself?',
+  'what is a memory that gets brighter when you think of it?',
+  'who taught you something they did not know they were teaching?',
+  'what would you build if no one would judge it?',
+  'what is the smallest beautiful thing you saw today?',
+  'what are you waiting for that has already arrived?',
+  'if you could keep one feeling forever, which one?',
+];
+registerCreature({
+  id: 'oracle',
+  name: 'THE ORACLE JELLYFISH',
+  zone: 1,
+  getCenter() {
+    const y = 200 + Math.sin(frameCount * 0.015) * 30;
+    return { x: 380, y, r: 60 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    ctx.shadowBlur = 30 + Math.sin(frameCount * 0.03) * 10;
+    ctx.shadowColor = '#cc44aa';
+    // bell
+    const grad = ctx.createRadialGradient(c.x, c.y, 5, c.x, c.y, 50);
+    grad.addColorStop(0, '#ff66cc');
+    grad.addColorStop(1, '#660088');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 40, 32, 0, Math.PI, 0);
+    ctx.fill();
+    // tentacles
+    ctx.strokeStyle = 'rgba(200,80,200,0.7)';
+    ctx.lineWidth = 2;
+    for (let t = 0; t < 8; t++) {
+      ctx.beginPath();
+      const sx = c.x - 35 + t * 10;
+      ctx.moveTo(sx, c.y);
+      for (let i = 0; i < 8; i++) {
+        const yy = c.y + i * 14;
+        const xx = sx + Math.sin(frameCount * 0.03 + i + t) * 4;
+        ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (Math.random() < 0.05) spawnParticle(c.x + (Math.random()-0.5)*40, c.y + 80, '#ff88cc');
+  },
+  text: () => `The Oracle Jellyfish does not answer questions. It asks them. Tonight it asks you: ${oracleQuestions[Math.floor(Math.random() * oracleQuestions.length)]}`
+});
+
+registerCreature({
+  id: 'msg2',
+  name: 'KELP INSCRIPTION',
+  zone: 1,
+  hidden: true,
+  getCenter() { return { x: 660, y: 220, r: 18 }; },
+  draw(ctx) {
+    ctx.save();
+    ctx.shadowBlur = 4 + Math.sin(frameCount * 0.05) * 2;
+    ctx.shadowColor = '#aaffcc';
+    ctx.strokeStyle = 'rgba(170,255,200,0.5)';
+    ctx.lineWidth = 1;
+    ctx.font = '8px serif';
+    ctx.fillStyle = 'rgba(170,255,200,0.5)';
+    ctx.fillText('✦', 655, 220);
+    ctx.fillText('✧', 663, 226);
+    ctx.restore();
+  },
+  onClick() {
+    if (!saveData.discoveries.includes('msg2')) {
+      saveData.messagesFound++;
+      persistSave();
+    }
+  },
+  text: 'Second message found. The kelp remembers everything that has ever touched it. It just cannot speak. — N'
+});
+
+// ===========================================
+// ZONE 3 — CORAL CITY
+// ===========================================
+function drawCoralCity(ctx) {
+  ctx.fillStyle = '#060e1a';
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  // background drifting tiny creature schools
+  for (let s = 0; s < 25; s++) {
+    const sx = (s * 47 + frameCount * 0.5) % (canvasW + 50) - 25;
+    const sy = 50 + (s * 13) % 100;
+    ctx.save();
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#88ddff';
+    ctx.fillStyle = '#aaeeff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 1.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // big coral reef structure
+  // base
+  ctx.fillStyle = '#3a1830';
+  ctx.beginPath();
+  ctx.moveTo(0, 470);
+  ctx.lineTo(0, 350);
+  ctx.bezierCurveTo(80, 320, 120, 380, 180, 340);
+  ctx.bezierCurveTo(220, 300, 280, 360, 350, 280);
+  ctx.bezierCurveTo(420, 200, 460, 320, 520, 290);
+  ctx.bezierCurveTo(580, 260, 640, 340, 700, 320);
+  ctx.lineTo(700, 470);
+  ctx.closePath();
+  ctx.fill();
+
+  // colored coral towers
+  drawCoralTower(ctx, 100, 350, 80, '#cc4488', '#ff88cc');
+  drawCoralTower(ctx, 200, 320, 100, '#aa3377', '#ee77bb');
+  drawCoralTower(ctx, 350, 230, 130, '#cc6644', '#ffaa66'); // tallest
+  drawCoralTower(ctx, 470, 280, 100, '#8844aa', '#cc88ff');
+  drawCoralTower(ctx, 580, 300, 90, '#cc4488', '#ff77bb');
+
+  // windows with lights
+  const windows = [
+    {x: 100, y: 370, c: '#ffcc66'},
+    {x: 100, y: 400, c: '#88ccff'},
+    {x: 200, y: 350, c: '#ffcc66'},
+    {x: 200, y: 380, c: '#ffcc66'},
+    {x: 200, y: 410, c: '#88ccff'},
+    {x: 350, y: 270, c: '#ffcc66'},
+    {x: 350, y: 300, c: '#88ccff'},
+    {x: 350, y: 330, c: '#ffcc66'},
+    {x: 350, y: 360, c: '#ffcc66'},
+    {x: 470, y: 310, c: '#88ccff'},
+    {x: 470, y: 340, c: '#ffcc66'},
+    {x: 580, y: 330, c: '#ffcc66'},
+    {x: 580, y: 360, c: '#88ccff'},
+  ];
+  windows.forEach((w, i) => {
+    ctx.save();
+    ctx.shadowBlur = 8 + Math.sin(frameCount * 0.04 + i) * 3;
+    ctx.shadowColor = w.c;
+    ctx.fillStyle = w.c;
+    ctx.fillRect(w.x - 3, w.y - 3, 6, 6);
+    ctx.restore();
+  });
+
+  // bridges
+  ctx.strokeStyle = '#5a2848';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(125, 320);
+  ctx.bezierCurveTo(160, 280, 180, 290, 210, 310);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(390, 220);
+  ctx.bezierCurveTo(420, 200, 440, 220, 470, 270);
+  ctx.stroke();
+
+  // tiny inhabitants moving
+  for (let i = 0; i < 20; i++) {
+    const phase = i * 0.7;
+    const x = 80 + ((frameCount * 0.3 + i * 33) % 540);
+    const y = 360 + Math.sin(frameCount * 0.02 + phase) * 30;
+    ctx.save();
+    ctx.shadowBlur = 4;
+    const colors = ['#ffcc66','#88ccff','#ff88cc','#88ffcc'];
+    const col = colors[i % 4];
+    ctx.shadowColor = col;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+function drawCoralTower(ctx, x, baseY, h, c1, c2) {
+  ctx.save();
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = c2;
+  const grad = ctx.createLinearGradient(x, baseY - h, x, baseY);
+  grad.addColorStop(0, c2);
+  grad.addColorStop(1, c1);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(x - 20, baseY);
+  ctx.bezierCurveTo(x - 25, baseY - h*0.3, x - 15, baseY - h*0.6, x - 10, baseY - h);
+  ctx.lineTo(x + 10, baseY - h);
+  ctx.bezierCurveTo(x + 15, baseY - h*0.6, x + 25, baseY - h*0.3, x + 20, baseY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+registerCreature({
+  id: 'mayor_claw',
+  name: 'MAYOR CLAW',
+  zone: 2,
+  getCenter() { return { x: 280, y: 420, r: 30 }; },
+  draw(ctx) {
+    const x = 280, y = 420;
+    ctx.save();
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#cc4422';
+    ctx.fillStyle = '#cc4422';
+    // body
+    ctx.beginPath();
+    ctx.ellipse(x, y, 22, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    // claws
+    ctx.beginPath();
+    ctx.ellipse(x - 26, y - 4, 8, 5, -0.5, 0, Math.PI*2);
+    ctx.ellipse(x + 26, y - 4, 8, 5, 0.5, 0, Math.PI*2);
+    ctx.fill();
+    // legs
+    ctx.strokeStyle = '#cc4422';
+    ctx.lineWidth = 2;
+    for (let l = 0; l < 3; l++) {
+      ctx.beginPath();
+      ctx.moveTo(x - 15 + l * 10, y + 10);
+      ctx.lineTo(x - 18 + l * 12, y + 18);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 15 + l * 10 + 2, y + 10);
+      ctx.lineTo(x - 16 + l * 12 + 5, y + 18);
+      ctx.stroke();
+    }
+    // gold trim
+    ctx.fillStyle = '#ffcc44';
+    ctx.shadowColor = '#ffcc44';
+    ctx.fillRect(x - 10, y - 4, 20, 1.5);
+    // eyes
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(x - 6, y - 6, 1.5, 0, Math.PI*2);
+    ctx.arc(x + 6, y - 6, 1.5, 0, Math.PI*2);
+    ctx.fill();
+    // crown of shells
+    ctx.fillStyle = '#ffeebb';
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y - 14);
+    ctx.lineTo(x - 6, y - 22);
+    ctx.lineTo(x - 2, y - 14);
+    ctx.lineTo(x + 2, y - 22);
+    ctx.lineTo(x + 6, y - 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  },
+  text: 'Mayor Claw has been the mayor of Coral City for 47 years. Nobody is sure if crabs can actually be mayors or if Mayor Claw simply started behaving like one and everyone went along with it. The city has never been better run. The coral is immaculate.'
+});
+
+registerCreature({
+  id: 'cartographer',
+  name: 'THE CARTOGRAPHER',
+  zone: 2,
+  getCenter() {
+    const t = (frameCount * 0.005) % (Math.PI * 2);
+    return { x: 350 + Math.cos(t) * 250, y: 200 + Math.sin(t) * 80, r: 28 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#ffee88';
+    // body
+    ctx.fillStyle = '#f5f5f5';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 16, 12, 0, 0, Math.PI*2);
+    ctx.fill();
+    // black stripes
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath();
+    ctx.ellipse(c.x - 4, c.y, 4, 12, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(c.x + 6, c.y, 3, 12, 0, 0, Math.PI*2);
+    ctx.fill();
+    // yellow tail
+    ctx.fillStyle = '#ffcc44';
+    ctx.beginPath();
+    ctx.moveTo(c.x - 16, c.y);
+    ctx.lineTo(c.x - 24, c.y - 6);
+    ctx.lineTo(c.x - 24, c.y + 6);
+    ctx.closePath();
+    ctx.fill();
+    // map scroll
+    ctx.fillStyle = '#ddccaa';
+    ctx.fillRect(c.x + 14, c.y - 2, 8, 4);
+    ctx.restore();
+  },
+  text: 'The Cartographer has been mapping the Midnight Ocean for her entire life. She has never found the edge. She does not believe there is one. She considers this excellent news.'
+});
+
+registerCreature({
+  id: 'architect',
+  name: 'THE ARCHITECT',
+  zone: 2,
+  getCenter() { return { x: 530, y: 200, r: 35 }; },
+  draw(ctx) {
+    const x = 530, y = 200 + Math.sin(frameCount * 0.02) * 10;
+    ctx.save();
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#ddddee';
+    // body
+    ctx.fillStyle = '#e8e8f0';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 12, 22, 0, 0, Math.PI*2);
+    ctx.fill();
+    // ink markings
+    ctx.fillStyle = '#1a1a2a';
+    ctx.beginPath();
+    ctx.arc(x - 3, y - 5, 1.5, 0, Math.PI*2);
+    ctx.arc(x + 3, y, 1.5, 0, Math.PI*2);
+    ctx.arc(x - 2, y + 6, 1.5, 0, Math.PI*2);
+    ctx.fill();
+    // tentacles precise
+    ctx.strokeStyle = '#ccccdd';
+    ctx.lineWidth = 2;
+    for (let t = 0; t < 8; t++) {
+      const ang = -Math.PI/2 + (t - 3.5) * 0.15;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 18);
+      const len = 25 + Math.sin(frameCount * 0.04 + t) * 4;
+      ctx.lineTo(x + Math.cos(ang + Math.PI/2) * len, y + 18 + Math.sin(ang + Math.PI/2) * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+  text: 'The Architect does not sleep. When the rest of the city rests the Architect is already planning tomorrow\'s construction. She builds things that should not be possible underwater. She has not yet explained how.'
+});
+
+registerCreature({
+  id: 'msg3',
+  name: 'A TINY DOOR',
+  zone: 2,
+  hidden: true,
+  getCenter() { return { x: 360, y: 215, r: 12 }; },
+  draw(ctx) {
+    ctx.save();
+    ctx.shadowBlur = 4 + Math.sin(frameCount * 0.06) * 2;
+    ctx.shadowColor = '#ffcc66';
+    ctx.fillStyle = 'rgba(255,200,100,0.5)';
+    ctx.fillRect(357, 212, 6, 8);
+    ctx.restore();
+  },
+  onClick() {
+    if (!saveData.discoveries.includes('msg3')) {
+      saveData.messagesFound++;
+      persistSave();
+    }
+  },
+  text: 'Third message. Something wonderful is being built in Coral City right now. By the time you come back it will be finished. Come back. — N'
+});
+
+// ===========================================
+// ZONE 4 — DEEP DARK
+// ===========================================
+function drawDeepDark(ctx) {
+  ctx.fillStyle = '#010508';
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // occasional flashes from deep below
+  if (Math.random() < 0.005) {
+    ctx.save();
+    const grad = ctx.createRadialGradient(Math.random()*canvasW, 480, 0, Math.random()*canvasW, 480, 200);
+    grad.addColorStop(0, 'rgba(150,200,255,0.15)');
+    grad.addColorStop(1, 'rgba(150,200,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,300,canvasW,200);
+    ctx.restore();
+  }
+  // secret cave entrance hint rock
+  ctx.save();
+  ctx.fillStyle = '#080a14';
+  ctx.beginPath();
+  ctx.moveTo(580, 320);
+  ctx.bezierCurveTo(570, 240, 620, 200, 660, 220);
+  ctx.bezierCurveTo(680, 240, 660, 320, 650, 320);
+  ctx.closePath();
+  ctx.fill();
+  // glowing crack hint (subtle)
+  if (frameCount % 200 < 30) {
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#ffcc88';
+    ctx.strokeStyle = 'rgba(255,200,140,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(615, 240);
+    ctx.lineTo(620, 280);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Hidden kraken egg — tiny pulsing purple egg
+  if (!saveData.krakenZoneUnlocked) {
+    const kePulse = 0.7 + Math.sin(frameCount * 0.05) * 0.3;
+    const keX = 120, keY = 420;
+    ctx.save();
+    const keGrad = ctx.createRadialGradient(keX - 2, keY - 3, 1, keX, keY, 10);
+    keGrad.addColorStop(0, 'rgba(200,140,255,0.8)');
+    keGrad.addColorStop(0.6, 'rgba(130,50,200,0.6)');
+    keGrad.addColorStop(1, 'rgba(60,10,120,0.3)');
+    ctx.fillStyle = keGrad;
+    ctx.shadowColor = '#aa44ff';
+    ctx.shadowBlur = 8 * kePulse;
+    ctx.beginPath();
+    ctx.ellipse(keX, keY, 7 * kePulse, 9 * kePulse, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // tiny tap animation
+    if (Math.sin(frameCount * 0.06) > 0.92) {
+      ctx.fillStyle = 'rgba(200,160,255,0.5)';
+      ctx.font = '7px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('tap!', keX, keY - 14);
+    }
+    ctx.restore();
+  }
+}
+
+registerCreature({
+  id: 'enormous_thing',
+  name: 'THE ENORMOUS THING',
+  zone: 10,
+  getCenter() {
+    const x = ((frameCount * 0.2) % 1400) - 200;
+    return { x, y: 250, r: 200 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    // huge dark shape
+    ctx.fillStyle = '#06090f';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 600, 120, 0, 0, Math.PI*2);
+    ctx.fill();
+    // bioluminescent patches
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = '#4488aa';
+    ctx.fillStyle = 'rgba(100,180,220,0.6)';
+    for (let i = 0; i < 12; i++) {
+      const px = c.x - 400 + i * 70;
+      const py = c.y + Math.sin(i + frameCount * 0.01) * 40;
+      const flick = 0.5 + Math.sin(frameCount * 0.03 + i * 1.7) * 0.5;
+      ctx.globalAlpha = flick * 0.7;
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+  text: 'The Enormous Thing has been moving through the Deep Dark since the Midnight Ocean began. Nobody knows where it is going. It seems to know. It does not seem to be in any hurry. The ocean makes room for it without being asked.'
+});
+
+const lanternFish = [];
+for (let i = 0; i < 18; i++) {
+  lanternFish.push({
+    baseX: 50 + Math.random() * 600,
+    baseY: 80 + Math.random() * 280,
+    phase: Math.random() * Math.PI * 2,
+    color: ['#ffee44','#aaccff','#88ffaa'][i % 3],
+  });
+}
+registerCreature({
+  id: 'lanternfish',
+  name: 'LANTERN FISH CLUSTER',
+  zone: 10,
+  getCenter() { return { x: 350, y: 200, r: 280 }; },
+  draw(ctx) {
+    lanternFish.forEach((f, i) => {
+      const x = f.baseX + Math.sin(frameCount * 0.01 + f.phase) * 12;
+      const y = f.baseY + Math.cos(frameCount * 0.012 + f.phase) * 8;
+      ctx.save();
+      // dark fish body barely visible
+      ctx.fillStyle = 'rgba(20,25,35,0.8)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 4, 5, 2.5, 0, 0, Math.PI*2);
+      ctx.fill();
+      // light filament
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 2);
+      ctx.lineTo(x, y - 4);
+      ctx.stroke();
+      // glowing lure
+      ctx.shadowBlur = 14 + Math.sin(frameCount * 0.05 + i) * 6;
+      ctx.shadowColor = f.color;
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.arc(x, y - 5, 2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+  },
+  text: 'In the Deep Dark there is no sun and no moon. The lanternfish are the stars. Creatures navigate by them, dream by them, find their way home by them. Every lanternfish knows it is someone\'s north star. This makes them very calm.'
+});
+
+registerCreature({
+  id: 'ancient_jelly',
+  name: 'THE ANCIENT JELLYFISH',
+  zone: 10,
+  getCenter() {
+    const y = 200 + Math.sin(frameCount * 0.005) * 20;
+    return { x: 200, y, r: 80 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    const pulse = (Math.sin(frameCount * 0.02) + 1) * 0.5;
+    ctx.shadowBlur = 30 + pulse * 15;
+    ctx.shadowColor = '#aaddff';
+    // bell
+    ctx.fillStyle = 'rgba(150,220,255,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 60 + pulse * 4, 50 + pulse * 4, 0, Math.PI, 0);
+    ctx.fill();
+    // bright rim
+    ctx.strokeStyle = 'rgba(150,220,255,0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 60 + pulse * 4, 50 + pulse * 4, 0, Math.PI, 0);
+    ctx.stroke();
+    // long tentacles
+    ctx.strokeStyle = 'rgba(150,220,255,0.4)';
+    ctx.lineWidth = 1.5;
+    for (let t = 0; t < 12; t++) {
+      ctx.beginPath();
+      const sx = c.x - 50 + t * 9;
+      ctx.moveTo(sx, c.y);
+      for (let i = 0; i < 14; i++) {
+        const yy = c.y + i * 14;
+        const xx = sx + Math.sin(frameCount * 0.015 + i * 0.4 + t) * 6;
+        ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+  text: 'The Ancient Jellyfish is the oldest living thing in the Midnight Ocean. It was here before the coral city. Before the kelp forest. Before the gate. It has seen everything the ocean has ever done. It does not talk about this. It simply continues. That is enough.'
+});
+
+registerCreature({
+  id: 'msg4',
+  name: 'A FLICKER FAR BELOW',
+  zone: 10,
+  hidden: true,
+  getCenter() { return { x: 380, y: 478, r: 14 }; },
+  draw(ctx) {
+    if (Math.sin(frameCount * 0.04) > 0.4) {
+      ctx.save();
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = '#ffeecc';
+      ctx.fillStyle = 'rgba(255,238,200,0.8)';
+      ctx.beginPath();
+      ctx.arc(380, 478, 1.5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+  onClick() {
+    if (!saveData.discoveries.includes('msg4')) {
+      saveData.messagesFound++;
+      persistSave();
+    }
+  },
+  text: 'Fourth message. You went deep. Most visitors do not come this far. The ocean noticed. — N'
+});
+
+// ===========================================
+// ZONE 4 — THE SUNKEN LIBRARY 📚
+// ===========================================
+// =====================================================
+// NORA — ADD NEW BOOKS HERE WHENEVER YOU WANT!! 📚
+// =====================================================
+const sunkenLibraryBooks = [
+  {
+    id: 'tides_and_time',
+    title: 'Tides and Time',
+    author: 'A. Deepwater',
+    color: '#8a2222',
+    preserved: true,
+    description: 'A book about how the ocean keeps its own time — different from clocks, different from calendars. The tides do not care what day it is. The author argues this is something to admire.',
+    firstLine: '"The ocean was never late in its life and never early. It simply arrived when it arrived and the world arranged itself accordingly."',
+    new: false,
+  },
+  {
+    id: 'creatures_of_midnight',
+    title: 'Creatures of the Midnight Hours',
+    author: 'Dr. M. Lantern',
+    color: '#224488',
+    preserved: true,
+    description: 'A field guide to creatures that only exist between midnight and dawn. Many of the entries describe creatures nobody else has ever seen. The illustrations are extraordinary. The author includes a note saying she drew them all from memory.',
+    firstLine: '"Some creatures do not exist in the daytime. This is not because they hide. It is because the daytime cannot hold them."',
+    new: false,
+  },
+  {
+    id: 'on_being_deep',
+    title: 'On Being Deep',
+    author: 'Unknown',
+    color: '#226622',
+    preserved: true,
+    description: 'Nobody knows who wrote this book. The pages are numbered backwards. The last page is the beginning. The first page says only: you already know how this ends. Read it anyway.',
+    firstLine: '"You already know how this ends. Read it anyway."',
+    new: true,
+  },
+  {
+    id: 'the_cartographers_notes',
+    title: "The Cartographer's Private Notes",
+    author: 'The Cartographer',
+    color: '#886622',
+    preserved: true,
+    description: 'Not the official maps — the private ones. Sketches of places the Cartographer found but was not sure were real. Margins filled with questions. One page has been torn out. The torn edge has something written on it in different handwriting: "I took it. You will understand why. — E"',
+    firstLine: '"Map 47-C: A place I found three times and could not find again. It wanted to be found the first time. After that it changed its mind."',
+    new: false,
+  },
+  {
+    id: 'recipes_for_light',
+    title: 'Recipes for Light',
+    author: 'Chef B. Glow',
+    color: '#664488',
+    preserved: true,
+    description: 'A cookbook but for making different kinds of light. Warm light. Cold light. Light that makes things look beautiful. Light that tells the truth. Light for reading. Light for sleeping. Each recipe is impossible and completely clear.',
+    firstLine: '"Warm Light (serves 4): Begin with something you love. Add the memory of a good afternoon. Stir until golden."',
+    new: true,
+  },
+  {
+    id: 'a_history_of_silence',
+    title: 'A History of Silence',
+    author: 'P. Still',
+    color: '#448866',
+    preserved: true,
+    description: 'A history of all the important silences in history. The silence before a great storm. The silence after something wonderful happens. The silence of the deep ocean where no sound from the surface reaches. Very long. Every page worth reading.',
+    firstLine: '"The best silences are not empty. They are full of everything that does not need to be said."',
+    new: false,
+  },
+  {
+    id: 'letters_never_sent',
+    title: 'Letters Never Sent',
+    author: 'Various Authors',
+    color: '#884422',
+    preserved: true,
+    description: 'A collection of letters that people wrote but never delivered. To people they missed. To people they were afraid of. To people they never met. To people they could not find. To themselves. All gathered here somehow. All still waiting.',
+    firstLine: '"Dear you — I have been trying to write this for years. I still do not know how to start. I am starting anyway."',
+    new: false,
+  },
+  {
+    id: 'wl_1',
+    title: 'The Complete Guide to...',
+    preserved: false,
+    description: 'The rest of the title has washed away. The pages are completely unreadable. Somehow this feels more interesting than knowing what it said.',
+  },
+  {
+    id: 'wl_2',
+    title: 'Everything I Know About Stars',
+    preserved: false,
+    description: 'The pages have expanded in the water until the book is three times its original size. Nothing inside is legible. Someone has pressed a small dried flower between two pages. It is still there.',
+  },
+  {
+    id: 'wl_3',
+    title: '[Title Unreadable]',
+    preserved: false,
+    description: 'Even the title has gone. But the cover has a drawing on it — a small house on a hill with one light on inside. Someone drew it by hand. It is the most personal book in the library.',
+  },
+  {
+    id: 'wl_4',
+    title: 'Volume III of Something Important',
+    preserved: false,
+    description: 'Volume III. No sign of Volume I or II anywhere. This volume begins mid-sentence and ends mid-sentence. It is somehow complete anyway.',
+  },
+  {
+    id: 'wl_5',
+    title: 'Songs for Sleeping',
+    preserved: false,
+    description: 'The words have all washed away. The musical notes are still there. If you could play it you would recognise it. You have heard it before. Somewhere.',
+  },
+];
+// =====================================================
+
+// Compute fixed slots for each book on the shelves
+const libraryBookSlots = sunkenLibraryBooks.map((book, i) => {
+  const shelf = Math.floor(i / 4); // 0..2
+  const col = i % 4;
+  const baseX = 180 + col * 80;
+  const baseY = 145 + shelf * 90;
+  const tilt = (i * 37 % 7 - 3) * 0.05; // tiny pseudo-random tilt
+  return {
+    book,
+    x: baseX,
+    y: baseY,
+    w: book.preserved ? 26 : 36,
+    h: book.preserved ? 64 : 36,
+    tilt,
+  };
+});
+
+// Floating book pages
+const libraryPages = [];
+for (let i = 0; i < 4; i++) {
+  libraryPages.push({
+    x: Math.random() * canvasW,
+    y: Math.random() * canvasH,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.01,
+    drift: 0.2 + Math.random() * 0.2,
+  });
+}
+// Dust motes
+const libraryDust = [];
+for (let i = 0; i < 30; i++) {
+  libraryDust.push({
+    x: Math.random() * canvasW,
+    y: Math.random() * canvasH,
+    drift: 0.05 + Math.random() * 0.1,
+    phase: Math.random() * 100,
+  });
+}
+
+function drawSunkenLibrary(ctx) {
+  // Warm dark water
+  const grad = ctx.createLinearGradient(0,0,0,canvasH);
+  grad.addColorStop(0, '#0c0e16');
+  grad.addColorStop(0.5, '#080a14');
+  grad.addColorStop(1, '#050608');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  // Vaulted ceiling — partially collapsed
+  ctx.save();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 80);
+  ctx.bezierCurveTo(120, 40, 240, 70, 300, 30);
+  // gap (collapsed section)
+  ctx.lineTo(420, 60);
+  ctx.bezierCurveTo(500, 40, 600, 70, 700, 50);
+  ctx.lineTo(700, 0);
+  ctx.closePath();
+  ctx.fill();
+  // gap shows deeper water
+  ctx.fillStyle = '#020408';
+  ctx.beginPath();
+  ctx.moveTo(300, 30);
+  ctx.lineTo(420, 60);
+  ctx.lineTo(420, 0);
+  ctx.lineTo(300, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Side hull walls
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(0, 0, 40, canvasH);
+  ctx.fillRect(canvasW - 40, 0, 40, canvasH);
+  // barnacles on hull
+  for (let i = 0; i < 18; i++) {
+    ctx.save();
+    ctx.fillStyle = '#2a2820';
+    const lx = (i % 2 === 0) ? 35 : canvasW - 38;
+    const ly = 30 + i * 26;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 2 + (i % 3), 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Wood floor
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(0, 410, canvasW, canvasH - 410);
+  ctx.strokeStyle = '#1a0e04';
+  ctx.lineWidth = 1;
+  for (let py = 420; py < canvasH; py += 16) {
+    ctx.beginPath();
+    ctx.moveTo(40, py);
+    ctx.lineTo(canvasW - 40, py);
+    ctx.stroke();
+  }
+  // warped plank lines
+  for (let px = 80; px < canvasW - 40; px += 60) {
+    ctx.beginPath();
+    ctx.moveTo(px + Math.sin(px) * 2, 410);
+    ctx.lineTo(px + Math.sin(px + 1) * 2, canvasH);
+    ctx.stroke();
+  }
+
+  // Bookshelf back panel
+  ctx.fillStyle = '#1a0e06';
+  ctx.fillRect(160, 100, 360, 320);
+  // Shelf horizontal planks
+  ctx.fillStyle = '#3a2210';
+  for (let s = 0; s < 4; s++) {
+    ctx.fillRect(160, 100 + s * 90, 360, 6);
+  }
+  ctx.fillRect(160, 415, 360, 6);
+
+  // Books on shelves
+  libraryBookSlots.forEach((slot, i) => {
+    const b = slot.book;
+    ctx.save();
+    ctx.translate(slot.x + slot.w/2, slot.y + slot.h);
+    ctx.rotate(slot.tilt);
+    ctx.translate(-(slot.x + slot.w/2), -(slot.y + slot.h));
+    if (b.preserved) {
+      // Glow
+      ctx.shadowBlur = 10 + Math.sin(frameCount * 0.03 + i) * 3;
+      ctx.shadowColor = b.color;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+      // gold spine details
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,200,100,0.6)';
+      ctx.fillRect(slot.x + 2, slot.y + 8, slot.w - 4, 1);
+      ctx.fillRect(slot.x + 2, slot.y + slot.h - 12, slot.w - 4, 1);
+      ctx.fillRect(slot.x + 2, slot.y + slot.h/2 - 4, slot.w - 4, 2);
+      // NEW indicator
+      if (b.new) {
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ffee88';
+        ctx.fillStyle = '#ffee88';
+        ctx.beginPath();
+        ctx.arc(slot.x + slot.w + 2, slot.y - 2, 2, 0, Math.PI*2);
+        ctx.fill();
+      }
+    } else {
+      // Waterlogged: swollen grey-blue
+      ctx.fillStyle = '#3a4858';
+      ctx.beginPath();
+      ctx.ellipse(slot.x + slot.w/2, slot.y + slot.h/2, slot.w/2, slot.h/2, 0, 0, Math.PI*2);
+      ctx.fill();
+      // splayed pages
+      ctx.fillStyle = '#5a6878';
+      ctx.fillRect(slot.x + 4, slot.y + slot.h/2 - 2, slot.w - 8, 4);
+    }
+    ctx.restore();
+  });
+
+  // Fireplace on the right back wall area (below shelves)
+  ctx.save();
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(540, 320, 90, 90);
+  // arch top
+  ctx.beginPath();
+  ctx.arc(585, 320, 45, Math.PI, 0);
+  ctx.fill();
+  // mantle
+  ctx.fillStyle = '#3a2010';
+  ctx.fillRect(530, 270, 110, 8);
+  // glowing anemones inside
+  ctx.shadowBlur = 24 + Math.sin(frameCount * 0.04) * 8;
+  ctx.shadowColor = '#ff9650';
+  ctx.fillStyle = 'rgba(255,150,80,0.7)';
+  for (let a = 0; a < 5; a++) {
+    const ax = 555 + a * 12;
+    const ay = 380 + Math.sin(frameCount * 0.03 + a) * 3;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 4 + Math.sin(frameCount * 0.05 + a) * 1.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Grandfather clock in left corner
+  ctx.save();
+  ctx.fillStyle = '#1a0e06';
+  ctx.fillRect(60, 220, 50, 200);
+  ctx.fillStyle = '#3a2210';
+  ctx.fillRect(58, 218, 54, 8);
+  ctx.fillRect(58, 416, 54, 4);
+  // clock face
+  ctx.fillStyle = '#d4c8a8';
+  ctx.beginPath();
+  ctx.arc(85, 250, 18, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#1a0e06';
+  ctx.lineWidth = 1.5;
+  // hour and minute hands at 12:00
+  ctx.beginPath();
+  ctx.moveTo(85, 250);
+  ctx.lineTo(85, 236);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(85, 250);
+  ctx.lineTo(85, 240);
+  ctx.stroke();
+  // ticking second hand
+  const tickAngle = -Math.PI/2 + Math.floor(frameCount / 60) * (Math.PI / 30);
+  ctx.strokeStyle = '#aa3322';
+  ctx.beginPath();
+  ctx.moveTo(85, 250);
+  ctx.lineTo(85 + Math.cos(tickAngle) * 14, 250 + Math.sin(tickAngle) * 14);
+  ctx.stroke();
+  // barnacles
+  ctx.fillStyle = '#2a2820';
+  ctx.beginPath();
+  ctx.arc(70, 280, 3, 0, Math.PI*2);
+  ctx.arc(100, 320, 2, 0, Math.PI*2);
+  ctx.arc(75, 360, 2, 0, Math.PI*2);
+  ctx.fill();
+  // pendulum
+  ctx.strokeStyle = '#3a2210';
+  ctx.lineWidth = 2;
+  const pend = Math.sin(frameCount * 0.04) * 8;
+  ctx.beginPath();
+  ctx.moveTo(85, 280);
+  ctx.lineTo(85 + pend, 380);
+  ctx.stroke();
+  ctx.fillStyle = '#886622';
+  ctx.beginPath();
+  ctx.arc(85 + pend, 384, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Reading chair (covered in coral)
+  ctx.save();
+  ctx.fillStyle = '#3a1830';
+  ctx.fillRect(60, 360, 70, 50);
+  ctx.fillRect(60, 340, 14, 70);
+  // coral growth
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#cc4488';
+  ctx.fillStyle = '#cc4488';
+  ctx.beginPath();
+  ctx.arc(80, 350, 5, 0, Math.PI*2);
+  ctx.arc(110, 360, 4, 0, Math.PI*2);
+  ctx.arc(95, 380, 3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Desk with open glowing book in center
+  ctx.save();
+  ctx.fillStyle = '#3a2210';
+  ctx.fillRect(290, 380, 120, 30);
+  ctx.fillRect(298, 410, 6, 20);
+  ctx.fillRect(396, 410, 6, 20);
+  // open book
+  ctx.shadowBlur = 14 + Math.sin(frameCount * 0.05) * 5;
+  ctx.shadowColor = '#ffcc77';
+  ctx.fillStyle = '#f5e8c8';
+  ctx.beginPath();
+  ctx.moveTo(320, 380);
+  ctx.lineTo(380, 380);
+  ctx.lineTo(385, 374);
+  ctx.lineTo(315, 374);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#3a2818';
+  ctx.fillRect(349, 374, 2, 6);
+  ctx.shadowBlur = 0;
+  // tiny text lines
+  ctx.fillStyle = 'rgba(80,50,20,0.5)';
+  for (let l = 0; l < 3; l++) {
+    ctx.fillRect(322 + l * 0, 376 + l, 25, 0.5);
+    ctx.fillRect(354, 376 + l, 25, 0.5);
+  }
+  ctx.restore();
+
+  // dust motes
+  libraryDust.forEach(d => {
+    d.y -= d.drift;
+    d.x += Math.sin(frameCount * 0.01 + d.phase) * 0.1;
+    if (d.y < 0) { d.y = canvasH; d.x = Math.random() * canvasW; }
+    ctx.save();
+    ctx.fillStyle = 'rgba(200,180,140,0.15)';
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, 0.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // floating pages
+  libraryPages.forEach(p => {
+    p.y -= p.drift;
+    p.rot += p.rotSpeed;
+    if (p.y < -20) { p.y = canvasH + 20; p.x = 60 + Math.random() * (canvasW - 120); }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = 'rgba(220,200,160,0.25)';
+    ctx.fillRect(-8, -10, 16, 20);
+    ctx.strokeStyle = 'rgba(180,160,120,0.3)';
+    ctx.lineWidth = 0.5;
+    for (let lp = -7; lp < 8; lp += 4) {
+      ctx.beginPath();
+      ctx.moveTo(-7, lp);
+      ctx.lineTo(7, lp);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // warm amber light overlay
+  const warmLight = ctx.createRadialGradient(canvasW/2, canvasH/2, 50, canvasW/2, canvasH/2, 400);
+  warmLight.addColorStop(0, 'rgba(255,180,100,0.04)');
+  warmLight.addColorStop(1, 'rgba(255,180,100,0)');
+  ctx.fillStyle = warmLight;
+  ctx.fillRect(0,0,canvasW,canvasH);
+}
+
+function checkLibraryBookClick(x, y) {
+  for (const slot of libraryBookSlots) {
+    if (x >= slot.x - 4 && x <= slot.x + slot.w + 4 &&
+        y >= slot.y - 4 && y <= slot.y + slot.h + 4) {
+      showBookPopup(slot.book);
+      return true;
+    }
+  }
+  // Check center desk book
+  if (x > 315 && x < 385 && y > 372 && y < 384) {
+    const newest = sunkenLibraryBooks.find(b => b.new);
+    if (newest) showBookPopup(newest);
+    return true;
+  }
+  return false;
+}
+
+function showBookPopup(book) {
+  popup.classList.remove('show');
+  popupName.textContent = book.title;
+  if (book.preserved) {
+    popupText.innerHTML =
+      `<div style="font-family:'Dancing Script',cursive;font-style:italic;color:#cc8844;font-size:1rem;margin-bottom:8px;">by ${book.author}</div>` +
+      `<div style="border-top:1px solid rgba(200,160,80,0.3);margin:8px 0;"></div>` +
+      `<div style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:#d8c8a8;line-height:1.6;">${book.description}</div>` +
+      `<div style="margin-top:10px;font-family:'Dancing Script',cursive;color:#ffcc77;font-style:italic;font-size:1rem;">${book.firstLine || ''}</div>` +
+      (book.new ? `<div style="margin-top:8px;color:#ffee88;font-family:'Press Start 2P',cursive;font-size:0.45rem;">NEW ✨</div>` : '');
+  } else {
+    popupText.innerHTML =
+      `<div style="border-top:1px solid rgba(120,120,140,0.3);margin:8px 0;"></div>` +
+      `<div style="font-family:'Nunito',sans-serif;font-style:italic;font-size:0.85rem;color:#8a98a8;line-height:1.6;">${book.description}</div>` +
+      `<div style="margin-top:8px;font-size:0.7rem;color:#5a6878;">📖 (waterlogged)</div>`;
+  }
+  popup.classList.add('show');
+  if (popupTimeout) clearTimeout(popupTimeout);
+  popupTimeout = setTimeout(() => popup.classList.remove('show'), 9000);
+
+  if (!saveData.discoveries.includes('book_' + book.id)) {
+    saveData.discoveries.push('book_' + book.id);
+    persistSave();
+  }
+}
+
+// ===========================================
+// THE GLASS SQUID 🦑 (lives in The Kelp Forest)
+// ===========================================
+const glassSquid = {
+  id: 'glass_squid',
+  x: 560,
+  y: 200,
+  size: 70,
+  frameOffset: Math.random() * 100,
+  organs: {
+    brain:  { rx: 0,   ry: -20, label: 'Brain',   color: '#4488ff', text: 'The glass squid\'s brain wraps completely around its oesophagus — meaning every time it swallows food, it passes through its brain. Scientists find this concerning. The glass squid does not seem concerned.' },
+    heart:  { rx: -12, ry: 10,  label: 'Heart',   color: '#ff4444', text: 'The glass squid has THREE hearts. Two pump blood to the gills. One pumps blood to the rest of the body. When the squid swims the main heart stops entirely. This is why squids tire so easily — every swim is technically a partial heart failure.' },
+    eyes:   { rx: 0,   ry: -30, label: 'Eyes',    color: '#ffcc44', text: 'The glass squid has the largest eyes relative to its body size of almost any creature. Each eye can rotate independently. In very deep water one eye points upward to look for shadows of predators above. The other points downward into the dark.' },
+    ink:    { rx: 8,   ry: 15,  label: 'Ink Sac', color: '#8844ff', text: 'The glass squid\'s ink sac glows violet in the Midnight Ocean. Normal squid ink is black. This squid produces bioluminescent ink — when threatened it releases a cloud of glowing violet that confuses predators and looks absolutely spectacular.' },
+    mantle: { rx: 0,   ry: 5,   label: 'Mantle',  color: '#44ffcc', text: 'The mantle — the main body of the squid — is so perfectly transparent that light passes straight through it. The only reason you can see the glass squid at all is because of its glowing organs. In a world without bioluminescence it would be completely invisible.' },
+  },
+};
+
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function drawGlassSquid(ctx) {
+  const squid = glassSquid;
+  const cx = squid.x;
+  const cy = squid.y + Math.sin(frameCount * 0.025 + squid.frameOffset) * 8;
+  const s = squid.size;
+
+  ctx.save();
+
+  // tentacles
+  ctx.strokeStyle = 'rgba(180,230,255,0.25)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let t = 0; t < 8; t++) {
+    const angle = (t / 8) * Math.PI * 2;
+    const waveOffset = frameCount * 0.03 + t * 0.8;
+    const length = s * 0.9 + Math.sin(waveOffset) * 8;
+    const spread = 0.4 + Math.sin(waveOffset * 0.7) * 0.15;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * s * 0.2, cy + s * 0.3);
+    const cpx = cx + Math.cos(angle) * length * spread;
+    const cpy = cy + s * 0.3 + length * 0.6 + Math.sin(waveOffset) * 10;
+    const epx = cx + Math.cos(angle) * length * 0.8;
+    const epy = cy + s * 0.3 + length + Math.sin(waveOffset + 1) * 12;
+    ctx.bezierCurveTo(cpx, cpy, epx, epy - 10, epx, epy);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(150,200,255,0.2)';
+    for (let d = 0; d < 4; d++) {
+      const dt = (d + 1) / 5;
+      const dx = cx + Math.cos(angle) * length * spread * dt * 0.8;
+      const dy = cy + s * 0.3 + (length * dt);
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // mantle outer
+  ctx.strokeStyle = 'rgba(180,230,255,0.2)';
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = 'rgba(150,210,255,0.04)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.3, s * 0.55, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // fins
+  ctx.fillStyle = 'rgba(150,210,255,0.08)';
+  ctx.beginPath();
+  ctx.ellipse(cx - s * 0.28, cy - s * 0.1, s * 0.12, s * 0.2, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.28, cy - s * 0.1, s * 0.12, s * 0.2, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // organs
+  Object.entries(squid.organs).forEach(([key, organ]) => {
+    const ox = cx + organ.rx;
+    const oy = cy + organ.ry;
+    const pulse = 0.6 + Math.sin(frameCount * 0.04 + organ.rx) * 0.3;
+    ctx.shadowColor = organ.color;
+    ctx.shadowBlur = 12 * pulse;
+    ctx.fillStyle = hexToRgba(organ.color, 0.55 * pulse);
+
+    if (key === 'brain') {
+      ctx.beginPath();
+      ctx.ellipse(ox - 5, oy, 7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(ox + 5, oy, 7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (key === 'heart') {
+      [-10, 0, 10].forEach((offset, i) => {
+        const heartPulse = Math.sin(frameCount * 0.08 + i * 0.5) > 0.7 ? 1.3 : 1;
+        ctx.beginPath();
+        ctx.arc(ox + offset, oy, 3.5 * heartPulse, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (key === 'ink') {
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, 8, 6, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (key === 'eyes') {
+      [-10, 10].forEach(offset => {
+        ctx.beginPath();
+        ctx.arc(ox + offset, oy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.beginPath();
+        ctx.arc(ox + offset, oy, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath();
+        ctx.arc(ox + offset + 2, oy - 2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = organ.color;
+        ctx.shadowBlur = 12 * pulse;
+        ctx.fillStyle = hexToRgba(organ.color, 0.55 * pulse);
+      });
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, 10, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  });
+
+  // outline + tail
+  ctx.strokeStyle = 'rgba(180,230,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.3, s * 0.55, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.3, cy - s * 0.45);
+  ctx.lineTo(cx, cy - s * 0.7);
+  ctx.lineTo(cx + s * 0.3, cy - s * 0.45);
+  ctx.stroke();
+
+  // floating label
+  const labelAlpha = 0.3 + Math.sin(frameCount * 0.02) * 0.15;
+  ctx.fillStyle = `rgba(150,220,255,${labelAlpha})`;
+  ctx.font = '8px "Nunito", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Glass Squid', cx, cy + s * 0.75);
+
+  ctx.restore();
+}
+
+function checkGlassSquidClick(x, y) {
+  if (currentZoneIndex !== 1) return false;
+  const squid = glassSquid;
+  const cy = squid.y + Math.sin(frameCount * 0.025 + squid.frameOffset) * 8;
+  // organs first
+  for (const [key, organ] of Object.entries(squid.organs)) {
+    const ox = squid.x + organ.rx;
+    const oy = cy + organ.ry;
+    if (Math.hypot(x - ox, y - oy) < 14) {
+      showSimplePopup(organ.label.toUpperCase(), organ.text);
+      if (!saveData.discoveries.includes('glass_squid')) {
+        saveData.discoveries.push('glass_squid');
+        persistSave();
+      }
+      return true;
+    }
+  }
+  // body fallback
+  const dx = x - squid.x;
+  const dy = y - cy;
+  if ((dx*dx)/((squid.size*0.35)**2) + (dy*dy)/((squid.size*0.6)**2) < 1) {
+    showSimplePopup('GLASS SQUID',
+      'A completely transparent squid whose glowing organs are fully visible. Click any glowing organ to learn about it. The glass squid does not mind being looked at.',
+      'glass_squid'
+    );
+    if (!saveData.discoveries.includes('glass_squid')) {
+      saveData.discoveries.push('glass_squid');
+      persistSave();
+    }
+    return true;
+  }
+  return false;
+}
+
+// Register glass squid as a "creature" so it appears in the discovery log
+registerCreature({
+  id: 'glass_squid',
+  name: 'GLASS SQUID',
+  zone: 1,
+  getCenter() { return { x: glassSquid.x, y: glassSquid.y, r: 35 }; },
+  draw(ctx) { drawGlassSquid(ctx); },
+  text: 'A completely transparent squid whose glowing organs are fully visible.'
+});
+
+// ===========================================
+// CREATURE ADOPTION 🌊
+// ===========================================
+const adoptableCreatures = {
+  lumis: {
+    id: 'lumis',
+    name: 'a Lumis Fish',
+    emoji: '🐠',
+    zone: 'shallows',
+    greetings: [
+      (name) => `${name} swims up to you immediately. They remember you.`,
+      (name) => `${name} glows gold the moment you arrive. They know you.`,
+      (name) => `${name} has been waiting near the gate since last time. Just in case.`,
+      (name) => `${name} does a small happy circle when they see you.`,
+    ],
+    farewells: [
+      (name) => `${name} watches you leave until you are out of sight.`,
+      (name) => `${name} returns to the school but keeps looking back.`,
+    ],
+  },
+  inkling: {
+    id: 'inkling',
+    name: 'Inkling',
+    emoji: '🐙',
+    zone: 'kelp_forest',
+    greetings: [
+      (name) => `${name} was in the middle of writing something when you arrived. They stopped. You are more important.`,
+      (name) => `${name} changes color when they see you. They do not do that for everyone.`,
+      (name) => `${name} has left something on the kelp for you. A tiny bioluminescent drawing. It will fade by morning.`,
+      (name) => `${name} descends from their kelp column immediately. They remember your shape.`,
+    ],
+    farewells: [
+      (name) => `${name} writes something on the kelp as you leave. You cannot read it. They probably know that.`,
+      (name) => `${name} watches you go and then writes for a long time.`,
+    ],
+  },
+  lanternfish: {
+    id: 'lanternfish',
+    name: 'a Lanternfish',
+    emoji: '🏮',
+    zone: 'deep_dark',
+    greetings: [
+      (name) => `${name}'s light brightens when you enter the Deep Dark. A lanternfish making a light just for you.`,
+      (name) => `${name} separates from the constellation and comes to find you.`,
+      (name) => `${name} pulses in a rhythm you are beginning to recognise.`,
+    ],
+    farewells: [
+      (name) => `${name} guides you back to the shallower water before returning to the dark.`,
+      (name) => `${name} watches until your glow disappears. Then returns to the stars.`,
+    ],
+  },
+  glass_squid: {
+    id: 'glass_squid',
+    name: 'the Glass Squid',
+    emoji: '🦑',
+    zone: 'kelp_forest',
+    greetings: [
+      (name) => `${name}'s organs glow visibly brighter when you arrive. You can see their heart beating faster.`,
+      (name) => `${name} is completely transparent so they cannot hide that they are happy to see you.`,
+      (name) => `${name} releases a small cloud of violet bioluminescent ink as a greeting. It is the nicest thing they know how to do.`,
+      (name) => `${name} turns slightly towards you. You can see all three of their hearts. All three are going fast.`,
+    ],
+    farewells: [
+      (name) => `${name}'s organs dim slightly as you leave. You can see exactly how they feel about it.`,
+      (name) => `${name} drifts after you for a moment before turning back to the kelp.`,
+    ],
+  },
+};
+
+let adoptingCreature = null;
+let lastShownAdoptableId = null;
+
+function showSimplePopup(name, text, adoptableId) {
+  popupName.textContent = name;
+  popupText.textContent = text;
+  // adopt button if applicable
+  if (adoptableId && adoptableCreatures[adoptableId]) {
+    const btn = document.createElement('button');
+    btn.className = 'inline-adopt-btn';
+    btn.textContent = saveData.adoptedCreature === adoptableId
+      ? `💜 ${saveData.adoptedName}`
+      : '🤍 Adopt';
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      openAdoptModal(adoptableId);
+    };
+    if (saveData.adoptedCreature === adoptableId) btn.disabled = true;
+    popupText.appendChild(document.createElement('br'));
+    popupText.appendChild(btn);
+  }
+  popup.classList.add('show');
+  if (popupTimeout) clearTimeout(popupTimeout);
+  popupTimeout = setTimeout(() => popup.classList.remove('show'), 8000);
+  lastShownAdoptableId = adoptableId || null;
+}
+
+function openAdoptModal(creatureId) {
+  if (saveData.adoptedCreature) {
+    showSimplePopup(
+      'ALREADY BONDED',
+      `You have already adopted ${saveData.adoptedName}. The ocean allows one bond at a time. Perhaps that is enough.`
+    );
+    return;
+  }
+  adoptingCreature = adoptableCreatures[creatureId];
+  if (!adoptingCreature) return;
+  document.getElementById('adopt-title').textContent = `Adopt ${adoptingCreature.name}?`;
+  document.getElementById('adopt-desc').textContent = `Give them a name and they will remember you every time you visit the Midnight Ocean.`;
+  document.getElementById('adopt-preview').textContent = adoptingCreature.emoji;
+  const inp = document.getElementById('adopt-name-input');
+  inp.value = '';
+  inp.placeholder = `Name your ${adoptingCreature.name}...`;
+  document.getElementById('adopt-modal').style.display = 'flex';
+  setTimeout(() => inp.focus(), 100);
+}
+
+function confirmAdoption() {
+  const inp = document.getElementById('adopt-name-input');
+  const name = inp.value.trim();
+  if (!name) {
+    inp.style.borderColor = 'rgba(255,100,100,0.6)';
+    setTimeout(() => inp.style.borderColor = '', 1000);
+    return;
+  }
+  saveData.adoptedCreature = adoptingCreature.id;
+  saveData.adoptedName = name;
+  saveData.adoptedSpecies = adoptingCreature.name;
+  saveData.adoptedEmoji = adoptingCreature.emoji;
+  saveData.adoptionDate = new Date().toLocaleDateString();
+  persistSave();
+  closeAdoptModal();
+  // celebration burst
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => spawnParticle(
+      visitorBubble.x + (Math.random() - 0.5) * 60,
+      visitorBubble.y + (Math.random() - 0.5) * 60,
+      ['#aaddff','#ffcc77','#ff88cc'][i % 3]
+    ), i * 30);
+  }
+  showSimplePopup(
+    `${name.toUpperCase()} 💜`,
+    `${adoptingCreature.name} now has a name. They will remember you every time you return to the Midnight Ocean. Look for them in the ${adoptingCreature.zone.replace('_', ' ')}.`
+  );
+  renderCompanionPanel();
+}
+
+function closeAdoptModal() {
+  document.getElementById('adopt-modal').style.display = 'none';
+  adoptingCreature = null;
+}
+
+function showAdoptedCreatureGreeting() {
+  if (!saveData.adoptedCreature || !saveData.adoptedName) return;
+  const creature = adoptableCreatures[saveData.adoptedCreature];
+  if (!creature) return;
+  const greetings = creature.greetings;
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)](saveData.adoptedName);
+  setTimeout(() => {
+    showSimplePopup(`${saveData.adoptedEmoji || '🌊'} ${saveData.adoptedName.toUpperCase()}`, greeting);
+  }, 3000);
+}
+
+function renderCompanionPanel() {
+  if (!saveData.adoptedCreature) return;
+  const panel = document.getElementById('companion-panel');
+  if (!panel) return;
+  document.getElementById('companion-emoji').textContent = saveData.adoptedEmoji || '🌊';
+  document.getElementById('companion-name').textContent = saveData.adoptedName;
+  document.getElementById('companion-species').textContent = saveData.adoptedSpecies;
+  panel.style.display = 'flex';
+}
+
+function showFarewellIfNeeded(leavingZoneIndex) {
+  if (!saveData.adoptedCreature) return;
+  const leavingZoneId = zoneIds[leavingZoneIndex];
+  const creature = adoptableCreatures[saveData.adoptedCreature];
+  if (!creature || creature.zone !== leavingZoneId) return;
+  const farewell = creature.farewells[Math.floor(Math.random() * creature.farewells.length)](saveData.adoptedName);
+  showSimplePopup(`${saveData.adoptedEmoji || '🌊'} ${saveData.adoptedName.toUpperCase()}`, farewell);
+}
+
+// =====================================================
+// SHARED HELPERS for new zones
+// =====================================================
+let inMoonTemple = false;
+let auroraOrbVisible = false;
+let auroraOrbTimer = 0;
+let chordCreatureVisible = false;
+let chordTimer = 0;
+let trenchCenterFoundFrame = -1000;
+let mirrorReadFound = false;
+let crystalCrackFound = false;
+let journalClicks = 0;
+
+// ===========================================
+// ZONE 4 — THE MIRROR LAKE 🪞
+// ===========================================
+const mirrorMidY = 250;
+function drawMirrorLake(ctx) {
+  ctx.fillStyle = '#060c14';
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  // Top half — real scene
+  // Soft moon visible above
+  ctx.save();
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = 'rgba(220,230,255,0.5)';
+  ctx.fillStyle = 'rgba(230,240,255,0.4)';
+  ctx.beginPath();
+  ctx.arc(560, 70, 22, 0, Math.PI*2);
+  ctx.fill();
+  // crescent shadow on real moon
+  ctx.fillStyle = 'rgba(6,12,20,0.7)';
+  ctx.beginPath();
+  ctx.arc(566, 68, 19, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Real fish (3 stripes)
+  drawMirrorFish(ctx, 200, 130, '#88ccff', 3, false);
+  drawMirrorFish(ctx, 360, 100, '#aaeeff', 3, false);
+
+  // Real plant (leans LEFT)
+  drawMirrorPlant(ctx, 100, mirrorMidY, -1);
+  drawMirrorPlant(ctx, 620, mirrorMidY, -1);
+
+  // Mirror surface
+  ctx.save();
+  ctx.shadowColor = 'rgba(200,230,255,0.8)';
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = 'rgba(200,230,255,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(40, mirrorMidY);
+  ctx.lineTo(canvasW - 40, mirrorMidY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Soft mirror sheen
+  const sheen = ctx.createLinearGradient(0, mirrorMidY, 0, canvasH);
+  sheen.addColorStop(0, 'rgba(150,200,255,0.18)');
+  sheen.addColorStop(1, 'rgba(150,200,255,0.04)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, mirrorMidY, canvasW, canvasH - mirrorMidY);
+
+  // Reflection (slightly wrong)
+  // Reflection moon — different phase
+  ctx.save();
+  ctx.shadowBlur = 22;
+  ctx.shadowColor = 'rgba(220,230,255,0.4)';
+  ctx.fillStyle = 'rgba(230,240,255,0.32)';
+  ctx.beginPath();
+  ctx.arc(560, 430, 22, 0, Math.PI*2);
+  ctx.fill();
+  // full moon shadow (reflection shows different phase)
+  ctx.restore();
+
+  // Reflected fish (4 stripes — wrong!)
+  drawMirrorFish(ctx, 200, 370, '#88ccff', 4, true);
+  drawMirrorFish(ctx, 360, 400, '#aaeeff', 4, true);
+
+  // Reflected plants (lean RIGHT — too far)
+  drawMirrorPlant(ctx, 100, mirrorMidY, 2.2, true);
+  drawMirrorPlant(ctx, 620, mirrorMidY, 2.2, true);
+
+  // The Wrong Thing — only in reflection
+  drawWrongThing(ctx, 480, 380);
+
+  // Mirror dust particles
+  for (let i = 0; i < 16; i++) {
+    const t = (frameCount * 0.3 + i * 60) % 300;
+    const x = 60 + ((i * 47) % (canvasW - 120));
+    const y = mirrorMidY - t;
+    if (y < 0) continue;
+    ctx.save();
+    ctx.fillStyle = `rgba(220,230,255,${0.4 - t/300 * 0.4})`;
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x, y, 0.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+function drawMirrorFish(ctx, x, y, color, stripes, isRefl) {
+  ctx.save();
+  const drift = Math.sin(frameCount * 0.02 + x) * 6;
+  const fx = x + drift;
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = color;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(fx, y, 16, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(fx - 16, y);
+  ctx.lineTo(fx - 24, y - 6);
+  ctx.lineTo(fx - 24, y + 6);
+  ctx.closePath();
+  ctx.fill();
+  // stripes
+  ctx.fillStyle = isRefl ? 'rgba(20,40,60,0.5)' : 'rgba(20,40,60,0.6)';
+  for (let s = 0; s < stripes; s++) {
+    ctx.fillRect(fx - 8 + s * (16/stripes), y - 6, 1.5, 12);
+  }
+  ctx.restore();
+}
+function drawMirrorPlant(ctx, x, y, lean, isRefl) {
+  ctx.save();
+  ctx.strokeStyle = isRefl ? 'rgba(120,200,150,0.5)' : 'rgba(140,220,170,0.7)';
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#88ddaa';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  const dir = isRefl ? 1 : -1;
+  for (let i = 0; i < 8; i++) {
+    const t = i / 8;
+    const sway = Math.sin(frameCount * 0.01 + i) * 2;
+    const yy = isRefl ? y + (i + 1) * 12 : y - (i + 1) * 12;
+    ctx.lineTo(x + lean * (i * 4) + sway, yy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+function drawWrongThing(ctx, x, y) {
+  ctx.save();
+  const pulse = 0.6 + Math.sin(frameCount * 0.04) * 0.3;
+  ctx.shadowBlur = 25 * pulse;
+  ctx.shadowColor = '#ff88ff';
+  ctx.fillStyle = `rgba(255,170,230,${0.5 * pulse})`;
+  // elegant flowing shape
+  ctx.beginPath();
+  ctx.moveTo(x, y - 18);
+  ctx.bezierCurveTo(x + 18, y - 10, x + 18, y + 10, x, y + 18);
+  ctx.bezierCurveTo(x - 18, y + 10, x - 18, y - 10, x, y - 18);
+  ctx.fill();
+  // trailing tendrils
+  ctx.strokeStyle = `rgba(255,200,255,${0.4 * pulse})`;
+  ctx.lineWidth = 1.5;
+  for (let t = 0; t < 5; t++) {
+    ctx.beginPath();
+    ctx.moveTo(x - 10 + t * 5, y + 18);
+    ctx.lineTo(x - 10 + t * 5 + Math.sin(frameCount * 0.03 + t) * 3, y + 35);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+registerCreature({
+  id: 'reflection_fish',
+  name: 'THE REFLECTION FISH',
+  zone: 4,
+  getCenter() { return { x: 200 + Math.sin(frameCount * 0.02 + 200) * 6, y: 370, r: 20 }; },
+  draw(ctx) {},
+  text: 'The Reflection Fish has never been seen outside of mirrors. Scientists who study the Midnight Ocean disagree about whether it is real or whether mirrors simply remember fish that swam past long ago and play them back. The Reflection Fish does not seem interested in this debate.'
+});
+registerCreature({
+  id: 'still_keeper',
+  name: 'THE STILL KEEPER',
+  zone: 4,
+  getCenter() { return { x: 350, y: mirrorMidY, r: 30 }; },
+  draw(ctx) {
+    // large flat ray on the surface
+    ctx.save();
+    ctx.fillStyle = 'rgba(80,110,140,0.5)';
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = 'rgba(150,200,255,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(350, mirrorMidY - 4, 200, 12, 0, 0, Math.PI*2);
+    ctx.fill();
+    // tiny breathing edge
+    ctx.strokeStyle = 'rgba(150,200,255,0.5)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.ellipse(350, mirrorMidY - 4 + Math.sin(frameCount * 0.01), 200, 12, 0, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  },
+  text: 'The Still Keeper has been holding the mirror flat for longer than anyone knows. If it ever moves the reflection breaks. It has not moved in recorded history. Once, in 1987, it twitched slightly. The mirror rippled for three days. The Still Keeper has not twitched since.'
+});
+registerCreature({
+  id: 'wrong_thing',
+  name: 'THE WRONG THING',
+  zone: 4,
+  getCenter() { return { x: 480, y: 380, r: 25 }; },
+  draw(ctx) {},
+  text: 'This creature has no name because nobody has ever seen it outside of a reflection. It is possible it only exists as a reflection. It is possible everything is a reflection of it. The Midnight Ocean has not decided which.'
+});
+
+function checkMirrorLakeClick(x, y) {
+  // Hidden mirror-read secret: clicking the upside-down zone label area in the bottom half
+  if (x > 240 && x < 460 && y > 460 && y < 490) {
+    if (!mirrorReadFound) {
+      mirrorReadFound = true;
+      if (!saveData.discoveries.includes('mirror_read')) saveData.discoveries.push('mirror_read');
+      persistSave();
+    }
+    showSimplePopup('YOU READ THE MIRROR', 'You read the mirror. Not everyone thinks to do that. — N');
+    return true;
+  }
+  return false;
+}
+
+// ===========================================
+// ZONE 5 — THE CRYSTAL CAVES 💎
+// ===========================================
+const crystals = [
+  { x: 80,  y: 180, size: 60, color: '#8844ff', contains: 'A tiny Lumis fish frozen mid-swim. Still glowing.' },
+  { x: 180, y: 280, size: 45, color: '#4488ff', contains: 'A book open to a specific page. The words are too small to read from outside.' },
+  { x: 300, y: 150, size: 80, color: '#ffcc44', contains: 'A perfect sphere of light. It has been burning for 200 years without anything to burn.' },
+  { x: 420, y: 300, size: 55, color: '#44ffcc', contains: 'Two creatures facing each other. They appear to be mid-conversation. They have been mid-conversation for a very long time.' },
+  { x: 540, y: 200, size: 65, color: '#ff44aa', contains: 'A tiny storm. Lightning visible. Rain falling inside the crystal. Completely contained.' },
+  { x: 150, y: 380, size: 40, color: '#ff8844', contains: 'A seed. It has not sprouted. It is waiting for something.' },
+  { x: 380, y: 420, size: 50, color: '#cc44ff', contains: 'A key. Nobody knows what it opens. The crystal formed around it before anyone could find out.' },
+  { x: 500, y: 380, size: 70, color: '#44cc88', contains: 'A memory. You can almost see it. Almost.' },
+];
+
+function drawCrystalCaves(ctx) {
+  // Dark cave bg with purple tinge
+  const grad = ctx.createRadialGradient(canvasW/2, canvasH/2, 50, canvasW/2, canvasH/2, 500);
+  grad.addColorStop(0, '#0a0420');
+  grad.addColorStop(0.5, '#06030f');
+  grad.addColorStop(1, '#020108');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // Cave wall texture
+  ctx.fillStyle = '#0a0810';
+  for (let i = 0; i < 40; i++) {
+    const cx = (i * 73) % canvasW;
+    const cy = (i * 51) % canvasH;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3 + (i % 4), 0, Math.PI*2);
+    ctx.fill();
+  }
+  // Hanging crystals from ceiling
+  for (let i = 0; i < 6; i++) {
+    const cx = 80 + i * 110;
+    const len = 20 + (i % 3) * 8;
+    ctx.save();
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#aa88ff';
+    ctx.fillStyle = 'rgba(170,136,255,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, 0);
+    ctx.lineTo(cx + 6, 0);
+    ctx.lineTo(cx, len);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // Floor shards
+  for (let i = 0; i < 20; i++) {
+    const fx = (i * 41) % canvasW;
+    ctx.save();
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = ['#8844ff','#44ffcc','#ffcc44'][i % 3];
+    ctx.fillStyle = 'rgba(200,200,255,0.3)';
+    ctx.beginPath();
+    ctx.moveTo(fx, 480);
+    ctx.lineTo(fx + 4, 470);
+    ctx.lineTo(fx + 8, 480);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // Draw all crystals
+  crystals.forEach((c, i) => drawCrystal(ctx, c, i));
+  // Crack on first crystal (hidden secret)
+  const crackedCrystal = crystals[6];
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,255,255,${0.5 + Math.sin(frameCount * 0.05) * 0.3})`;
+  ctx.shadowBlur = 6;
+  ctx.shadowColor = '#ffffff';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(crackedCrystal.x - 6, crackedCrystal.y - 12);
+  ctx.lineTo(crackedCrystal.x + 2, crackedCrystal.y);
+  ctx.lineTo(crackedCrystal.x - 4, crackedCrystal.y + 8);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawCrystal(ctx, crystal, idx) {
+  const { x, y, size, color } = crystal;
+  const pulse = 0.7 + Math.sin(frameCount * 0.025 + idx) * 0.3;
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 20 * pulse;
+  ctx.fillStyle = hexToRgba(color, 0.22);
+  ctx.strokeStyle = hexToRgba(color, 0.85);
+  ctx.lineWidth = 1.5;
+  const w = size * 0.35, h = size * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(x, y - h);
+  ctx.lineTo(x + w, y - h * 0.4);
+  ctx.lineTo(x + w, y + h * 0.4);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x - w, y + h * 0.4);
+  ctx.lineTo(x - w, y - h * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // facet center line
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(x, y - h);
+  ctx.lineTo(x, y + h);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // preserved icon
+  ctx.globalAlpha = 0.85;
+  ctx.font = `${Math.floor(size * 0.25)}px serif`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'white';
+  ctx.fillText(getCrystalIcon(crystal.contains), x, y + size * 0.08);
+  ctx.restore();
+}
+function getCrystalIcon(contains) {
+  if (contains.includes('fish')) return '🐠';
+  if (contains.includes('book')) return '📖';
+  if (contains.includes('light') || contains.includes('burning')) return '✨';
+  if (contains.includes('creatures') || contains.includes('conversation')) return '👁';
+  if (contains.includes('storm') || contains.includes('lightning')) return '⚡';
+  if (contains.includes('seed')) return '🌱';
+  if (contains.includes('key')) return '🗝';
+  if (contains.includes('memory')) return '💭';
+  return '💎';
+}
+
+// Crystal Tender shrimp
+registerCreature({
+  id: 'crystal_tender',
+  name: 'THE CRYSTAL TENDER',
+  zone: 5,
+  getCenter() {
+    const t = (frameCount * 0.005) % (Math.PI * 2);
+    return { x: 350 + Math.cos(t) * 200, y: 280 + Math.sin(t) * 80, r: 16 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    ctx.save();
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#aaeeff';
+    ctx.fillStyle = 'rgba(200,240,255,0.5)';
+    // shrimp body
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 8, 4, 0, 0, Math.PI*2);
+    ctx.fill();
+    // legs
+    ctx.strokeStyle = 'rgba(200,240,255,0.4)';
+    ctx.lineWidth = 0.8;
+    for (let l = -2; l <= 2; l++) {
+      ctx.beginPath();
+      ctx.moveTo(c.x + l * 2, c.y + 3);
+      ctx.lineTo(c.x + l * 2, c.y + 7);
+      ctx.stroke();
+    }
+    // sparkle trail
+    if (Math.random() < 0.15) spawnParticle(c.x, c.y, '#ffffff');
+    ctx.restore();
+  },
+  text: 'The Crystal Tender maintains the crystals. It removes debris, polishes the facets, and makes sure the preserved things inside stay perfectly preserved. It has been doing this since the crystals formed. It will keep doing it until they dissolve. It finds this completely satisfying.'
+});
+// Echo Ray
+registerCreature({
+  id: 'echo_ray',
+  name: 'THE ECHO RAY',
+  zone: 5,
+  getCenter() {
+    const x = 100 + ((frameCount * 0.4) % 500);
+    return { x, y: 350, r: 35 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    // color based on nearest crystal
+    let nearest = crystals[0];
+    let minD = 9999;
+    crystals.forEach(cr => {
+      const d = Math.hypot(cr.x - c.x, cr.y - c.y);
+      if (d < minD) { minD = d; nearest = cr; }
+    });
+    ctx.save();
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = nearest.color;
+    ctx.fillStyle = hexToRgba(nearest.color, 0.4);
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 30, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  },
+  text: 'The Echo Ray absorbs the color of every crystal it passes through and releases it slowly for hours afterward. Old Echo Rays contain decades of colors. The oldest one in the Crystal Caves glows seventeen colors at once in a slow cycling sequence. Nobody has been able to determine what color it actually is.'
+});
+
+function checkCrystalCavesClick(x, y) {
+  // Crack secret first
+  const cc = crystals[6];
+  if (Math.hypot(x - cc.x, y - cc.y) < 14) {
+    if (!crystalCrackFound) {
+      crystalCrackFound = true;
+      if (!saveData.discoveries.includes('crystal_crack')) saveData.discoveries.push('crystal_crack');
+      persistSave();
+    }
+    showSimplePopup('THE CRACK', 'Something inside is trying to get out. Or trying to get in. The crystal has not decided which direction to crack yet. Come back.');
+    return true;
+  }
+  // Crystal clicks
+  for (let i = 0; i < crystals.length; i++) {
+    const cr = crystals[i];
+    if (Math.hypot(x - cr.x, y - cr.y) < cr.size * 0.4) {
+      showSimplePopup(`CRYSTAL ${i + 1}`, cr.contains);
+      if (!saveData.discoveries.includes('crystal_' + i)) {
+        saveData.discoveries.push('crystal_' + i);
+        persistSave();
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+// ===========================================
+// ZONE 6 — THE WHISPERING TRENCHES 🌊
+// ===========================================
+const trenches = [
+  { x: 100, y: 320, width: 30, color: '#cc44cc', note: 'C', rippleRate: 0.015 },
+  { x: 220, y: 360, width: 22, color: '#6666ff', note: 'E', rippleRate: 0.020 },
+  { x: 340, y: 300, width: 38, color: '#44cccc', note: 'G', rippleRate: 0.025 },
+  { x: 460, y: 340, width: 26, color: '#66cc44', note: 'B', rippleRate: 0.030 },
+  { x: 580, y: 370, width: 34, color: '#cc8844', note: 'D', rippleRate: 0.035 },
+];
+
+function drawWhisperingTrenches(ctx) {
+  // dark water
+  ctx.fillStyle = '#020508';
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // dark rocky floor
+  ctx.fillStyle = '#0a0a0e';
+  ctx.beginPath();
+  ctx.moveTo(0, 280);
+  for (let x = 0; x <= canvasW; x += 30) {
+    ctx.lineTo(x, 280 + Math.sin(x * 0.02) * 12);
+  }
+  ctx.lineTo(canvasW, canvasH);
+  ctx.lineTo(0, canvasH);
+  ctx.closePath();
+  ctx.fill();
+  // trenches
+  trenches.forEach(t => drawTrench(ctx, t));
+
+  // Center "all trenches align" — every ~8s
+  const phaseAvg = trenches.reduce((s,t) => s + ((frameCount * t.rippleRate) % 1), 0) / trenches.length;
+  if (phaseAvg < 0.05 || phaseAvg > 0.95) {
+    ctx.save();
+    ctx.shadowBlur = 30;
+    ctx.shadowColor = '#ffffff';
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.beginPath();
+    ctx.arc(340, 360, 40, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+function drawTrench(ctx, t) {
+  ctx.save();
+  // dark crack
+  ctx.fillStyle = '#000000';
+  ctx.beginPath();
+  ctx.ellipse(t.x, t.y, t.width / 2, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+  // glow from below
+  const grad = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.width * 2);
+  grad.addColorStop(0, hexToRgba(t.color, 0.5));
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(t.x, t.y, t.width * 2, t.width, 0, 0, Math.PI*2);
+  ctx.fill();
+  // ripples
+  for (let r = 0; r < 4; r++) {
+    const phase = (frameCount * t.rippleRate + r * 0.25) % 1;
+    const radius = t.width + phase * 80;
+    const alpha = (1 - phase) * 0.4;
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = t.color;
+    ctx.strokeStyle = hexToRgba(t.color, alpha);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y, radius, radius * 0.4, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  // note label
+  ctx.fillStyle = hexToRgba(t.color, 0.7);
+  ctx.font = '10px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(t.note, t.x, t.y - 20);
+  ctx.restore();
+}
+
+registerCreature({
+  id: 'hum_whale',
+  name: 'THE HUM WHALE',
+  zone: 6,
+  getCenter() { return { x: 340, y: 180, r: 40 }; },
+  draw(ctx) {
+    ctx.save();
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#88aaff';
+    ctx.fillStyle = 'rgba(60,90,140,0.7)';
+    ctx.beginPath();
+    ctx.ellipse(340, 180 + Math.sin(frameCount * 0.01) * 3, 50, 22, 0, 0, Math.PI*2);
+    ctx.fill();
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(290, 180);
+    ctx.lineTo(270, 168);
+    ctx.lineTo(270, 192);
+    ctx.closePath();
+    ctx.fill();
+    // closed eye
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.ellipse(360, 178, 2, 0.5, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  },
+  text: 'The Hum Whale came to the Whispering Trenches 60 years ago and never left. It does not eat here. It does not sleep here — not in any way that looks like sleeping. It hovers above the central trench and listens to the chord. Researchers who have studied it say it changes note in response. The trenches change back. Nobody has decoded this conversation.'
+});
+const freqFishCount = 5;
+registerCreature({
+  id: 'frequency_fish',
+  name: 'FREQUENCY FISH',
+  zone: 6,
+  getCenter() { return { x: 220, y: 320, r: 80 }; },
+  draw(ctx) {
+    trenches.forEach((t, i) => {
+      const fx = t.x + Math.sin(frameCount * t.rippleRate * 4 + i) * 20;
+      const fy = t.y - 50 + Math.cos(frameCount * t.rippleRate * 3 + i) * 8;
+      ctx.save();
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = t.color;
+      ctx.fillStyle = t.color;
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 5, 3, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+  },
+  text: 'Frequency Fish are born near a specific trench and attune to its note within their first hour. After that they cannot leave the area around that trench without becoming disoriented. They seem happy about this. Some things are content to belong to one specific frequency.'
+});
+registerCreature({
+  id: 'chord_creature',
+  name: 'THE CHORD CREATURE',
+  zone: 6,
+  getCenter() { return { x: 340, y: 360, r: 40 }; },
+  draw(ctx) {
+    const phaseAvg = trenches.reduce((s,t) => s + ((frameCount * t.rippleRate) % 1), 0) / trenches.length;
+    if (phaseAvg < 0.05 || phaseAvg > 0.95) {
+      ctx.save();
+      trenches.forEach((t, i) => {
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = t.color;
+        ctx.strokeStyle = hexToRgba(t.color, 0.7);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(340 + Math.cos(i * Math.PI * 0.4) * 10, 360 + Math.sin(i * Math.PI * 0.4) * 10, 18, 0, Math.PI*2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+  },
+  text: 'The Chord Creature appears when all five notes sound together. This is rare. The trenches do not coordinate often. When they do — briefly — this creature exists. It does not stay. The chord never lasts long enough.'
+});
+
+function checkTrenchesClick(x, y) {
+  // exact center secret
+  if (Math.hypot(x - 340, y - 360) < 25) {
+    trenchCenterFoundFrame = frameCount;
+    if (!saveData.discoveries.includes('trench_center')) {
+      saveData.discoveries.push('trench_center');
+      persistSave();
+    }
+    showSimplePopup('THE CENTER', 'You stood at the center. You heard all five at once. The Midnight Ocean remembers this.');
+    return true;
+  }
+  return false;
+}
+
+// ===========================================
+// ZONE 7 — GARDEN OF FORGOTTEN THINGS 🌿
+// ===========================================
+const forgottenObjects = [
+  { id: 'pocket_watch', emoji: '⌚', x: 120, y: 350, title: 'A Pocket Watch',
+    story: 'Stopped at 3:42. Belonged to a navigator on a ship that survived a great storm in 1891 — but in the celebration afterward the navigator leaned too far over the railing. The watch is still counting the seconds it missed. It has been here long enough that a small family of creatures has moved into it.' },
+  { id: 'music_box', emoji: '🎵', x: 220, y: 320, title: 'A Music Box',
+    story: 'Still plays. The mechanism should have rusted solid decades ago. The song is three notes that repeat. A child on a ship in 1923 played it every night before sleeping. The night it fell overboard she heard it still playing from below the waves and thought she was dreaming. She was not dreaming.' },
+  { id: 'child_shoe', emoji: '👟', x: 340, y: 380, title: "A Child's Shoe",
+    story: 'Just one. Red with a small flower on the side. 1967. The child it belonged to grew up and became a marine biologist. She spent her whole career studying the ocean. She never mentioned the shoe. Her colleagues always thought it was strange that she cried sometimes, just a little, when she found things on the ocean floor.' },
+  { id: 'compass', emoji: '🧭', x: 460, y: 340, title: 'A Compass',
+    story: 'Points somewhere that is not north. Has always pointed somewhere that is not north. The ship\'s captain it belonged to trusted it anyway — said it pointed somewhere better than north. Nobody ever found out where. The captain disappeared on a clear calm night in 1934. The compass was found here the next morning.' },
+  { id: 'bottle', emoji: '🍾', x: 160, y: 430, title: 'A Sealed Bottle',
+    story: 'There is a letter inside. The letter is still perfectly legible — somehow. It says: "If you find this I am well. Do not worry. — V" Nothing else. Nobody knows who V was. Nobody knows who they were writing to. Everyone who has read it has felt, for a moment, that V was writing to them specifically.' },
+  { id: 'toy_boat', emoji: '⛵', x: 580, y: 410, title: 'A Small Wooden Boat',
+    story: 'A toy. Hand-carved. Someone spent a long time making this for someone else. Initials carved on the bottom: R + M. It ended up here in 1952. The ocean has kept it perfectly preserved as if it knows it was made with care and cares about that.' },
+  { id: 'spectacles', emoji: '👓', x: 290, y: 440, title: 'A Pair of Spectacles',
+    story: 'Round frames. One lens cracked. Belonged to a letter-writer on a steamship in 1908 — someone who wrote three letters a day, every day, for thirty years. The last letter they wrote before the spectacles were lost said: "The world looks clearer to me now than it ever has." The spectacles fell into the ocean two hours later.' },
+  { id: 'teacup', emoji: '☕', x: 420, y: 440, title: 'A Teacup',
+    story: 'Completely intact. Should not be. Has a small painted bluebird on the side. Part of a set that was a wedding gift in 1899. The rest of the set is somewhere in a house that still exists. One cup ended up here. The family who owns the house does not know where the missing cup went. The bluebird on this one always faces toward that house.' },
+  { id: 'journal', emoji: '📔', x: 200, y: 380, title: 'A Waterproofed Journal',
+    story: 'Someone wrapped it very carefully before it went into the water — as if they knew. The entries describe a journey. The last entry describes seeing something in the water at night that the writer could not explain. The entry ends mid-sentence. The next pages are blank. After the blank pages there are three more entries written in different handwriting that should not be possible.' },
+  { id: 'lantern', emoji: '🏮', x: 520, y: 290, title: 'A Ship\'s Lantern',
+    story: 'Still lit. Has been lit continuously since it arrived here in 1877. No oil. No flame visible — just the light. Marine researchers have documented it. They have no explanation. The Coral City uses it as a navigation landmark. Mayor Claw refers to it in official documents as "the persistent light" and has given up trying to explain it in any other terms.' },
+];
+
+function drawGardenOfForgotten(ctx) {
+  // Soft dark blue-green water
+  const grad = ctx.createLinearGradient(0,0,0,canvasH);
+  grad.addColorStop(0, '#061410');
+  grad.addColorStop(1, '#020806');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // soft sediment floor
+  ctx.fillStyle = '#0a1612';
+  ctx.beginPath();
+  ctx.moveTo(0, 270);
+  for (let x = 0; x <= canvasW; x += 25) {
+    ctx.lineTo(x, 270 + Math.sin(x * 0.02 + frameCount * 0.005) * 6);
+  }
+  ctx.lineTo(canvasW, canvasH);
+  ctx.lineTo(0, canvasH);
+  ctx.closePath();
+  ctx.fill();
+  // background plants
+  for (let i = 0; i < 12; i++) {
+    const px = 30 + i * 60 + Math.sin(i) * 10;
+    drawGardenPlant(ctx, px, 280, 30 + (i % 4) * 8, '#88cc66');
+  }
+  // forgotten objects
+  forgottenObjects.forEach((o, i) => {
+    // bioluminescent plants growing around
+    ctx.save();
+    ctx.shadowBlur = 14 + Math.sin(frameCount * 0.03 + i) * 4;
+    ctx.shadowColor = '#aaffaa';
+    ctx.strokeStyle = 'rgba(170,255,170,0.5)';
+    ctx.lineWidth = 2;
+    for (let p = -1; p <= 1; p++) {
+      ctx.beginPath();
+      ctx.moveTo(o.x + p * 8, o.y + 14);
+      ctx.bezierCurveTo(o.x + p * 8 + Math.sin(frameCount * 0.02 + i + p) * 4, o.y - 10, o.x + p * 6, o.y - 20, o.x + p * 4, o.y - 30);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // object
+    ctx.save();
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#ffeeaa';
+    ctx.font = '20px serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'white';
+    ctx.fillText(o.emoji, o.x, o.y);
+    ctx.restore();
+  });
+  // memory fish circling each
+  forgottenObjects.forEach((o, i) => {
+    for (let f = 0; f < 2; f++) {
+      const ang = frameCount * 0.02 + f * Math.PI + i * 0.5;
+      const fx = o.x + Math.cos(ang) * 18;
+      const fy = o.y + Math.sin(ang) * 12 - 6;
+      ctx.save();
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = '#aaccff';
+      ctx.fillStyle = 'rgba(170,200,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 1.8, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+}
+function drawGardenPlant(ctx, x, y, h, color) {
+  ctx.save();
+  ctx.shadowBlur = 6;
+  ctx.shadowColor = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let i = 0; i < 5; i++) {
+    const yy = y - i * (h / 5);
+    const xx = x + Math.sin(frameCount * 0.01 + i) * 3;
+    ctx.lineTo(xx, yy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+registerCreature({
+  id: 'caretaker_crabs',
+  name: 'THE CARETAKER CRABS',
+  zone: 7,
+  getCenter() { return { x: 250, y: 410, r: 30 }; },
+  draw(ctx) {
+    for (let i = 0; i < 5; i++) {
+      const cx = 220 + i * 16 + Math.sin(frameCount * 0.03 + i) * 2;
+      const cy = 415 + (i % 2) * 4;
+      ctx.save();
+      ctx.fillStyle = '#cc6644';
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = '#ff8866';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 4, 3, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+  text: 'The Caretaker Crabs maintain the Garden of Forgotten Things. They arrived here long ago and decided the objects needed looking after. Nobody asked them to. They seem to consider this obvious. They have never left. When new objects arrive — which still happens — the crabs begin tending them within 24 hours.'
+});
+registerCreature({
+  id: 'memory_fish',
+  name: 'MEMORY FISH',
+  zone: 7,
+  getCenter() { return { x: 520, y: 290, r: 30 }; },
+  draw(ctx) {},
+  text: 'Memory Fish are drawn to objects that carried strong feelings when they were lost. The more the object was loved the more fish orbit it. The ship\'s lantern has the most. The toy boat has almost as many. The fish do not touch the objects. They just circle. Like keeping the memory moving.'
+});
+
+function checkGardenClick(x, y) {
+  for (const o of forgottenObjects) {
+    if (Math.hypot(x - o.x, y - o.y) < 18) {
+      if (o.id === 'journal') {
+        journalClicks++;
+        if (journalClicks === 3) {
+          showSimplePopup('A NEW ENTRY APPEARS', 'I left this here for you. I did not know who you would be. I knew you would come. The ocean told me. — Read the rest when you are ready.');
+          return true;
+        } else if (journalClicks >= 5) {
+          showSimplePopup('THE LAST ENTRY', 'You are ready. The Midnight Ocean is glad you came this far. So am I. — N');
+          if (!saveData.discoveries.includes('journal_secret')) {
+            saveData.discoveries.push('journal_secret');
+            persistSave();
+          }
+          return true;
+        }
+      }
+      showSimplePopup(o.title.toUpperCase(), o.story);
+      if (!saveData.discoveries.includes('obj_' + o.id)) {
+        saveData.discoveries.push('obj_' + o.id);
+        persistSave();
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+// ===========================================
+// ZONE 8 — THE AURORA DEPTHS 🌌
+// ===========================================
+const auroraColors = [
+  [0, 255, 150],
+  [0, 200, 255],
+  [100, 100, 255],
+  [200, 50, 255],
+  [255, 100, 200],
+];
+function drawAuroraDepths(ctx) {
+  ctx.fillStyle = '#000205';
+  ctx.fillRect(0,0,canvasW,canvasH);
+  for (let layer = 0; layer < 5; layer++) {
+    const colorIdx = (layer + Math.floor(frameCount * 0.005)) % auroraColors.length;
+    const nextIdx = (colorIdx + 1) % auroraColors.length;
+    const blend = (frameCount * 0.005) % 1;
+    const r = auroraColors[colorIdx][0] * (1-blend) + auroraColors[nextIdx][0] * blend;
+    const g = auroraColors[colorIdx][1] * (1-blend) + auroraColors[nextIdx][1] * blend;
+    const b = auroraColors[colorIdx][2] * (1-blend) + auroraColors[nextIdx][2] * blend;
+    for (let strip = 0; strip < 8; strip++) {
+      const stripX = (strip / 8) * canvasW + Math.sin(frameCount * 0.01 + layer * 0.5 + strip * 0.3) * 30;
+      const stripWidth = 60 + Math.sin(frameCount * 0.008 + strip) * 20;
+      const alpha = 0.06 + Math.sin(frameCount * 0.015 + layer * 1.2 + strip) * 0.04;
+      const grad = ctx.createLinearGradient(stripX, 0, stripX, canvasH * 0.75);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+      grad.addColorStop(0.5, `rgba(${r},${g},${b},${alpha * 1.5})`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(stripX - stripWidth/2, 0, stripWidth, canvasH * 0.85);
+    }
+  }
+  // particle stars
+  for (let p = 0; p < 40; p++) {
+    const px = (p * 173 + frameCount * 0.1) % canvasW;
+    const py = (p * 97 + frameCount * 0.05) % (canvasH * 0.6);
+    const alpha = 0.3 + Math.sin(frameCount * 0.05 + p) * 0.25;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 0.8 + (p % 3) * 0.4, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // The Navigator silhouette
+  const navX = ((frameCount * 0.3) % (canvasW + 200)) - 100;
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,10,20,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(navX, 240, 60, 18, 0, 0, Math.PI*2);
+  ctx.fill();
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(navX - 60, 240);
+  ctx.lineTo(navX - 80, 230);
+  ctx.lineTo(navX - 80, 250);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // Aurora orb (rare)
+  if ((frameCount % 700) < 200) {
+    auroraOrbVisible = true;
+    ctx.save();
+    ctx.shadowBlur = 30;
+    ctx.shadowColor = '#ffffff';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.arc(canvasW/2, 200, 6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    auroraOrbVisible = false;
+  }
+}
+
+registerCreature({
+  id: 'aurora_swimmers',
+  name: 'THE AURORA SWIMMERS',
+  zone: 8,
+  getCenter() { return { x: 200, y: 150, r: 60 }; },
+  draw(ctx) {
+    for (let s = 0; s < 5; s++) {
+      const c = auroraColors[s];
+      ctx.save();
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = `rgb(${c[0]},${c[1]},${c[2]})`;
+      ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},0.6)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const baseY = 100 + s * 30;
+      for (let i = 0; i < 12; i++) {
+        const x = 50 + i * 50 + Math.sin(frameCount * 0.02 + i + s) * 8;
+        const y = baseY + Math.sin(frameCount * 0.025 + i * 0.3 + s * 1.2) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+  text: 'Nobody is certain if Aurora Swimmers are creatures or simply part of the aurora that learned to move independently. The aurora predates any record of the Midnight Ocean. The swimmers have been part of it as long as anyone can document. When the aurora dims they dim with it. When it brightens so do they. The question of whether they are alive may depend on your definition of alive.'
+});
+registerCreature({
+  id: 'light_eater',
+  name: 'THE LIGHT EATER',
+  zone: 8,
+  getCenter() {
+    const x = 100 + ((frameCount * 0.5) % 500);
+    return { x, y: 320, r: 18 };
+  },
+  draw(ctx) {
+    const c = this.getCenter();
+    // bright when in aurora "band" (sin), dark otherwise
+    const brightness = Math.max(0, Math.sin(frameCount * 0.04));
+    ctx.save();
+    if (brightness > 0.3) {
+      const col = auroraColors[Math.floor(frameCount * 0.01) % auroraColors.length];
+      ctx.shadowBlur = 25 * brightness;
+      ctx.shadowColor = `rgb(${col[0]},${col[1]},${col[2]})`;
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.8 * brightness})`;
+    } else {
+      ctx.fillStyle = 'rgba(20,20,30,0.8)';
+    }
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 10, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  },
+  text: 'The Light Eater does not produce its own light. It absorbs it. Briefly — for a few seconds — it holds all of an aurora band inside itself and glows brighter than anything else in the Midnight Ocean. Then it releases the light back into the water and goes dark again. It has been doing this for its entire life. Some researchers find this poignant. The Light Eater seems fine.'
+});
+registerCreature({
+  id: 'navigator',
+  name: 'THE NAVIGATOR',
+  zone: 8,
+  getCenter() {
+    const x = ((frameCount * 0.3) % (canvasW + 200)) - 100;
+    return { x, y: 240, r: 60 };
+  },
+  draw(ctx) {},
+  text: 'The Navigator crosses the Aurora Depths every night from one side to the other. Every night. Same direction. Same speed. Same path. Researchers have tried to find where it goes after leaving this zone. They have never found it anywhere else. It returns every night as if it never left. Nobody has determined where it goes. The Navigator does not seem to need them to know.'
+});
+
+function checkAuroraClick(x, y) {
+  if (auroraOrbVisible && Math.hypot(x - canvasW/2, y - 200) < 14) {
+    if (!saveData.discoveries.includes('aurora_orb')) {
+      saveData.discoveries.push('aurora_orb');
+      persistSave();
+    }
+    showSimplePopup('THE WHITE ORB', 'You were here when all three colors touched. The Aurora Depths only shows this to someone paying attention. You were paying attention. The ocean noticed.');
+    return true;
+  }
+  return false;
+}
+
+// ===========================================
+// ZONE 9 — THE MOON TEMPLE 🌙
+// ===========================================
+function getMoonPhase() {
+  const now = new Date();
+  const lunarCycle = 29.53;
+  const knownNewMoon = new Date('2024-01-11');
+  const daysSince = (now - knownNewMoon) / (1000 * 60 * 60 * 24);
+  return ((daysSince % lunarCycle) + lunarCycle) % lunarCycle / lunarCycle;
+}
+function getMoonPhaseMessage() {
+  const phase = getMoonPhase();
+  if (phase < 0.05 || phase > 0.95) return 'New Moon. The temple is at its quietest. New things begin in silence.';
+  if (phase < 0.25) return 'Waxing Crescent. The temple is building toward something. So are you.';
+  if (phase < 0.30) return 'First Quarter. The temple is halfway to full power. Decisions made now carry weight.';
+  if (phase < 0.45) return 'Waxing Gibbous. The temple is almost fully lit. Almost ready. Almost.';
+  if (phase < 0.55) return 'Full Moon. The temple is at full power. The Moon Guardian stepped aside for you specifically. The stone has been waiting for tonight.';
+  if (phase < 0.70) return 'Waning Gibbous. The temple is releasing something. Letting go of something. That is not a bad thing.';
+  if (phase < 0.75) return 'Last Quarter. The temple is reflecting on what happened. So should you.';
+  return 'Waning Crescent. The temple is almost dark. Almost ready to begin again.';
+}
+function getStoneClickMessage() {
+  const phase = getMoonPhase();
+  let phaseDescription = '';
+  if (phase < 0.05 || phase > 0.95)
+    phaseDescription = 'Tonight is a New Moon. The temple is at its quietest.';
+  else if (phase < 0.25)
+    phaseDescription = 'Tonight the moon is Waxing Crescent. The temple is building toward something.';
+  else if (phase < 0.30)
+    phaseDescription = 'Tonight is the First Quarter moon. Decisions made now carry weight.';
+  else if (phase < 0.45)
+    phaseDescription = 'Tonight the moon is Waxing Gibbous. Almost fully lit. Almost ready.';
+  else if (phase < 0.55)
+    phaseDescription = 'Tonight is a Full Moon. The temple is at full power.';
+  else if (phase < 0.70)
+    phaseDescription = 'Tonight the moon is Waning Gibbous. The temple is letting something go.';
+  else if (phase < 0.75)
+    phaseDescription = 'Tonight is the Last Quarter moon. Time to reflect.';
+  else
+    phaseDescription = 'Tonight the moon is Waning Crescent. Almost ready to begin again.';
+  return `${phaseDescription}\n\nThe Moon Guardian stepped aside for you. The stone has been waiting. You were meant to find this. The ocean agrees. — N 🌙`;
+}
+
+function drawMoonTemple(ctx) {
+  // bg
+  const grad = ctx.createLinearGradient(0,0,0,canvasH);
+  grad.addColorStop(0, '#080c14');
+  grad.addColorStop(1, '#030608');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // moonlight shaft
+  const beam = ctx.createLinearGradient(canvasW/2 - 80, 0, canvasW/2 + 80, 0);
+  beam.addColorStop(0, 'transparent');
+  beam.addColorStop(0.5, 'rgba(200,220,255,0.08)');
+  beam.addColorStop(1, 'transparent');
+  ctx.fillStyle = beam;
+  ctx.fillRect(canvasW/2 - 80, 0, 160, canvasH);
+  // steps
+  const stepColors = ['#1a1a2a', '#181828', '#161626'];
+  for (let s = 0; s < 3; s++) {
+    ctx.fillStyle = stepColors[s];
+    ctx.fillRect(80 + s * 25, 380 + s * 14, canvasW - 160 - s * 50, 18);
+  }
+  // base
+  ctx.fillStyle = '#1a1a2a';
+  ctx.fillRect(110, 110, canvasW - 220, 280);
+  // pediment
+  ctx.beginPath();
+  ctx.moveTo(110, 110);
+  ctx.lineTo(canvasW/2, 60);
+  ctx.lineTo(canvasW - 110, 110);
+  ctx.closePath();
+  ctx.fill();
+  // columns
+  for (let c = 0; c < 6; c++) {
+    const colX = 145 + c * 80;
+    ctx.save();
+    ctx.fillStyle = '#222235';
+    ctx.shadowColor = 'rgba(180,200,255,0.3)';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(colX, 130, 22, 250);
+    ctx.fillRect(colX - 6, 128, 34, 12);
+    ctx.fillRect(colX - 6, 380, 34, 8);
+    ctx.restore();
+  }
+  // doorway
+  const doorGlow = ctx.createRadialGradient(canvasW/2, 220, 10, canvasW/2, 220, 100);
+  doorGlow.addColorStop(0, 'rgba(180,200,255,0.35)');
+  doorGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = doorGlow;
+  ctx.fillRect(canvasW/2 - 100, 100, 200, 300);
+  ctx.fillStyle = '#0a0a18';
+  ctx.beginPath();
+  ctx.arc(canvasW/2, 200, 45, Math.PI, 0);
+  ctx.rect(canvasW/2 - 45, 200, 90, 180);
+  ctx.fill();
+  // carved symbols
+  ctx.fillStyle = 'rgba(180,200,255,0.3)';
+  ctx.font = '14px serif';
+  ctx.textAlign = 'center';
+  const symbols = ['☽', '✦', '◯', '✦', '☾'];
+  symbols.forEach((sym, i) => {
+    const pulse = 0.3 + Math.sin(frameCount * 0.02 + i * 0.8) * 0.2;
+    ctx.globalAlpha = pulse;
+    ctx.fillText(sym, 175 + i * 90, 100);
+  });
+  ctx.globalAlpha = 1;
+  // Moon Guardian — luminous figure in doorway
+  ctx.save();
+  ctx.shadowBlur = 22 + Math.sin(frameCount * 0.03) * 6;
+  ctx.shadowColor = '#cce0ff';
+  ctx.strokeStyle = 'rgba(220,230,255,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(canvasW/2, 240, 16, 30, 0, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(canvasW/2, 200, 8, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawMoonTempleInterior(ctx) {
+  // warm enclosed silver
+  const grad = ctx.createRadialGradient(canvasW/2, canvasH/2, 50, canvasW/2, canvasH/2, 400);
+  grad.addColorStop(0, '#1a1f30');
+  grad.addColorStop(0.5, '#0a0e1a');
+  grad.addColorStop(1, '#020408');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // walls suggestion
+  ctx.fillStyle = '#0a0e18';
+  ctx.fillRect(0, 0, canvasW, 60);
+  ctx.fillRect(0, canvasH - 60, canvasW, 60);
+  // pedestal
+  ctx.fillStyle = '#1a1a28';
+  ctx.fillRect(canvasW/2 - 40, 320, 80, 80);
+  ctx.fillRect(canvasW/2 - 50, 310, 100, 14);
+  // moon stone — always glowing softly
+  const phase = getMoonPhase();
+  const fullness = Math.cos((phase - 0.5) * Math.PI * 2) * 0.5 + 0.5;
+  const moonGlow = 15 + Math.sin(frameCount * 0.03) * 8;
+  ctx.save();
+  ctx.shadowColor = 'rgba(180,200,255,0.8)';
+  ctx.shadowBlur = moonGlow;
+  ctx.fillStyle = 'rgba(220,230,255,0.85)';
+  ctx.beginPath();
+  ctx.arc(canvasW/2, 280, 32, 0, Math.PI*2);
+  ctx.fill();
+  // phase shadow — informational only
+  ctx.fillStyle = 'rgba(8,10,20,0.85)';
+  if (phase < 0.5) {
+    ctx.beginPath();
+    ctx.arc(canvasW/2 + 32 - fullness * 64, 280, 32, 0, Math.PI*2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(canvasW/2 - 32 + fullness * 64, 280, 32, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+  // current phase label below the stone
+  const phaseName = phase < 0.05 || phase > 0.95 ? 'New Moon'
+    : phase < 0.25 ? 'Waxing Crescent'
+    : phase < 0.30 ? 'First Quarter'
+    : phase < 0.45 ? 'Waxing Gibbous'
+    : phase < 0.55 ? 'Full Moon'
+    : phase < 0.70 ? 'Waning Gibbous'
+    : phase < 0.75 ? 'Last Quarter'
+    : 'Waning Crescent';
+  ctx.fillStyle = 'rgba(200,220,255,0.5)';
+  ctx.font = "11px 'Nunito', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText(`tonight: ${phaseName}`, canvasW/2, 400);
+  // hint text
+  ctx.fillStyle = 'rgba(200,220,255,0.4)';
+  ctx.font = "italic 12px 'Dancing Script', cursive";
+  ctx.textAlign = 'center';
+  ctx.fillText('click the moon stone', canvasW/2, 430);
+  ctx.fillText('click the floor to leave', canvasW/2, 460);
+}
+function enterMoonTemple() {
+  inMoonTemple = true;
+  showZoneName('Inside the Moon Temple');
+  if (!saveData.discoveries.includes('moon_temple_entered')) {
+    saveData.discoveries.push('moon_temple_entered');
+    persistSave();
+  }
+}
+function exitMoonTemple() {
+  inMoonTemple = false;
+  showZoneName(zoneNames[currentZoneIndex]);
+}
+
+registerCreature({
+  id: 'moon_guardian',
+  name: 'THE MOON GUARDIAN',
+  zone: 9,
+  getCenter() { return { x: 350, y: 240, r: 40 }; },
+  draw(ctx) {},
+  text: 'The Moon Guardian does not speak and does not move from the doorway. Researchers who have attempted to enter the temple report that they always find themselves outside it again without knowing how. The Guardian does not appear to do anything. Things simply do not enter the temple that the Guardian does not want to enter. Nobody has determined what the Guardian wants. It is waiting for something specific. The ocean knows what. The ocean is not saying.'
+});
+registerCreature({
+  id: 'temple_snails',
+  name: 'THE TEMPLE SNAILS',
+  zone: 9,
+  getCenter() { return { x: 145, y: 280, r: 30 }; },
+  draw(ctx) {
+    for (let i = 0; i < 8; i++) {
+      const colX = 145 + (i % 6) * 80;
+      const sy = 200 + (i * 40 + frameCount * 0.05) % 180;
+      ctx.save();
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#aaccff';
+      ctx.fillStyle = 'rgba(180,200,240,0.7)';
+      ctx.beginPath();
+      ctx.arc(colX + 11, sy, 4, 0, Math.PI*2);
+      ctx.fill();
+      // shell spiral
+      ctx.strokeStyle = 'rgba(140,170,220,0.6)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.arc(colX + 11, sy, 3, 0, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+  text: 'The Temple Snails have been carving symbols into the temple columns for longer than any record exists. Linguists who have studied the symbols cannot agree on what language they represent or whether they constitute language at all. New symbols appear every night. Old ones are never repeated. The snails seem to know exactly what they are writing. Nobody else does.'
+});
+registerCreature({
+  id: 'silver_school',
+  name: 'THE SILVER FISH SCHOOL',
+  zone: 9,
+  getCenter() { return { x: 540, y: 200, r: 40 }; },
+  draw(ctx) {
+    // formation cycles every 30s = 1800 frames
+    const cycle = (frameCount % 1800) / 1800;
+    const formation = Math.floor(cycle * 3); // 0,1,2
+    for (let i = 0; i < 50; i++) {
+      let fx, fy;
+      const t = (i / 50) * Math.PI * 2;
+      if (formation === 0) {
+        // crescent
+        fx = 540 + Math.cos(t + Math.PI * 0.3) * 30;
+        fy = 200 + Math.sin(t + Math.PI * 0.3) * 30;
+      } else if (formation === 1) {
+        // circle
+        fx = 540 + Math.cos(t) * 28;
+        fy = 200 + Math.sin(t) * 28;
+      } else {
+        // spiral
+        const r = 5 + (i / 50) * 25;
+        fx = 540 + Math.cos(t * 3) * r;
+        fy = 200 + Math.sin(t * 3) * r;
+      }
+      ctx.save();
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = '#e0e8ff';
+      ctx.fillStyle = 'rgba(220,230,255,0.8)';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 1.2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+  text: 'The Silver Fish school has been performing these formations for as long as anyone has documented the temple. The formations are always the same sequence: crescent, circle, spiral, pause, repeat. Marine biologists have proposed 14 different theories for why. The 15th theory — proposed by a researcher who studied them for 20 years — simply states: they are showing us something and we have not understood it yet.'
+});
+
+function checkMoonTempleClick(x, y) {
+  if (inMoonTemple) {
+    // moon stone
+    if (Math.hypot(x - canvasW/2, y - 280) < 36) {
+      showSimplePopup('THE MOON STONE', getStoneClickMessage());
+      if (!saveData.discoveries.includes('moon_stone')) {
+        saveData.discoveries.push('moon_stone');
+        persistSave();
+      }
+      return true;
+    }
+    if (y > 380) { exitMoonTemple(); return true; }
+    return true; // swallow other clicks inside
+  }
+  // entering: click doorway
+  if (Math.abs(x - canvasW/2) < 50 && y > 180 && y < 380) {
+    enterMoonTemple();
+    return true;
+  }
+  return false;
+}
+
+// ===========================================
+// THE KRAKEN ZONE
+// ===========================================
+const KRAKEN_PASSWORD = 'kraken123';
+
+const krakenZoneCreatures = [
+  {
+    id: 'inkblot_queen',
+    name: 'Inkblot the Magnificent',
+    title: 'Queen of the Kraken Zone',
+    description: 'She has been here for one thousand years. Her crown is made of shipwrecked gold. Her tentacles are every color of the rainbow. She knows every secret in the ocean and she is not telling any of them.',
+    size: 'Enormous',
+    glow: '#ff88cc',
+    message: '"You found my zone. I am impressed. Not many do. You may stay. For now."',
+    maxClicks: 5,
+    reward: 'Inkblot winks one enormous sparkly eye at you!! \u{1F451}',
+  },
+  {
+    id: 'baby_krakens',
+    name: 'The Baby Krakens',
+    title: "Inkblot's tiny subjects",
+    description: 'There are hundreds of them. They are extremely small and extremely fierce. They practice being terrifying by making scary faces at fish. The fish are not scared. The baby krakens are very upset about this.',
+    size: 'Tiny',
+    glow: '#cc88ff',
+    message: '"RAAAAR!! We are VERY scary!! Please be scared!! Please!!"',
+    maxClicks: 3,
+    reward: 'A baby kraken tries to ink you but accidentally inks itself!! \u{1F991}',
+  },
+  {
+    id: 'ancient_kraken',
+    name: 'The Ancient One',
+    title: 'Older than the ocean itself',
+    description: 'Nobody knows how old the Ancient One is. The Ancient One does not know either. It has been so long. It sleeps most of the time. When it opens one eye the whole zone shakes. When it opens both eyes the ocean holds its breath.',
+    size: 'Incomprehensibly large',
+    glow: '#4422aa',
+    message: '"..."',
+    maxClicks: 1,
+    reward: 'The Ancient One opens one eye. It looks at you for a very long time. Then it closes its eye again. You feel like you have been seen completely. \u{1F441}\uFE0F',
+  },
+  {
+    id: 'ink_artist',
+    name: 'Kala the Ink Artist',
+    title: 'Painter of the deep',
+    description: 'Kala creates enormous paintings on the walls of sunken ships using only her own ink. She has painted every creature in the ocean from memory. She has never seen sunlight. Her colors are all blues and blacks and purples and she thinks this is perfect.',
+    size: 'Medium',
+    glow: '#2244cc',
+    message: '"Hold still. I want to paint you. You have an interesting face."',
+    maxClicks: 4,
+    reward: 'Kala paints a tiny portrait of you on the nearest sunken ship!! It is actually very good!! \u{1F3A8}',
+  },
+  {
+    id: 'kraken_nest',
+    name: 'The Kraken Nest',
+    title: 'Where new krakens begin',
+    description: 'Hundreds of softly glowing kraken eggs nestle together in the darkest corner of the zone. They pulse with a soft purple light. If you are very quiet and very still you can hear tiny tentacles tapping from inside. They are practicing.',
+    size: 'A whole corner of the zone',
+    glow: '#aa44ff',
+    message: '*tap tap tap tap tap*',
+    maxClicks: 6,
+    reward: 'One egg wobbles toward you!! It has chosen you!! \u{1F95A}',
+  },
+];
+
+// Kraken creature hit areas for click detection
+const krakenClickAreas = [
+  { id: 'inkblot_queen', x: 350, y: 200, r: 90 },
+  { id: 'baby_krakens', x: 200, y: 340, r: 70 },
+  { id: 'ancient_kraken', x: 350, y: 460, r: 100 },
+  { id: 'ink_artist', x: 574, y: 350, r: 70 },
+  { id: 'kraken_nest', x: 80, y: 390, r: 70 },
+];
+
+function getKrakenClicks(id) {
+  if (!saveData.krakenCreatureClicks) saveData.krakenCreatureClicks = {};
+  return saveData.krakenCreatureClicks[id] || 0;
+}
+function addKrakenClick(id) {
+  if (!saveData.krakenCreatureClicks) saveData.krakenCreatureClicks = {};
+  saveData.krakenCreatureClicks[id] = (saveData.krakenCreatureClicks[id] || 0) + 1;
+  persistSave();
+  return saveData.krakenCreatureClicks[id];
+}
+
+let krakenPanelTimeout = null;
+function showKrakenCreaturePanel(creature) {
+  const panel = document.getElementById('kraken-creature-panel');
+  document.getElementById('kc-name').textContent = creature.name;
+  document.getElementById('kc-title').textContent = creature.title;
+  document.getElementById('kc-desc').textContent = creature.description;
+  document.getElementById('kc-message').textContent = creature.message;
+  const rewardEl = document.getElementById('kc-reward');
+  const clicksEl = document.getElementById('kc-clicks');
+  const clicks = getKrakenClicks(creature.id);
+  const newClicks = addKrakenClick(creature.id);
+
+  if (newClicks >= creature.maxClicks) {
+    rewardEl.textContent = creature.reward;
+    rewardEl.style.display = 'block';
+    clicksEl.textContent = '';
+    if (!saveData.krakenRewardsEarned) saveData.krakenRewardsEarned = [];
+    if (!saveData.krakenRewardsEarned.includes(creature.id)) {
+      saveData.krakenRewardsEarned.push(creature.id);
+      persistSave();
+    }
+  } else {
+    rewardEl.style.display = 'none';
+    clicksEl.textContent = `${newClicks}/${creature.maxClicks} clicks...`;
+  }
+  if (!saveData.discoveries.includes('kraken_' + creature.id)) {
+    saveData.discoveries.push('kraken_' + creature.id);
+    persistSave();
+  }
+  panel.classList.add('show');
+  if (krakenPanelTimeout) clearTimeout(krakenPanelTimeout);
+  krakenPanelTimeout = setTimeout(() => panel.classList.remove('show'), 8000);
+}
+
+function checkKrakenZoneClick(x, y) {
+  for (const area of krakenClickAreas) {
+    const dx = x - area.x;
+    const dy = y - area.y;
+    if (Math.sqrt(dx*dx + dy*dy) < area.r) {
+      const creature = krakenZoneCreatures.find(c => c.id === area.id);
+      if (creature) {
+        showKrakenCreaturePanel(creature);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// Kraken egg click in Deep Dark
+function checkKrakenEggClick(x, y) {
+  if (saveData.krakenZoneUnlocked) return false;
+  const keX = 120, keY = 420;
+  const dx = x - keX, dy = y - keY;
+  if (Math.sqrt(dx*dx + dy*dy) < 18) {
+    saveData.krakenEggFound = true;
+    persistSave();
+    openKrakenPasswordModal();
+    return true;
+  }
+  return false;
+}
+
+function openKrakenPasswordModal() {
+  document.getElementById('kraken-password-modal').classList.add('show');
+  setTimeout(() => document.getElementById('kraken-password-input').focus(), 100);
+}
+function submitKrakenPassword() {
+  const input = document.getElementById('kraken-password-input').value.trim().toLowerCase();
+  if (input === KRAKEN_PASSWORD) {
+    saveData.krakenZoneUnlocked = true;
+    persistSave();
+    document.getElementById('kraken-password-modal').classList.remove('show');
+    enterKrakenZone();
+  } else {
+    const box = document.getElementById('kraken-password-box');
+    box.classList.add('shake');
+    setTimeout(() => box.classList.remove('shake'), 500);
+    document.getElementById('kraken-password-error').textContent = '"The krakens do not recognise that word..."';
+  }
+}
+document.getElementById('kraken-password-submit').addEventListener('click', submitKrakenPassword);
+document.getElementById('kraken-password-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitKrakenPassword();
+});
+
+let krakenEntryShown = false;
+function enterKrakenZone() {
+  inKrakenZone = true;
+  currentZoneIndex = ZONE_KRAKEN;
+  markZoneVisited(ZONE_KRAKEN);
+  showZoneName('The Kraken Zone');
+  updateZoneDots();
+  showKrakenDot();
+  // show entry text
+  if (!krakenEntryShown) {
+    krakenEntryShown = true;
+    showKrakenEntryText();
+  }
+}
+function exitKrakenZone() {
+  inKrakenZone = false;
+  currentZoneIndex = ZONE_DEEP_DARK;
+  showZoneName(zoneNames[ZONE_DEEP_DARK]);
+  updateZoneDots();
+}
+
+function showKrakenDot() {
+  const krakenDot = document.querySelector('.zone-dot-kraken');
+  if (krakenDot) krakenDot.style.display = '';
+}
+
+let krakenEntryTimeout = null;
+function showKrakenEntryText() {
+  const canvasWrap = document.querySelector('#night-screen > div');
+  const overlay = document.createElement('div');
+  overlay.className = 'kraken-entry-overlay';
+  overlay.innerHTML = `
+    <h2>THE KRAKEN ZONE</h2>
+    <p>"You have found the Kraken Zone.<br>
+    This is where they live.<br>
+    This is where they have always lived.<br>
+    The krakens were here before the ocean had a name.<br>
+    Inkblot rules here. She has always ruled here.<br>
+    Welcome \u2014 if they let you in."</p>
+  `;
+  canvasWrap.appendChild(overlay);
+  krakenEntryTimeout = setTimeout(() => {
+    overlay.style.transition = 'opacity 1.5s';
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.remove(), 1500);
+  }, 5000);
+}
+
+// === KRAKEN ZONE DRAWING FUNCTIONS ===
+
+function drawKrakenZone(ctx) {
+  const W = canvasW, H = canvasH;
+  // Absolute darkness
+  ctx.fillStyle = '#020208';
+  ctx.fillRect(0, 0, W, H);
+
+  // Deep purple bioluminescent glow from below
+  const deepGlow = ctx.createRadialGradient(W/2, H, 50, W/2, H, H*0.8);
+  deepGlow.addColorStop(0, 'rgba(80,20,120,0.4)');
+  deepGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = deepGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Floating ink clouds
+  for (let ink = 0; ink < 6; ink++) {
+    const ix = (ink * 150 + frameCount * 0.15) % (W + 100) - 50;
+    const iy = 100 + ink * 60 + Math.sin(frameCount * 0.01 + ink) * 20;
+    const alpha = 0.08 + Math.sin(frameCount * 0.02 + ink) * 0.04;
+    ctx.fillStyle = `rgba(40,10,80,${alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(ix, iy, 80 + ink * 20, 40 + ink * 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // INKBLOT — enormous and magnificent in the center
+  drawInkblotQueen(ctx, W/2, H*0.4, frameCount);
+
+  // Baby krakens floating around
+  for (let b = 0; b < 8; b++) {
+    const bx = 80 + ((b * 120 + frameCount * 0.2) % (W - 160));
+    const by = H * 0.65 + Math.sin(frameCount * 0.03 + b * 0.8) * 25;
+    drawBabyKraken(ctx, bx, by, frameCount + b * 20);
+  }
+
+  // Sunken ship on the right
+  drawKrakenSunkenShip(ctx, W * 0.82, H * 0.7, frameCount);
+
+  // Kraken eggs glowing in corner
+  drawKrakenNest(ctx, 80, H * 0.78, frameCount);
+
+  // Glowing tentacles rising from bottom
+  for (let t = 0; t < 5; t++) {
+    const tx = W * 0.1 + t * W * 0.2;
+    drawRisingTentacle(ctx, tx, H, frameCount + t * 30, t);
+  }
+
+  // Bioluminescent particles
+  for (let p = 0; p < 30; p++) {
+    const px = (p * 137 + frameCount * 0.1) % W;
+    const py = (p * 89 + frameCount * 0.08) % H;
+    const alpha = 0.2 + Math.sin(frameCount * 0.04 + p) * 0.15;
+    const colors = ['rgba(180,100,255','rgba(100,50,200','rgba(255,100,200'];
+    ctx.fillStyle = `${colors[p % 3]},${alpha})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.5 + p % 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ink paintings on left wall
+  drawKrakenInkPaintings(ctx, 30, H * 0.3, frameCount);
+
+  // Inkblot's royal scroll
+  drawRoyalScroll(ctx, W/2, 28, frameCount);
+}
+
+function drawInkblotQueen(ctx, cx, cy, fc) {
+  const bounce = Math.sin(fc * 0.02) * 8;
+  cy += bounce;
+
+  // Crown glow
+  ctx.shadowColor = '#ffcc00';
+  ctx.shadowBlur = 30;
+
+  // ENORMOUS rainbow tentacles
+  const tColors = ['#ff88cc','#cc88ff','#88ccff','#ffcc88','#88ffcc','#ff99aa','#bbaaff','#ffaacc'];
+  for (let t = 0; t < 8; t++) {
+    const a = (t / 8) * Math.PI * 2;
+    const wave = Math.sin(fc * 0.03 + t * 0.8) * 15;
+    const len = 120;
+    ctx.strokeStyle = tColors[t];
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = tColors[t];
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 35, cy + 30 + Math.sin(a) * 15);
+    ctx.bezierCurveTo(
+      cx + Math.cos(a) * 65, cy + 30 + 50 + wave,
+      cx + Math.cos(a) * 55 + wave * 0.5, cy + 30 + 90,
+      cx + Math.cos(a) * 45, cy + 30 + len
+    );
+    ctx.stroke();
+
+    // Sucker dots
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * 55, cy + 30 + 65, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Rainbow body
+  const bodyGrad = ctx.createRadialGradient(cx - 20, cy - 20, 8, cx, cy, 65);
+  bodyGrad.addColorStop(0, '#ffbbdd');
+  bodyGrad.addColorStop(0.3, '#cc88ff');
+  bodyGrad.addColorStop(0.6, '#88aaff');
+  bodyGrad.addColorStop(1, '#66ddcc');
+  ctx.fillStyle = bodyGrad;
+  ctx.shadowColor = '#cc88ff';
+  ctx.shadowBlur = 25;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 65, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Tie dye swirl
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 3;
+  for (let sw = 0; sw < 3; sw++) {
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 4; a += 0.1) {
+      const r = sw * 15 + a * 4;
+      if (a < 0.2) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.stroke();
+  }
+
+  // MAGNIFICENT CROWN
+  ctx.fillStyle = '#ffcc22';
+  ctx.shadowColor = '#ffaa00'; ctx.shadowBlur = 20;
+  ctx.fillRect(cx - 38, cy - 82, 76, 18);
+  // Crown points
+  [cx-30, cx-15, cx, cx+15, cx+30].forEach(px => {
+    ctx.beginPath();
+    ctx.moveTo(px - 8, cy - 82);
+    ctx.lineTo(px, cy - 108);
+    ctx.lineTo(px + 8, cy - 82);
+    ctx.closePath(); ctx.fill();
+  });
+  // Crown gems
+  ['#ff4444','#4488ff','#44ff44','#ff44ff','#ffff44'].forEach((gc, i) => {
+    ctx.fillStyle = gc;
+    ctx.shadowColor = gc; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(cx - 28 + i * 14, cy - 70, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+
+  // Big sparkly eyes
+  [cx - 24, cx + 24].forEach((ex, ei) => {
+    const ey = cy - 8;
+    ctx.fillStyle = 'white';
+    ctx.beginPath(); ctx.ellipse(ex, ey, 18, 16, 0, 0, Math.PI * 2); ctx.fill();
+    const ig = ctx.createRadialGradient(ex-3, ey-3, 1, ex, ey, 13);
+    ig.addColorStop(0, '#ff88dd');
+    ig.addColorStop(0.5, '#cc44aa');
+    ig.addColorStop(1, '#880066');
+    ctx.fillStyle = ig;
+    ctx.beginPath(); ctx.ellipse(ex, ey, 13, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0a000a';
+    ctx.beginPath(); ctx.ellipse(ex+1, ey+1, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // Triple highlights
+    ctx.fillStyle = 'white';
+    ctx.beginPath(); ctx.ellipse(ex-6, ey-6, 5, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ex+5, ey-3, 3, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ex-3, ey+5, 2, 2, 0, 0, Math.PI * 2); ctx.fill();
+    // Lashes
+    ctx.strokeStyle = '#0a000a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex-17, ey-7);
+    ctx.bezierCurveTo(ex-8, ey-18, ex+8, ey-18, ex+17, ey-7);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    if (ei === 0) { ctx.beginPath(); ctx.moveTo(ex-17, ey-7); ctx.lineTo(ex-22, ey-15); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(ex+17, ey-7); ctx.lineTo(ex+22, ey-15); ctx.stroke(); }
+  });
+
+  // Blush
+  ctx.fillStyle = 'rgba(255,150,200,0.4)';
+  ctx.beginPath(); ctx.ellipse(cx-35, cy+5, 14, 8, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+35, cy+5, 14, 8, 0, 0, Math.PI*2); ctx.fill();
+
+  // Smile
+  ctx.strokeStyle = '#aa3388'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy+8, 16, 0.1, Math.PI-0.1); ctx.stroke();
+
+  // Title text
+  ctx.fillStyle = '#ffcc44';
+  ctx.shadowColor = '#ffaa00'; ctx.shadowBlur = 10;
+  ctx.font = 'bold 13px "Press Start 2P", cursive';
+  ctx.textAlign = 'center';
+  ctx.fillText('INKBLOT', cx, cy - 130);
+  ctx.font = '9px "Press Start 2P", cursive';
+  ctx.fillStyle = '#cc88ff';
+  ctx.shadowColor = '#cc88ff';
+  ctx.fillText('Queen of the Kraken Zone', cx, cy - 115);
+  ctx.shadowBlur = 0;
+
+  // Royal motto — pulsing gold proclamation below Inkblot
+  const mottoAlpha = 0.6 + Math.sin(fc * 0.03) * 0.3;
+  ctx.save();
+  ctx.globalAlpha = mottoAlpha;
+  ctx.fillStyle = '#ffcc44';
+  ctx.shadowColor = '#ffaa00';
+  ctx.shadowBlur = 16 + Math.sin(fc * 0.03) * 6;
+  ctx.font = 'bold 11px "Press Start 2P", cursive';
+  ctx.textAlign = 'center';
+  ctx.fillText('MAGNIFICENT. OBVIOUSLY.', cx, cy + 160);
+  ctx.restore();
+
+  // Sparkles around Inkblot
+  for (let s = 0; s < 6; s++) {
+    const sa = (s / 6) * Math.PI * 2 + fc * 0.02;
+    const sr = 90 + Math.sin(fc * 0.03 + s) * 10;
+    const sx = cx + Math.cos(sa) * sr;
+    const sy = cy + Math.sin(sa) * sr * 0.6;
+    const alpha = 0.5 + Math.sin(fc * 0.05 + s) * 0.3;
+    const sColors = ['#ff88cc','#cc88ff','#ffcc44','#88ddff','#88ffcc','#ffaa88'];
+    ctx.fillStyle = sColors[s];
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = sColors[s]; ctx.shadowBlur = 8;
+    const ss = 6 + Math.sin(fc * 0.04 + s) * 2;
+    [[0,-ss],[0,ss],[-ss,0],[ss,0]].forEach(([dx,dy]) => {
+      ctx.fillRect(sx+dx-1, sy+dy-1, 2, 2);
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  }
+}
+
+function drawBabyKraken(ctx, cx, cy, fc) {
+  const s = 0.35;
+  ctx.save(); ctx.translate(cx, cy);
+
+  // Tiny tentacles
+  const bColors = ['#cc88ff','#ff88aa','#88ccff','#ffcc88','#88ffcc','#ff99dd'];
+  for (let t = 0; t < 6; t++) {
+    const a = (t / 6) * Math.PI * 2;
+    const wave = Math.sin(fc * 0.05 + t * 0.8) * 5;
+    ctx.strokeStyle = bColors[t % bColors.length];
+    ctx.lineWidth = 5 * s;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = bColors[t % bColors.length];
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 15 * s, 10 * s + Math.sin(a) * 6 * s);
+    ctx.bezierCurveTo(
+      Math.cos(a) * 28 * s, 10 * s + 20 * s + wave,
+      Math.cos(a) * 22 * s + wave * 0.3, 10 * s + 35 * s,
+      Math.cos(a) * 18 * s, 10 * s + 45 * s
+    );
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // Tiny body
+  const bg = ctx.createRadialGradient(-8*s, -8*s, 2, 0, 0, 28*s);
+  bg.addColorStop(0, '#ffbbdd');
+  bg.addColorStop(0.5, '#cc88ff');
+  bg.addColorStop(1, '#8844cc');
+  ctx.fillStyle = bg;
+  ctx.shadowColor = '#cc88ff'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(0, 0, 28*s, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Tiny eyes
+  ctx.fillStyle = 'white';
+  ctx.beginPath(); ctx.ellipse(-9*s, -4*s, 7*s, 7*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9*s, -4*s, 7*s, 7*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#440088';
+  ctx.beginPath(); ctx.ellipse(-9*s, -4*s, 4*s, 5*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9*s, -4*s, 4*s, 5*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'white';
+  ctx.beginPath(); ctx.ellipse(-11*s, -6*s, 2*s, 2*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(7*s, -6*s, 2*s, 2*s, 0, 0, Math.PI*2); ctx.fill();
+
+  // Trying-to-be-scary eyebrows
+  ctx.strokeStyle = '#220044'; ctx.lineWidth = 2*s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-15*s, -13*s); ctx.lineTo(-4*s, -11*s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4*s, -11*s); ctx.lineTo(15*s, -13*s); ctx.stroke();
+
+  // Blush
+  ctx.fillStyle = 'rgba(255,150,200,0.35)';
+  ctx.beginPath(); ctx.ellipse(-15*s, 4*s, 7*s, 4*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(15*s, 4*s, 7*s, 4*s, 0, 0, Math.PI*2); ctx.fill();
+
+  ctx.restore();
+}
+
+function drawKrakenSunkenShip(ctx, x, y, fc) {
+  ctx.save(); ctx.translate(x, y);
+
+  // Ship hull
+  ctx.fillStyle = '#1a0808';
+  ctx.shadowColor = '#440010'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(-60, -20);
+  ctx.lineTo(-70, 40);
+  ctx.lineTo(70, 35);
+  ctx.lineTo(60, -25);
+  ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Broken mast
+  ctx.strokeStyle = '#2a1010'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-10, -20); ctx.lineTo(-5, -70); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-5, -50); ctx.lineTo(20, -40); ctx.stroke();
+
+  // Tattered sail
+  ctx.fillStyle = 'rgba(80,40,30,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-5, -68); ctx.lineTo(20, -58); ctx.lineTo(18, -40); ctx.lineTo(-5, -50);
+  ctx.closePath(); ctx.fill();
+
+  // Kala's ink paintings on hull
+  ctx.fillStyle = 'rgba(100,50,180,0.5)';
+  ctx.font = '12px serif'; ctx.textAlign = 'center';
+  ctx.shadowColor = '#aa44ff'; ctx.shadowBlur = 6;
+  ctx.fillText('\u{1F991}', -30, 15);
+  ctx.fillText('\u{1F30A}', 10, 20);
+  ctx.fillText('\u{1F419}', -10, 0);
+  ctx.shadowBlur = 0;
+
+  // Tentacles wrapped around ship
+  ctx.strokeStyle = 'rgba(150,50,200,0.5)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.shadowColor = '#aa44ff'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(-65, 40); ctx.bezierCurveTo(-80, 20, -85, -10, -70, -20); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(65, 35); ctx.bezierCurveTo(80, 15, 82, -8, 68, -22); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.restore();
+}
+
+function drawKrakenNest(ctx, x, y, fc) {
+  ctx.save(); ctx.translate(x, y);
+
+  // Nest glow
+  const nestGlow = ctx.createRadialGradient(0, 0, 5, 0, 0, 70);
+  nestGlow.addColorStop(0, 'rgba(150,50,255,0.2)');
+  nestGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = nestGlow;
+  ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI*2); ctx.fill();
+
+  // Eggs
+  const eggPositions = [
+    [0,0],[25,-10],[-20,-5],[10,18],[-25,12],[35,8],[-10,-22],[20,-25]
+  ];
+  eggPositions.forEach(([ex,ey], ei) => {
+    const pulse = Math.sin(fc * 0.04 + ei * 0.8) * 0.15 + 0.85;
+    const eGrad = ctx.createRadialGradient(ex-4, ey-4, 1, ex, ey, 14);
+    eGrad.addColorStop(0, 'rgba(220,180,255,0.9)');
+    eGrad.addColorStop(0.6, 'rgba(150,80,220,0.8)');
+    eGrad.addColorStop(1, 'rgba(80,20,150,0.6)');
+    ctx.fillStyle = eGrad;
+    ctx.shadowColor = '#aa44ff'; ctx.shadowBlur = 8 * pulse;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 12 * pulse, 15 * pulse, 0.2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Tiny tap animation
+    if (Math.sin(fc * 0.06 + ei) > 0.95) {
+      ctx.fillStyle = 'rgba(255,200,255,0.6)';
+      ctx.font = '8px serif'; ctx.textAlign = 'center';
+      ctx.fillText('tap!', ex, ey - 18);
+    }
+  });
+
+  ctx.restore();
+}
+
+function drawRisingTentacle(ctx, x, y, fc, index) {
+  const wave = Math.sin(fc * 0.025 + index * 0.6) * 20;
+  const height = 150 + index * 30;
+  const colors = ['#cc88ff','#ff88cc','#88ccff','#ffcc88','#88ffcc'];
+
+  ctx.strokeStyle = colors[index % colors.length];
+  ctx.lineWidth = 10 - index;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = colors[index % colors.length];
+  ctx.shadowBlur = 12;
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(
+    x + wave, y - height * 0.4,
+    x - wave, y - height * 0.7,
+    x + wave * 0.5, y - height
+  );
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Sucker dots
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.beginPath();
+  ctx.arc(x + wave * 0.3, y - height * 0.55, 3, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawKrakenInkPaintings(ctx, x, y, fc) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(150,80,255,0.15)';
+  ctx.beginPath();
+  ctx.moveTo(-10, -10);
+  ctx.lineTo(70, -10);
+  ctx.lineTo(70, 110);
+  ctx.lineTo(-10, 110);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowColor = '#aa44ff'; ctx.shadowBlur = 5;
+  const paintings = ['\u{1F991}','\u{1F419}','\u{1F30A}','\u{1F988}','\u{1F40B}','\u{1F990}'];
+  paintings.forEach((p, i) => {
+    ctx.font = '18px serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(180,100,255,${0.6 + Math.sin(fc*0.02+i)*0.2})`;
+    ctx.fillText(p, 30, i * 20 + 10);
+  });
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawRoyalScroll(ctx, cx, topY, fc) {
+  ctx.save();
+  const scrollW = 520, scrollH = 72;
+  const sx = cx - scrollW/2, sy = topY;
+  const glowAlpha = 0.5 + Math.sin(fc * 0.025) * 0.2;
+
+  // Scroll background — dark purple parchment
+  ctx.shadowColor = 'rgba(120,60,200,0.4)';
+  ctx.shadowBlur = 18 * (0.7 + Math.sin(fc * 0.025) * 0.3);
+  const scrollGrad = ctx.createLinearGradient(sx, sy, sx, sy + scrollH);
+  scrollGrad.addColorStop(0, 'rgba(30,10,50,0.92)');
+  scrollGrad.addColorStop(0.5, 'rgba(40,15,65,0.95)');
+  scrollGrad.addColorStop(1, 'rgba(30,10,50,0.92)');
+  ctx.fillStyle = scrollGrad;
+
+  // Scroll shape with rolled ends
+  ctx.beginPath();
+  ctx.moveTo(sx + 12, sy);
+  ctx.lineTo(sx + scrollW - 12, sy);
+  ctx.quadraticCurveTo(sx + scrollW + 4, sy, sx + scrollW + 4, sy + 12);
+  ctx.lineTo(sx + scrollW + 4, sy + scrollH - 12);
+  ctx.quadraticCurveTo(sx + scrollW + 4, sy + scrollH, sx + scrollW - 12, sy + scrollH);
+  ctx.lineTo(sx + 12, sy + scrollH);
+  ctx.quadraticCurveTo(sx - 4, sy + scrollH, sx - 4, sy + scrollH - 12);
+  ctx.lineTo(sx - 4, sy + 12);
+  ctx.quadraticCurveTo(sx - 4, sy, sx + 12, sy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Gold border
+  ctx.strokeStyle = `rgba(255,204,68,${0.35 + Math.sin(fc * 0.025) * 0.15})`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Scroll roll ends — small cylinders
+  ctx.fillStyle = 'rgba(50,20,80,0.95)';
+  ctx.fillRect(sx - 6, sy - 3, 14, scrollH + 6);
+  ctx.fillRect(sx + scrollW - 8, sy - 3, 14, scrollH + 6);
+  // Roll end caps
+  ctx.fillStyle = '#ffcc44';
+  ctx.globalAlpha = 0.4 + Math.sin(fc * 0.025) * 0.15;
+  ctx.fillRect(sx - 6, sy - 3, 14, 4);
+  ctx.fillRect(sx - 6, sy + scrollH - 1, 14, 4);
+  ctx.fillRect(sx + scrollW - 8, sy - 3, 14, 4);
+  ctx.fillRect(sx + scrollW - 8, sy + scrollH - 1, 14, 4);
+  ctx.globalAlpha = 1;
+
+  // Decorative gold line separators
+  ctx.strokeStyle = `rgba(255,204,68,${0.2 + Math.sin(fc * 0.025) * 0.1})`;
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(sx + 18, sy + 18);
+  ctx.lineTo(sx + scrollW - 18, sy + 18);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(sx + 18, sy + scrollH - 14);
+  ctx.lineTo(sx + scrollW - 18, sy + scrollH - 14);
+  ctx.stroke();
+
+  // Title text — gold with warm glow
+  ctx.textAlign = 'center';
+  ctx.shadowColor = '#ffaa00';
+  ctx.shadowBlur = 10 * (0.6 + Math.sin(fc * 0.025) * 0.4);
+  ctx.globalAlpha = glowAlpha + 0.3;
+
+  ctx.fillStyle = '#ffcc44';
+  ctx.font = '7px "Press Start 2P", cursive';
+  ctx.fillText('Her Most Magnificent, Radiant,', cx, sy + 14);
+
+  ctx.font = '7px "Press Start 2P", cursive';
+  ctx.fillText('Coolest-In-The-World, Very Humble Majesty', cx, sy + 30);
+
+  ctx.font = 'bold 8px "Press Start 2P", cursive';
+  ctx.shadowBlur = 14 * (0.6 + Math.sin(fc * 0.025) * 0.4);
+  ctx.fillText('INKBLOT THE THIRD', cx, sy + 46);
+
+  ctx.font = '7px "Press Start 2P", cursive';
+  ctx.shadowBlur = 8 * (0.6 + Math.sin(fc * 0.025) * 0.4);
+  ctx.fillStyle = '#ddaa33';
+  ctx.fillText('Lord and Ruler of the Sea', cx, sy + 62);
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// ===========================================
+// SECRET CAVE
+// ===========================================
+function drawSecretCave(ctx) {
+  // warm cave background
+  const grad = ctx.createRadialGradient(canvasW/2, canvasH/2, 50, canvasW/2, canvasH/2, 400);
+  grad.addColorStop(0, '#3a2418');
+  grad.addColorStop(0.5, '#1a1008');
+  grad.addColorStop(1, '#0a0604');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  // cave wall texture
+  for (let i = 0; i < 60; i++) {
+    ctx.save();
+    ctx.fillStyle = `rgba(${60 + Math.random() * 30},${30 + Math.random() * 20},${10},0.3)`;
+    ctx.beginPath();
+    ctx.arc(Math.random() * canvasW, Math.random() * canvasH, 3 + Math.random() * 8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // soft warm light
+  ctx.save();
+  const lightGrad = ctx.createRadialGradient(canvasW/2, 100, 0, canvasW/2, 100, 300);
+  lightGrad.addColorStop(0, 'rgba(255,200,120,0.15)');
+  lightGrad.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = lightGrad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  ctx.restore();
+
+  // 6 panels with glowing drawings
+  const panels = [
+    { x: 80, y: 100, label: 'before', draw: (cx,cy) => {
+      // empty ocean
+      ctx.beginPath(); ctx.arc(cx, cy + 15, 18, Math.PI, 0); ctx.stroke();
+      ctx.beginPath();
+      for (let i = -20; i < 20; i+=4) ctx.lineTo(cx+i, cy+15+Math.sin(i)*2);
+      ctx.stroke();
+    }},
+    { x: 230, y: 100, label: 'first glow', draw: (cx,cy) => {
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fill();
+      for (let r = 0; r < 6; r++) {
+        const a = (r / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a)*12, cy + Math.sin(a)*12);
+        ctx.lineTo(cx + Math.cos(a)*22, cy + Math.sin(a)*22);
+        ctx.stroke();
+      }
+    }},
+    { x: 380, y: 100, label: 'city', draw: (cx,cy) => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 25, cy + 20);
+      ctx.lineTo(cx - 18, cy - 10);
+      ctx.lineTo(cx - 8, cy + 5);
+      ctx.lineTo(cx, cy - 15);
+      ctx.lineTo(cx + 10, cy + 5);
+      ctx.lineTo(cx + 18, cy - 10);
+      ctx.lineTo(cx + 25, cy + 20);
+      ctx.stroke();
+    }},
+    { x: 530, y: 100, label: 'arrival', draw: (cx,cy) => {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 5, 30, 8, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }},
+    { x: 155, y: 280, label: 'gate', draw: (cx,cy) => {
+      ctx.strokeRect(cx - 18, cy - 15, 36, 30);
+      ctx.beginPath();
+      for (let i = -12; i <= 12; i += 6) {
+        ctx.moveTo(cx + i, cy - 15);
+        ctx.lineTo(cx + i, cy + 15);
+      }
+      ctx.stroke();
+    }},
+    { x: 305, y: 280, label: 'YOU', draw: (cx,cy) => {
+      ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI*2); ctx.stroke();
+      // inner glow
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = '#aaddff';
+      ctx.fillStyle = 'rgba(170,221,255,0.6)';
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
+    }},
+  ];
+  panels.forEach((p, i) => {
+    ctx.save();
+    ctx.shadowBlur = 12 + Math.sin(frameCount * 0.04 + i) * 4;
+    ctx.shadowColor = '#ffcc88';
+    ctx.strokeStyle = '#ffcc88';
+    ctx.fillStyle = '#ffcc88';
+    ctx.lineWidth = 1.5;
+    p.draw(p.x, p.y);
+    ctx.shadowBlur = 0;
+    ctx.font = '8px serif';
+    ctx.fillStyle = 'rgba(255,200,120,0.6)';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.label, p.x, p.y + 50);
+    ctx.restore();
+  });
+
+  // central rock with message
+  ctx.save();
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = '#ffcc88';
+  ctx.fillStyle = '#3a2818';
+  ctx.beginPath();
+  ctx.ellipse(450, 360, 110, 30, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffe8c8';
+  ctx.font = "italic 11px 'Dancing Script', cursive";
+  ctx.textAlign = 'center';
+  ctx.fillText('You found it. The Secret Cave.', 450, 350);
+  ctx.fillText('The ocean is glad you came.', 450, 365);
+  ctx.fillText('— Nora 💜', 450, 380);
+  ctx.restore();
+
+  // small floating embers
+  for (let i = 0; i < 8; i++) {
+    const ex = (i * 90 + frameCount * 0.5) % canvasW;
+    const ey = 400 - (frameCount * 0.3 + i * 50) % 350;
+    ctx.save();
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#ffcc77';
+    ctx.fillStyle = 'rgba(255,200,120,0.7)';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 1, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ===========================================
+// VISITOR BUBBLE
+// ===========================================
+function drawVisitorBubble(ctx) {
+  // trail
+  visitorBubble.trail.forEach((t, i) => {
+    ctx.save();
+    ctx.globalAlpha = (i / visitorBubble.trail.length) * 0.4;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#aaddff';
+    ctx.fillStyle = 'rgba(180,220,255,0.6)';
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 4 + i * 0.4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // main bubble
+  ctx.save();
+  ctx.shadowBlur = visitorBubble.near ? 25 : 15;
+  ctx.shadowColor = visitorBubble.near ? '#ffeebb' : '#aaddff';
+  ctx.fillStyle = visitorBubble.near ? 'rgba(255,238,180,0.8)' : 'rgba(180,220,255,0.7)';
+  ctx.beginPath();
+  ctx.arc(visitorBubble.x, visitorBubble.y, visitorBubble.near ? 14 : 12, 0, Math.PI*2);
+  ctx.fill();
+  // highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.arc(visitorBubble.x - 4, visitorBubble.y - 4, 3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function updateBubble() {
+  visitorBubble.x += (mouseX - visitorBubble.x) * 0.08;
+  visitorBubble.y += (mouseY - visitorBubble.y) * 0.08;
+  visitorBubble.trail.unshift({ x: visitorBubble.x, y: visitorBubble.y });
+  if (visitorBubble.trail.length > 10) visitorBubble.trail.pop();
+
+  // check near interactive
+  visitorBubble.near = false;
+  const zoneCreatures = creatures.filter(c => c.zone === currentZoneIndex);
+  for (const c of zoneCreatures) {
+    const center = c.getCenter();
+    const dx = visitorBubble.x - center.x;
+    const dy = visitorBubble.y - center.y;
+    if (Math.sqrt(dx*dx + dy*dy) < center.r + 10) {
+      visitorBubble.near = true;
+      break;
+    }
+  }
+}
+
+// ===========================================
+// MAIN OCEAN DRAW
+// ===========================================
+function drawOceanBackground(ctx) {
+  // drifting light particles
+  for (let i = 0; i < 30; i++) {
+    const x = (i * 47 + frameCount * 0.3) % canvasW;
+    const y = (i * 91 - frameCount * 0.4) % canvasH;
+    const yy = y < 0 ? y + canvasH : y;
+    ctx.save();
+    ctx.fillStyle = 'rgba(150,220,255,0.3)';
+    ctx.beginPath();
+    ctx.arc(x, yy, 1, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  // caustics
+  for (let i = 0; i < 4; i++) {
+    const x = 100 + i * 180 + Math.sin(frameCount * 0.02 + i) * 30;
+    ctx.save();
+    ctx.fillStyle = 'rgba(150,220,255,0.04)';
+    ctx.beginPath();
+    ctx.ellipse(x, 470, 60, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawShallows(ctx) {
+  // lighter water
+  const grad = ctx.createLinearGradient(0,0,0,canvasH);
+  grad.addColorStop(0, '#0a1a2a');
+  grad.addColorStop(1, '#06121f');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvasW,canvasH);
+  // light rays from above
+  for (let i = 0; i < 6; i++) {
+    const x = 50 + i * 110 + Math.sin(frameCount * 0.005 + i) * 8;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,240,200,0.05)';
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 60, 0);
+    ctx.lineTo(x + 90, 380);
+    ctx.lineTo(x - 25, 380);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // sandy floor
+  ctx.fillStyle = '#1a2030';
+  ctx.beginPath();
+  ctx.moveTo(0, 460);
+  for (let x = 0; x <= canvasW; x += 20) ctx.lineTo(x, 460 + Math.sin(x * 0.03 + frameCount * 0.01) * 4);
+  ctx.lineTo(canvasW, canvasH); ctx.lineTo(0, canvasH); ctx.closePath();
+  ctx.fill();
+  // small soft coral pink+blue at edges
+  drawShallowCoral(ctx, 50, 460, '#cc6699');
+  drawShallowCoral(ctx, 650, 460, '#6699cc');
+  drawShallowCoral(ctx, 100, 463, '#aa5588');
+
+  // gate from outside (left side, glowing)
+  ctx.save();
+  ctx.translate(60, 320);
+  ctx.scale(0.4, 0.4);
+  // glowing aura behind
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = '#ffcc77';
+  drawGate(ctx, 0, 130, 1, true);
+  ctx.restore();
+
+  // bioluminescent vines through gate
+  ctx.save();
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#88ffaa';
+  ctx.strokeStyle = '#88ffaa';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(40, 280);
+  ctx.bezierCurveTo(60, 240, 80, 300, 100, 250);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawShallowCoral(ctx, x, y, color) {
+  ctx.save();
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = color;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y - 8, 8, 0, Math.PI*2);
+  ctx.arc(x - 6, y - 4, 6, 0, Math.PI*2);
+  ctx.arc(x + 6, y - 4, 6, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCurrentZone() {
+  const ctx = oceanCtx;
+  ctx.clearRect(0,0,canvasW,canvasH);
+  ctx.save();
+  ctx.globalAlpha = 1 - Math.abs(zoneTransition);
+
+  if (inKrakenZone) {
+    drawKrakenZone(ctx);
+  } else if (inSecretCave) {
+    drawSecretCave(ctx);
+  } else {
+    if (currentZoneIndex === 0) drawShallows(ctx);
+    else if (currentZoneIndex === 1) drawKelpForest(ctx);
+    else if (currentZoneIndex === 2) drawCoralCity(ctx);
+    else if (currentZoneIndex === 3) drawSunkenLibrary(ctx);
+    else if (currentZoneIndex === 4) drawMirrorLake(ctx);
+    else if (currentZoneIndex === 5) drawCrystalCaves(ctx);
+    else if (currentZoneIndex === 6) drawWhisperingTrenches(ctx);
+    else if (currentZoneIndex === 7) drawGardenOfForgotten(ctx);
+    else if (currentZoneIndex === 8) drawAuroraDepths(ctx);
+    else if (currentZoneIndex === 9) {
+      if (inMoonTemple) drawMoonTempleInterior(ctx);
+      else drawMoonTemple(ctx);
+    }
+    else if (currentZoneIndex === 10) drawDeepDark(ctx);
+
+    // skip ocean caustics overlay for stylised zones
+    if (currentZoneIndex < 4 || currentZoneIndex === 10) drawOceanBackground(ctx);
+
+    // creatures in this zone (skip when inside moon temple interior)
+    if (!(currentZoneIndex === 9 && inMoonTemple)) {
+      creatures.filter(c => c.zone === currentZoneIndex && c.id !== 'glass_squid').forEach(c => c.draw(ctx));
+      // glass squid still drawn in zone 1
+      if (currentZoneIndex === 1) drawGlassSquid(ctx);
+    }
+  }
+
+  drawParticles(ctx);
+  drawVisitorBubble(ctx);
+
+  // cave glow flash
+  if (caveGlowFlash > 0) {
+    ctx.fillStyle = `rgba(255,238,200,${caveGlowFlash * 0.4})`;
+    ctx.fillRect(0,0,canvasW,canvasH);
+    caveGlowFlash -= 0.005;
+  }
+
+  ctx.restore();
+}
+
+// ===========================================
+// DISCOVERY SYSTEM
+// ===========================================
+const popup = document.getElementById('discovery-popup');
+const popupName = document.getElementById('discovery-name');
+const popupText = document.getElementById('discovery-text');
+let popupTimeout = null;
+
+function showDiscovery(creature) {
+  popupName.textContent = creature.name;
+  popupText.textContent = typeof creature.text === 'function' ? creature.text() : creature.text;
+
+  // Adopt button for adoptable creatures
+  if (typeof adoptableCreatures !== 'undefined' && adoptableCreatures[creature.id]) {
+    const btn = document.createElement('button');
+    btn.className = 'inline-adopt-btn';
+    if (saveData.adoptedCreature === creature.id) {
+      btn.textContent = `💜 ${saveData.adoptedName}`;
+      btn.disabled = true;
+    } else {
+      btn.textContent = '🤍 Adopt';
+      btn.onclick = (ev) => { ev.stopPropagation(); openAdoptModal(creature.id); };
+    }
+    popupText.appendChild(document.createElement('br'));
+    popupText.appendChild(btn);
+  }
+
+  popup.classList.add('show');
+  if (popupTimeout) clearTimeout(popupTimeout);
+  popupTimeout = setTimeout(() => popup.classList.remove('show'), 8000);
+
+  if (!saveData.discoveries.includes(creature.id)) {
+    saveData.discoveries.push(creature.id);
+  }
+  if (creature.onClick) creature.onClick();
+  persistSave();
+}
+
+oceanCanvas.addEventListener('mousemove', (e) => {
+  const rect = oceanCanvas.getBoundingClientRect();
+  mouseX = (e.clientX - rect.left) * (canvasW / rect.width);
+  mouseY = (e.clientY - rect.top) * (canvasH / rect.height);
+});
+
+oceanCanvas.addEventListener('click', (e) => {
+  const rect = oceanCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvasW / rect.width);
+  const y = (e.clientY - rect.top) * (canvasH / rect.height);
+
+  // Kraken Zone clicks
+  if (inKrakenZone) {
+    if (checkKrakenZoneClick(x, y)) return;
+    return;
+  }
+
+  // Kraken egg click in Deep Dark
+  if (currentZoneIndex === ZONE_DEEP_DARK && !inSecretCave && !saveData.krakenZoneUnlocked) {
+    if (checkKrakenEggClick(x, y)) return;
+  }
+
+  // Secret cave entrance
+  if (currentZoneIndex === ZONE_DEEP_DARK && !inSecretCave &&
+      x > 580 && x < 660 && y > 200 && y < 320) {
+    discoverSecretCave();
+    return;
+  }
+
+  if (inSecretCave) {
+    // click anywhere returns to deep dark? no, let user navigate. tap escape area
+    // Allow clicking outside the panels to leave
+    if (y > 430) { exitCave(); return; }
+    return;
+  }
+
+  // moon temple interior gets first crack at clicks
+  if (inMoonTemple) {
+    checkMoonTempleClick(x, y);
+    return;
+  }
+
+  // edge clicks for navigation
+  if (x < 60) { changeZone(-1); return; }
+  if (x > canvasW - 60) { changeZone(1); return; }
+
+  // glass squid organ-level clicks (kelp forest)
+  if (checkGlassSquidClick(x, y)) return;
+
+  // sunken library book clicks
+  if (currentZoneIndex === ZONE_LIBRARY && checkLibraryBookClick(x, y)) return;
+
+  // new zones special interactives
+  if (currentZoneIndex === 4 && checkMirrorLakeClick(x, y)) return;
+  if (currentZoneIndex === 5 && checkCrystalCavesClick(x, y)) return;
+  if (currentZoneIndex === 6 && checkTrenchesClick(x, y)) return;
+  if (currentZoneIndex === 7 && checkGardenClick(x, y)) return;
+  if (currentZoneIndex === 8 && checkAuroraClick(x, y)) return;
+  if (currentZoneIndex === 9 && checkMoonTempleClick(x, y)) return;
+
+  // creature clicks (skip glass_squid — handled above)
+  const zoneCreatures = creatures.filter(c => c.zone === currentZoneIndex && c.id !== 'glass_squid');
+  for (const c of zoneCreatures) {
+    const center = c.getCenter();
+    const dx = x - center.x;
+    const dy = y - center.y;
+    if (Math.sqrt(dx*dx + dy*dy) < center.r) {
+      showDiscovery(c);
+      return;
+    }
+  }
+});
+
+function discoverSecretCave() {
+  inSecretCave = true;
+  if (!saveData.caveFound) {
+    saveData.caveFound = true;
+    if (!saveData.discoveries.includes('msg5')) {
+      saveData.messagesFound++;
+      saveData.discoveries.push('msg5');
+    }
+    persistSave();
+    caveGlowFlash = 1;
+    updateZoneDots();
+  }
+  showZoneName('The Secret Cave');
+}
+function exitCave() {
+  inSecretCave = false;
+  showZoneName(zoneNames[currentZoneIndex]);
+}
+
+// ===========================================
+// ZONE NAVIGATION
+// ===========================================
+function changeZone(delta) {
+  if (inKrakenZone) { exitKrakenZone(); return; }
+  if (inSecretCave) { exitCave(); return; }
+  if (inMoonTemple) { exitMoonTemple(); return; }
+  const newZone = currentZoneIndex + delta;
+  if (newZone < 0 || newZone > NAV_MAX) return;
+  const oldZone = currentZoneIndex;
+  currentZoneIndex = newZone;
+  markZoneVisited(currentZoneIndex);
+  showZoneName(zoneNames[currentZoneIndex]);
+  updateZoneDots();
+  // farewell from adopted creature when leaving its zone
+  showFarewellIfNeeded(oldZone);
+}
+function markZoneVisited(idx) {
+  if (!saveData.visitedZones) saveData.visitedZones = [];
+  const zid = zoneIds[idx];
+  if (zid && !saveData.visitedZones.includes(zid)) {
+    saveData.visitedZones.push(zid);
+    persistSave();
+  }
+}
+function updateZoneDots() {
+  document.querySelectorAll('.zone-dot').forEach((d) => {
+    const i = parseInt(d.getAttribute('data-zone'));
+    d.classList.toggle('active', i === currentZoneIndex && !inSecretCave && !inMoonTemple);
+    if (saveData.caveFound && i === ZONE_DEEP_DARK) d.classList.add('cave-found');
+    const zid = zoneIds[i];
+    const visited = saveData.visitedZones && saveData.visitedZones.includes(zid);
+    d.classList.toggle('unvisited', !visited);
+  });
+}
+const zoneNameEl = document.getElementById('zone-name-display');
+let zoneNameTimeout = null;
+function showZoneName(name) {
+  zoneNameEl.textContent = name;
+  zoneNameEl.classList.add('show');
+  if (zoneNameTimeout) clearTimeout(zoneNameTimeout);
+  zoneNameTimeout = setTimeout(() => zoneNameEl.classList.remove('show'), 2500);
+}
+document.querySelectorAll('.zone-dot').forEach((dot) => {
+  dot.addEventListener('click', () => {
+    const zoneIdx = parseInt(dot.getAttribute('data-zone'));
+    if (inKrakenZone) inKrakenZone = false;
+    if (inSecretCave) exitCave();
+    if (inMoonTemple) exitMoonTemple();
+    if (zoneIdx === ZONE_KRAKEN) {
+      if (saveData.krakenZoneUnlocked) {
+        enterKrakenZone();
+      }
+      return;
+    }
+    currentZoneIndex = zoneIdx;
+    markZoneVisited(currentZoneIndex);
+    showZoneName(zoneNames[zoneIdx]);
+    updateZoneDots();
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (!worldUnlocked) return;
+  if (e.key === 'ArrowLeft') changeZone(-1);
+  if (e.key === 'ArrowRight') changeZone(1);
+  if (e.key === 'Escape') {
+    if (inKrakenZone) { exitKrakenZone(); return; }
+    if (inSecretCave) exitCave();
+    popup.classList.remove('show');
+    document.getElementById('kraken-creature-panel').classList.remove('show');
+  }
+});
+
+// ===========================================
+// DISCOVERY LOG
+// ===========================================
+const logIcon = document.getElementById('log-icon');
+const logModal = document.getElementById('discovery-log');
+const logGrid = document.getElementById('log-grid');
+const logClose = document.getElementById('log-close');
+
+logIcon.addEventListener('click', () => {
+  // total = creatures excluding hidden messages
+  const totalDiscoverables = creatures.length;
+  const found = saveData.discoveries.length;
+  document.getElementById('log-discoveries-stat').innerHTML =
+    `You have discovered <strong>${found}</strong> of <strong>${totalDiscoverables}</strong> secrets`;
+  document.getElementById('log-messages-stat').innerHTML =
+    `Hidden messages found: <strong>${saveData.messagesFound}/5</strong>`;
+  document.getElementById('log-cave-stat').innerHTML =
+    `Secret cave: <strong>${saveData.caveFound ? 'Found ✓' : 'Not yet found'}</strong>`;
+  document.getElementById('log-visits-stat').innerHTML =
+    `Total visits: <strong>${saveData.totalVisits}</strong>`;
+  const visitedCount = (saveData.visitedZones || []).length;
+  const totalZones = zoneIds.length - 2; // exclude secret_cave and kraken_zone from count
+  let zoneLine = document.getElementById('log-zones-stat');
+  if (!zoneLine) {
+    zoneLine = document.createElement('div');
+    zoneLine.id = 'log-zones-stat';
+    zoneLine.className = 'stat';
+    document.getElementById('log-visits-stat').after(zoneLine);
+  }
+  zoneLine.innerHTML = `Zones visited: <strong>${visitedCount}/${totalZones}</strong>`;
+
+  // Kraken Zone stat
+  let krakenLine = document.getElementById('log-kraken-stat');
+  if (!krakenLine) {
+    krakenLine = document.createElement('div');
+    krakenLine.id = 'log-kraken-stat';
+    krakenLine.className = 'stat';
+    zoneLine.after(krakenLine);
+  }
+  if (saveData.krakenZoneUnlocked) {
+    const krakenRewards = (saveData.krakenRewardsEarned || []).length;
+    krakenLine.innerHTML = `Kraken Zone: <strong>Unlocked \u2713</strong> \u2014 Rewards: <strong>${krakenRewards}/${krakenZoneCreatures.length}</strong>`;
+  } else if (saveData.krakenEggFound) {
+    krakenLine.innerHTML = `Kraken Zone: <strong>Egg found... password needed</strong>`;
+  } else {
+    krakenLine.innerHTML = `Kraken Zone: <strong>???</strong>`;
+  }
+
+  logGrid.innerHTML = '';
+  creatures.forEach(c => {
+    if (saveData.discoveries.includes(c.id)) {
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      const cv = document.createElement('canvas');
+      cv.width = 120; cv.height = 100;
+      const lctx = cv.getContext('2d');
+      lctx.fillStyle = '#020a18';
+      lctx.fillRect(0,0,120,100);
+      // tiny redraw centered (rough)
+      lctx.save();
+      lctx.translate(60 - (c.getCenter().x), 50 - (c.getCenter().y));
+      try { c.draw(lctx); } catch(e) {}
+      lctx.restore();
+      div.appendChild(cv);
+      const label = document.createElement('div');
+      label.textContent = c.name;
+      div.appendChild(label);
+      logGrid.appendChild(div);
+    }
+  });
+  logModal.classList.add('show');
+});
+logClose.addEventListener('click', () => logModal.classList.remove('show'));
+
+// ===========================================
+// PASSWORD MODAL LOGIC
+// ===========================================
+const passwordModal = document.getElementById('password-modal');
+const passwordBox = document.getElementById('password-box');
+const passwordInput = document.getElementById('password-input');
+const passwordError = document.getElementById('password-error');
+document.getElementById('key-icon').addEventListener('click', () => {
+  passwordModal.classList.add('show');
+  setTimeout(() => passwordInput.focus(), 100);
+});
+function submitPassword() {
+  const input = passwordInput.value.trim().toLowerCase();
+  if (input === SECRET_PASSWORD) {
+    localStorage.setItem('midnightOceanKey', SECRET_PASSWORD);
+    worldUnlocked = true;
+    passwordModal.classList.remove('show');
+    playGateOpenAnimation();
+  } else {
+    passwordBox.classList.add('shake');
+    setTimeout(() => passwordBox.classList.remove('shake'), 500);
+    passwordError.textContent = '"The ocean does not recognise you... yet"';
+  }
+}
+document.getElementById('password-submit').addEventListener('click', submitPassword);
+passwordInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitPassword();
+});
+
+// ===========================================
+// GATE OPEN ANIMATION
+// ===========================================
+function playGateOpenAnimation() {
+  // simple: fade sleeping screen then show night
+  let frame = 0;
+  const totalFrames = 60;
+  const sleepScreen = document.getElementById('sleeping-screen');
+  const nightScreen = document.getElementById('night-screen');
+
+  function animate() {
+    if (frame >= totalFrames) {
+      sleepScreen.classList.remove('active');
+      nightScreen.classList.add('active');
+      logIcon.style.display = 'flex';
+      markZoneVisited(0);
+      showZoneName(zoneNames[0]);
+      updateZoneDots();
+      renderCompanionPanel();
+      showAdoptedCreatureGreeting();
+      if (saveData.krakenZoneUnlocked) showKrakenDot();
+      return;
+    }
+    sleepCtx.clearRect(0,0,canvasW,canvasH);
+    drawSleepingScene();
+    // overlay flood of light
+    const t = frame / totalFrames;
+    sleepCtx.save();
+    sleepCtx.fillStyle = `rgba(170,221,255,${t * 0.7})`;
+    sleepCtx.fillRect(0,0,canvasW,canvasH);
+    // glow burst from gate center
+    const burst = sleepCtx.createRadialGradient(350, 380, 0, 350, 380, 50 + t * 600);
+    burst.addColorStop(0, `rgba(255,238,200,${t * 0.9})`);
+    burst.addColorStop(0.5, `rgba(170,221,255,${t * 0.5})`);
+    burst.addColorStop(1, 'rgba(170,221,255,0)');
+    sleepCtx.fillStyle = burst;
+    sleepCtx.fillRect(0,0,canvasW,canvasH);
+    sleepCtx.restore();
+    frame++;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ===========================================
+// MAIN LOOP
+// ===========================================
+function mainLoop() {
+  frameCount++;
+  if (worldUnlocked) {
+    updateBubble();
+    updateParticles();
+    drawCurrentZone();
+  } else {
+    drawSleepingScene();
+    drawLockCanvas();
+    // countdown
+    const txt = getTimeUntilNight();
+    document.getElementById('countdown-text').textContent = txt || '';
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+// ===========================================
+// INIT
+// ===========================================
+function init() {
+  // Clear old password if it was the previous one
+  if (localStorage.getItem('midnightOceanKey') === 'bioluminescence') {
+    localStorage.removeItem('midnightOceanKey');
+  }
+  if (checkAccess()) {
+    document.getElementById('night-screen').classList.add('active');
+    logIcon.style.display = 'flex';
+    markZoneVisited(0);
+    showZoneName(zoneNames[0]);
+    updateZoneDots();
+    renderCompanionPanel();
+    showAdoptedCreatureGreeting();
+    if (saveData.krakenZoneUnlocked) showKrakenDot();
+  } else {
+    document.getElementById('sleeping-screen').classList.add('active');
+  }
+  mainLoop();
+}
+init();
+</script>
+</body>
+</html>

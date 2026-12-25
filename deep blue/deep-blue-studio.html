@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Deep Blue Studio 🌊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #062040;
+    --bg-mid: #0a3a5a;
+    --bg-light: #0a6a9a;
+    --text: #e8f4ff;
+    --text-soft: rgba(232, 244, 255, 0.75);
+    --animals-main: #ff8844;
+    --animals-glow: #ffaa66;
+    --animals-light: rgba(255,136,68,0.15);
+    --magic-main: #cc44ff;
+    --magic-glow: #dd88ff;
+    --magic-light: rgba(204,68,255,0.15);
+    --art-main: #ff4488;
+    --art-glow: #ff88aa;
+    --art-light: rgba(255,68,136,0.15);
+    --food-main: #ffcc22;
+    --food-glow: #ffdd66;
+    --food-light: rgba(255,204,34,0.15);
+    --music-main: #44ffcc;
+    --music-glow: #88ffdd;
+    --music-light: rgba(68,255,204,0.15);
+    --space-main: #4488ff;
+    --space-glow: #88aaff;
+    --space-light: rgba(68,136,255,0.15);
+    --nature-main: #44cc44;
+    --nature-glow: #88dd88;
+    --nature-light: rgba(68,204,68,0.15);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg-mid);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: auto;
+  }
+
+  /* === NAV === */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(10,58,90,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(100,200,255,0.2);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-logo-canvas {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(68,136,255,0.15);
+    box-shadow: 0 0 20px rgba(68,200,255,0.3);
+  }
+
+  .nav-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    text-shadow: 0 0 15px rgba(68,200,255,0.6);
+    letter-spacing: 1px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.08); }
+  .nav-links a[data-topic="animals"]:hover { color: var(--animals-glow); text-shadow: 0 0 12px var(--animals-main); }
+  .nav-links a[data-topic="magic"]:hover   { color: var(--magic-glow);   text-shadow: 0 0 12px var(--magic-main); }
+  .nav-links a[data-topic="art"]:hover     { color: var(--art-glow);     text-shadow: 0 0 12px var(--art-main); }
+  .nav-links a[data-topic="food"]:hover    { color: var(--food-glow);    text-shadow: 0 0 12px var(--food-main); }
+  .nav-links a[data-topic="music"]:hover   { color: var(--music-glow);   text-shadow: 0 0 12px var(--music-main); }
+  .nav-links a[data-topic="space"]:hover   { color: var(--space-glow);   text-shadow: 0 0 12px var(--space-main); }
+  .nav-links a[data-topic="nature"]:hover  { color: var(--nature-glow);  text-shadow: 0 0 12px var(--nature-main); }
+
+  .nav-credit {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    font-style: italic;
+  }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 1.4rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; flex-direction: column; width: 100%; }
+    .nav-links.open { display: flex; }
+    .hamburger { display: block; }
+  }
+
+  /* === DAILY DISCOVERY BANNER === */
+  .daily-banner {
+    margin-top: 88px;
+    margin-left: auto; margin-right: auto;
+    max-width: 900px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, rgba(255,204,34,0.15), rgba(68,255,204,0.1));
+    border: 1px solid rgba(255,204,34,0.4);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(255,204,34,0.2);
+    text-align: center;
+    position: relative;
+  }
+  .daily-banner-label {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    color: var(--food-main);
+    text-shadow: 0 0 12px var(--food-glow);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .daily-banner-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  /* === HERO === */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  #hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .hero-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(1.2rem, 4vw, 2.8rem);
+    color: #ffd88a;
+    text-shadow:
+      0 0 20px rgba(136,221,255,0.8),
+      0 0 40px rgba(68,170,255,0.5),
+      0 4px 8px rgba(0,0,0,0.5);
+    line-height: 1.4;
+    margin: 0 0 20px;
+    letter-spacing: 2px;
+  }
+  .hero-tagline {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    color: #aaf0ff;
+    text-shadow: 0 0 20px rgba(68,200,255,0.6);
+    margin: 0 0 24px;
+  }
+  .hero-quick-nav {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 16px 0 24px;
+  }
+  .hero-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid;
+    background: rgba(10,58,90,0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .hero-circle:hover { transform: scale(1.15); }
+  .hero-circle[data-topic="animals"] { border-color: var(--animals-main); box-shadow: 0 0 20px var(--animals-light); }
+  .hero-circle[data-topic="magic"]   { border-color: var(--magic-main);   box-shadow: 0 0 20px var(--magic-light); }
+  .hero-circle[data-topic="art"]     { border-color: var(--art-main);     box-shadow: 0 0 20px var(--art-light); }
+  .hero-circle[data-topic="food"]    { border-color: var(--food-main);    box-shadow: 0 0 20px var(--food-light); }
+  .hero-circle[data-topic="music"]   { border-color: var(--music-main);   box-shadow: 0 0 20px var(--music-light); }
+  .hero-circle[data-topic="space"]   { border-color: var(--space-main);   box-shadow: 0 0 20px var(--space-light); }
+  .hero-circle[data-topic="nature"]  { border-color: var(--nature-main);  box-shadow: 0 0 20px var(--nature-light); }
+
+  .hero-welcome {
+    max-width: 640px;
+    background: rgba(10,58,90,0.55);
+    backdrop-filter: blur(8px);
+    padding: 20px 28px;
+    border-radius: 20px;
+    border: 1px solid rgba(136,221,255,0.25);
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 20px;
+    white-space: pre-line;
+  }
+  .dive-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.9rem;
+    background: linear-gradient(135deg, #44aaff, #4488ff);
+    color: #fff;
+    border: 2px solid #88ddff;
+    padding: 16px 32px;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(68,170,255,0.6), 0 8px 24px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+    letter-spacing: 2px;
+  }
+  .dive-btn:hover { transform: translateY(-4px); box-shadow: 0 0 40px rgba(136,221,255,0.9), 0 12px 32px rgba(0,0,0,0.5); }
+
+  /* === SECTIONS === */
+  .topic-section {
+    padding: 80px 40px;
+    max-width: 1100px;
+    margin: 40px auto;
+    position: relative;
+  }
+  .topic-section::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    border-radius: 32px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  #animals::before { background: var(--animals-light); box-shadow: inset 0 0 60px var(--animals-light); }
+  #magic::before   { background: var(--magic-light);   box-shadow: inset 0 0 60px var(--magic-light); }
+  #art::before     { background: var(--art-light);     box-shadow: inset 0 0 60px var(--art-light); }
+  #food::before    { background: var(--food-light);    box-shadow: inset 0 0 60px var(--food-light); }
+  #music::before   { background: var(--music-light);   box-shadow: inset 0 0 60px var(--music-light); }
+  #space::before   { background: var(--space-light);   box-shadow: inset 0 0 60px var(--space-light); }
+  #nature::before  { background: var(--nature-light);  box-shadow: inset 0 0 60px var(--nature-light); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .section-icon-canvas {
+    width: 120px; height: 120px;
+    border-radius: 24px;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .section-title-area { flex: 1; min-width: 200px; }
+  .section-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: clamp(0.8rem, 2vw, 1.3rem);
+    line-height: 1.5;
+    margin: 0 0 12px;
+  }
+  #animals .section-title { color: var(--animals-main); text-shadow: 0 0 24px var(--animals-glow); }
+  #magic .section-title   { color: var(--magic-main);   text-shadow: 0 0 24px var(--magic-glow); }
+  #art .section-title     { color: var(--art-main);     text-shadow: 0 0 24px var(--art-glow); }
+  #food .section-title    { color: var(--food-main);    text-shadow: 0 0 24px var(--food-glow); }
+  #music .section-title   { color: var(--music-main);   text-shadow: 0 0 24px var(--music-glow); }
+  #space .section-title   { color: var(--space-main);   text-shadow: 0 0 24px var(--space-glow); }
+  #nature .section-title  { color: var(--nature-main);  text-shadow: 0 0 24px var(--nature-glow); }
+
+  .section-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.75);
+    margin: 0;
+  }
+  .section-progress {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 6px;
+  }
+
+  .section-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+  }
+  .section-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+  }
+  .section-card:hover { transform: translateY(-6px); }
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .section-card:hover::before { opacity: 1; }
+  #animals .section-card:hover { border-color: var(--animals-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--animals-light); }
+  #animals .section-card::before { background: var(--animals-main); }
+  #magic .section-card:hover { border-color: var(--magic-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--magic-light); }
+  #magic .section-card::before { background: var(--magic-main); }
+  #art .section-card:hover { border-color: var(--art-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--art-light); }
+  #art .section-card::before { background: var(--art-main); }
+  #food .section-card:hover { border-color: var(--food-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--food-light); }
+  #food .section-card::before { background: var(--food-main); }
+  #music .section-card:hover { border-color: var(--music-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--music-light); }
+  #music .section-card::before { background: var(--music-main); }
+  #space .section-card:hover { border-color: var(--space-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--space-light); }
+  #space .section-card::before { background: var(--space-main); }
+  #nature .section-card:hover { border-color: var(--nature-main); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px var(--nature-light); }
+  #nature .section-card::before { background: var(--nature-main); }
+
+  .card-emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+  .card-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    margin: 0 0 6px;
+    color: #fff;
+  }
+  .card-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.15rem;
+    color: rgba(255,255,255,0.7);
+    margin: 0 0 12px;
+  }
+  .card-content {
+    font-size: 0.95rem;
+    color: var(--text-soft);
+    margin: 0 0 12px;
+  }
+  .card-extra {
+    background: rgba(0,0,0,0.25);
+    border-left: 3px solid;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: var(--text-soft);
+    margin-top: 12px;
+    display: none;
+  }
+  .card-extra.open { display: block; }
+  #animals .card-extra { border-color: var(--animals-main); }
+  #magic .card-extra { border-color: var(--magic-main); }
+  #art .card-extra { border-color: var(--art-main); }
+  #food .card-extra { border-color: var(--food-main); }
+  #music .card-extra { border-color: var(--music-main); }
+  #space .card-extra { border-color: var(--space-main); }
+  #nature .card-extra { border-color: var(--nature-main); }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .card-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .card-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .featured-card {
+    border: 2px solid var(--animals-main) !important;
+    box-shadow: 0 0 40px var(--animals-light) !important;
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(255,136,68,0.12), rgba(255,255,255,0.06)) !important;
+  }
+  .featured-badge {
+    display: inline-block;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    background: var(--animals-main);
+    color: #1a0a00;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* === GENERATORS / INTERACTIVES === */
+  .generator-block {
+    margin-top: 32px;
+    padding: 28px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    text-align: center;
+  }
+  .generator-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+    margin: 0 0 16px;
+    color: #fff;
+  }
+  .gen-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #fff;
+    border: 2px solid;
+    background: rgba(0,0,0,0.3);
+    padding: 14px 22px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 4px;
+    letter-spacing: 1px;
+  }
+  .gen-btn:hover { transform: translateY(-3px); }
+  #magic .gen-btn { border-color: var(--magic-main); box-shadow: 0 0 20px var(--magic-light); }
+  #magic .gen-btn:hover { background: var(--magic-light); }
+  #art .gen-btn { border-color: var(--art-main); box-shadow: 0 0 20px var(--art-light); }
+  #art .gen-btn:hover { background: var(--art-light); }
+  #food .gen-btn { border-color: var(--food-main); box-shadow: 0 0 20px var(--food-light); }
+  #food .gen-btn:hover { background: var(--food-light); }
+  #music .gen-btn { border-color: var(--music-main); box-shadow: 0 0 20px var(--music-light); }
+  #music .gen-btn:hover { background: var(--music-light); }
+  #space .gen-btn { border-color: var(--space-main); box-shadow: 0 0 20px var(--space-light); }
+  #space .gen-btn:hover { background: var(--space-light); }
+  #nature .gen-btn { border-color: var(--nature-main); box-shadow: 0 0 20px var(--nature-light); }
+  #nature .gen-btn:hover { background: var(--nature-light); }
+
+  .gen-output {
+    margin-top: 22px;
+    padding: 22px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 16px;
+    font-size: 1rem;
+    color: var(--text);
+    min-height: 60px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .gen-output:empty::before {
+    content: '✨';
+    font-size: 1.4rem;
+    opacity: 0.4;
+  }
+
+  .palette-row {
+    display: flex;
+    gap: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 14px 0;
+    height: 60px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .palette-swatch { flex: 1; }
+
+  /* === FOOTER === */
+  footer {
+    position: relative;
+    margin-top: 80px;
+    padding: 60px 24px 40px;
+    text-align: center;
+    overflow: hidden;
+  }
+  #footer-canvas {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .footer-content { position: relative; z-index: 1; }
+  .footer-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.1rem;
+    color: #88ddff;
+    text-shadow: 0 0 20px rgba(68,200,255,0.6);
+    margin: 0 0 16px;
+  }
+  .footer-tagline {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    color: rgba(255,255,255,0.8);
+    margin: 0 0 24px;
+  }
+  .footer-topics {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+  .footer-credit {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: var(--art-glow);
+    text-shadow: 0 0 16px var(--art-light);
+    margin: 24px 0;
+  }
+  .back-to-top {
+    display: inline-block;
+    margin: 12px;
+    padding: 14px 24px;
+    background: rgba(136,221,255,0.15);
+    border: 2px solid #88ddff;
+    border-radius: 30px;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(136,221,255,0.3);
+  }
+  .back-to-top:hover { transform: translateY(-4px); box-shadow: 0 0 30px rgba(136,221,255,0.6); }
+  .back-link {
+    display: block;
+    margin-top: 20px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .back-link:hover { color: #88ddff; }
+
+  /* === FLOATING SURPRISE BUTTON === */
+  .surprise-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    background: linear-gradient(135deg, #ff44aa, #cc44ff);
+    color: #fff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    border: 2px solid #fff;
+    padding: 14px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(255,68,170,0.6), 0 8px 24px rgba(0,0,0,0.4);
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+  }
+  .surprise-btn:hover { transform: translateY(-4px) scale(1.05); }
+
+  /* === BUBBLE POP REVEAL === */
+  .bubble-popup {
+    position: fixed;
+    background: rgba(10,58,90,0.95);
+    backdrop-filter: blur(12px);
+    border: 2px solid #88ddff;
+    border-radius: 16px;
+    padding: 14px 20px;
+    max-width: 280px;
+    color: #fff;
+    font-size: 0.85rem;
+    z-index: 1001;
+    box-shadow: 0 0 30px rgba(136,221,255,0.5);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* === MISC === */
+  .pulse-highlight {
+    animation: pulseHi 1.6s ease 2;
+  }
+  @keyframes pulseHi {
+    0%, 100% { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.4); }
+    50% { transform: translateY(-10px) scale(1.02); box-shadow: 0 16px 50px rgba(0,0,0,0.4), 0 0 60px rgba(255,255,255,0.7); }
+  }
+
+  ::selection { background: rgba(136,221,255,0.4); color: #fff; }
+
+  /* ====== GLASS SQUID SECTION ====== */
+  .glass-squid-nav {
+    color: #88ddff !important;
+    position: relative;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  .glass-squid-nav:hover {
+    background: rgba(136,221,255,0.12);
+    text-shadow: 0 0 12px rgba(136,221,255,0.8);
+  }
+  .glass-squid-nav::after {
+    content: 'NEW';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #44ffcc;
+    color: #062040;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.4rem;
+    padding: 3px 5px;
+    border-radius: 4px;
+    line-height: 1.4;
+    box-shadow: 0 0 12px rgba(68,255,204,0.6);
+  }
+
+  .glass-squid-section {
+    --section-main: #88ddff;
+    --section-glow: rgba(136,221,255,0.5);
+    --section-light: rgba(136,221,255,0.08);
+  }
+  #glass-squid::before { background: rgba(136,221,255,0.08); box-shadow: inset 0 0 60px rgba(136,221,255,0.08); }
+
+  .glass-squid-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+    margin-bottom: 60px;
+    background: rgba(136,221,255,0.05);
+    border-radius: 24px;
+    padding: 32px;
+    border: 1px solid rgba(136,221,255,0.15);
+  }
+  @media (max-width: 700px) {
+    .glass-squid-hero { grid-template-columns: 1fr; }
+  }
+  .glass-squid-hero-canvas {
+    border-radius: 16px;
+    display: block;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 20px rgba(136,221,255,0.15);
+  }
+  .glass-squid-intro {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.9;
+    margin-bottom: 16px;
+  }
+  .glass-squid-intro em { color: #88ddff; font-style: italic; }
+
+  .organs-section { margin-bottom: 60px; }
+  .organs-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    text-align: center;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .organs-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .organs-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 32px;
+    align-items: center;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  @media (max-width: 700px) {
+    .organs-container { grid-template-columns: 1fr; }
+    .organs-canvas { margin: 0 auto; display: block; }
+  }
+  .organs-canvas {
+    border-radius: 20px;
+    background: rgba(2,10,24,0.8);
+    border: 1px solid rgba(136,221,255,0.2);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 20px rgba(136,221,255,0.1);
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .organ-info-panel {
+    background: rgba(10,40,70,0.6);
+    border: 1px solid rgba(136,221,255,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .organ-placeholder-icon {
+    display: block;
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 12px;
+    animation: squidFloat 3s ease infinite;
+  }
+  @keyframes squidFloat {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
+  }
+  .organ-placeholder-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: rgba(136,221,255,0.5);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .organ-info-content { width: 100%; }
+  .organ-info-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .organ-info-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .organ-fun-fact {
+    background: rgba(136,221,255,0.1);
+    border-left: 3px solid #88ddff;
+    border-radius: 0 12px 12px 0;
+    padding: 12px 16px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.05rem;
+    color: #aaddff;
+    line-height: 1.6;
+  }
+
+  .glass-squid-cards { margin-bottom: 60px; }
+  .glass-squid-card {
+    background: rgba(136,221,255,0.05);
+    border: 1px solid rgba(136,221,255,0.15);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s ease;
+  }
+  .glass-squid-card:hover {
+    transform: translateY(-6px);
+    border-color: #88ddff;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 20px rgba(136,221,255,0.15);
+  }
+  .glass-squid-card-emoji { font-size: 2rem; margin-bottom: 12px; display: block; }
+  .glass-squid-card-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: #88ddff;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .glass-squid-card-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.8;
+  }
+
+  .defence-section { margin-bottom: 60px; }
+  .defence-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    text-align: center;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .defence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .defence-card {
+    background: rgba(136,221,255,0.06);
+    border: 1px solid rgba(136,221,255,0.15);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+  }
+  .defence-card-number {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.3rem;
+    color: rgba(136,221,255,0.4);
+    margin-bottom: 10px;
+  }
+  .defence-card-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: #88ddff;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .defence-card-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.7;
+  }
+
+  .lifecycle-section { margin-bottom: 60px; }
+  .lifecycle-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    text-align: center;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .lifecycle-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .lifecycle-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding-bottom: 28px;
+    position: relative;
+  }
+  .lifecycle-step::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 48px;
+    bottom: 0;
+    width: 2px;
+    background: rgba(136,221,255,0.2);
+  }
+  .lifecycle-step:last-child::before { display: none; }
+  .lifecycle-dot {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(136,221,255,0.1);
+    border: 2px solid rgba(136,221,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .lifecycle-content { flex: 1; padding-top: 8px; }
+  .lifecycle-stage {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    color: #88ddff;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .lifecycle-desc {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+  }
+
+  .related-squids-section { margin-bottom: 60px; }
+  .related-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    text-align: center;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .related-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .glass-squid-generator {
+    text-align: center;
+    padding: 48px 32px;
+    background: rgba(136,221,255,0.05);
+    border-radius: 24px;
+    border: 1px solid rgba(136,221,255,0.15);
+    margin-bottom: 40px;
+  }
+  .glass-squid-generator .generator-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #88ddff;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .generator-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 24px;
+  }
+  .generator-btn {
+    background: linear-gradient(135deg, #0a4a7a, #1a8acc);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(26,138,204,0.4);
+    margin-bottom: 24px;
+  }
+  .generator-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(26,138,204,0.6);
+  }
+  .generated-fact-card {
+    background: rgba(136,221,255,0.08);
+    border: 1px solid rgba(136,221,255,0.25);
+    border-radius: 20px;
+    padding: 28px 36px;
+    max-width: 600px;
+    margin: 0 auto;
+    animation: factCardIn 0.4s ease;
+  }
+  @keyframes factCardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .generated-fact-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #e8f8ff;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .facts-section-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+    color: #88ddff;
+    text-align: center;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <canvas class="nav-logo-canvas" id="nav-logo" width="40" height="40"></canvas>
+    <div class="nav-title">THE DEEP BLUE STUDIO</div>
+  </div>
+  <button class="hamburger" id="hamburger">☰</button>
+  <div class="nav-links" id="nav-links">
+    <a href="#animals" data-topic="animals">🐠 Animals</a>
+    <a href="#glass-squid" class="glass-squid-nav">🦑 Glass Squid</a>
+    <a href="#magic"   data-topic="magic">✨ Magic</a>
+    <a href="#art"     data-topic="art">🎨 Art</a>
+    <a href="#food"    data-topic="food">🍜 Food</a>
+    <a href="#music"   data-topic="music">🎵 Music</a>
+    <a href="#space"   data-topic="space">🌌 Space</a>
+    <a href="#nature"  data-topic="nature">🌿 Nature</a>
+    <span class="nav-credit">Made by Nora</span>
+  </div>
+</nav>
+
+<div class="daily-banner" id="daily-banner">
+  <div class="daily-banner-label">✨ TODAY'S DISCOVERY ✨</div>
+  <div class="daily-banner-text" id="daily-text">Loading something wonderful...</div>
+</div>
+
+<section class="hero" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <h1 class="hero-title">THE DEEP BLUE STUDIO</h1>
+    <p class="hero-tagline">A world of wonderful things — dive in</p>
+    <div class="hero-quick-nav">
+      <div class="hero-circle" data-topic="animals" data-target="animals">🐠</div>
+      <div class="hero-circle" data-topic="magic" data-target="magic">✨</div>
+      <div class="hero-circle" data-topic="art" data-target="art">🎨</div>
+      <div class="hero-circle" data-topic="food" data-target="food">🍜</div>
+      <div class="hero-circle" data-topic="music" data-target="music">🎵</div>
+      <div class="hero-circle" data-topic="space" data-target="space">🌌</div>
+      <div class="hero-circle" data-topic="nature" data-target="nature">🌿</div>
+    </div>
+    <div class="hero-welcome">Welcome to The Deep Blue Studio!!
+
+Seven worlds of wonderful things — animals, magic, art, food, music, space, and nature — all in one place. Made with love and a lot of bubbles.
+
+Explore everything below or jump straight to whatever sounds most wonderful right now.</div>
+    <button class="dive-btn" onclick="document.getElementById('animals').scrollIntoView({behavior:'smooth'})">DIVE IN 🌊</button>
+  </div>
+</section>
+
+<!-- ANIMALS -->
+<section class="topic-section" id="animals">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-animals" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🐠 ANIMALS</h2>
+      <p class="section-subtitle">The most extraordinary creatures on Earth</p>
+      <div class="section-progress" id="progress-animals">0/6 explored 🐠</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-animals"></div>
+</section>
+
+<!-- GLASS SQUID -->
+<section id="glass-squid" class="topic-section glass-squid-section">
+  <div class="section-header">
+    <canvas id="glass-squid-header-canvas" width="120" height="120" class="section-icon-canvas"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title" style="color:#88ddff;text-shadow:0 0 20px rgba(136,221,255,0.5)">🦑 THE GLASS SQUID</h2>
+      <p class="section-subtitle">"The most transparent creature in the ocean — and the most extraordinary"</p>
+    </div>
+  </div>
+
+  <div class="glass-squid-hero">
+    <canvas id="glass-squid-hero-canvas" width="700" height="320" class="glass-squid-hero-canvas"></canvas>
+    <div class="glass-squid-hero-text">
+      <p class="glass-squid-intro">
+        The glass squid — <em>Teuthowenia pellucida</em> — is completely transparent. Not camouflaged. Not hidden. Completely see-through. Every organ visible from outside. Every heartbeat observable. Every thought — if squids think — visible in the pulsing of its brain.
+      </p>
+      <p class="glass-squid-intro">
+        It lives in the mesopelagic zone — 200 to 1000 meters below the surface — where sunlight barely reaches and bioluminescence is the only light. Down here, being invisible is survival. The glass squid solved this by simply not existing visually. It is the most elegant solution to the problem of being seen that evolution has ever produced.
+      </p>
+    </div>
+  </div>
+
+  <div class="organs-section">
+    <h3 class="organs-title">🔬 INSIDE THE GLASS SQUID</h3>
+    <p class="organs-subtitle">Click each glowing organ to learn about it</p>
+    <div class="organs-container">
+      <canvas id="organs-canvas" width="320" height="400" class="organs-canvas"></canvas>
+      <div class="organ-info-panel" id="organ-info-panel">
+        <div class="organ-info-placeholder">
+          <span class="organ-placeholder-icon">🦑</span>
+          <p class="organ-placeholder-text">Click a glowing organ on the squid to learn about it</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-squid-facts-header">
+    <h3 class="facts-section-title">✦ EXTRAORDINARY FACTS ✦</h3>
+  </div>
+  <div class="section-cards glass-squid-cards" id="glass-squid-cards"></div>
+
+  <div class="defence-section">
+    <h3 class="defence-title">🌊 HOW IT SURVIVES</h3>
+    <div class="defence-grid" id="defence-grid"></div>
+  </div>
+
+  <div class="lifecycle-section">
+    <h3 class="lifecycle-title">🔄 LIFE CYCLE</h3>
+    <div class="lifecycle-timeline" id="lifecycle-timeline"></div>
+  </div>
+
+  <div class="related-squids-section">
+    <h3 class="related-title">🦑 MEET THE FAMILY</h3>
+    <p class="related-subtitle">Other extraordinary members of the squid family</p>
+    <div class="section-cards" id="related-squids-cards"></div>
+  </div>
+
+  <div class="glass-squid-generator">
+    <h3 class="generator-title">🦑 DID YOU KNOW?</h3>
+    <p class="generator-subtitle">A new glass squid fact every time you click</p>
+    <button class="generator-btn" onclick="generateSquidFact()">
+      <span>🦑</span>
+      <span>Tell me something about glass squids</span>
+    </button>
+    <div class="generated-fact-card" id="squid-fact-card" style="display:none"></div>
+  </div>
+</section>
+
+<!-- MAGIC -->
+<section class="topic-section" id="magic">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-magic" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">✨ MAGIC</h2>
+      <p class="section-subtitle">Spells, potions, and things that should not be possible</p>
+      <div class="section-progress" id="progress-magic">0/6 explored ✨</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-magic"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">✨ THE SPELL GENERATOR</h3>
+    <button class="gen-btn" onclick="generateSpell()">✨ GET A SPELL</button>
+    <div class="gen-output" id="spell-output"></div>
+  </div>
+</section>
+
+<!-- ART -->
+<section class="topic-section" id="art">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-art" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🎨 ART</h2>
+      <p class="section-subtitle">Making things that did not exist before</p>
+      <div class="section-progress" id="progress-art">0/5 explored 🎨</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-art"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">🎨 ART PROMPT GENERATOR</h3>
+    <button class="gen-btn" onclick="generateArtPrompt()">🎨 GIVE ME A PROMPT</button>
+    <div class="gen-output" id="art-output"></div>
+  </div>
+  <div class="generator-block">
+    <h3 class="generator-title">🌈 COLOR PALETTE OF THE DAY</h3>
+    <div id="palette-display"></div>
+  </div>
+</section>
+
+<!-- FOOD -->
+<section class="topic-section" id="food">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-food" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🍜 FOOD</h2>
+      <p class="section-subtitle">Every dish is a story from somewhere</p>
+      <div class="section-progress" id="progress-food">0/6 explored 🍜</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-food"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">🍜 RECIPE IDEA GENERATOR</h3>
+    <button class="gen-btn" onclick="generateRecipe()">🍜 RECIPE IDEA</button>
+    <div class="gen-output" id="recipe-output"></div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section class="topic-section" id="music">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-music" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🎵 MUSIC</h2>
+      <p class="section-subtitle">Sound that turns into feeling</p>
+      <div class="section-progress" id="progress-music">0/5 explored 🎵</div>
+    </div>
+  </div>
+  <div class="generator-block">
+    <h3 class="generator-title">🎵 AMBIENT MUSIC PLAYER</h3>
+    <div id="music-buttons"></div>
+    <div class="gen-output" id="music-output">Pick a mood to begin...</div>
+  </div>
+  <div class="section-cards" id="cards-music" style="margin-top:32px;"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">📝 LYRIC PROMPT GENERATOR</h3>
+    <button class="gen-btn" onclick="generateLyric()">🎵 GIVE ME A LYRIC PROMPT</button>
+    <div class="gen-output" id="lyric-output"></div>
+  </div>
+</section>
+
+<!-- SPACE -->
+<section class="topic-section" id="space">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-space" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🌌 SPACE</h2>
+      <p class="section-subtitle">Everything out there — and you are part of it</p>
+      <div class="section-progress" id="progress-space">0/6 explored 🌌</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-space"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">🔭 STAR FINDER</h3>
+    <div id="star-finder">
+      <p style="margin:0 0 12px;">Which hemisphere are you in?</p>
+      <button class="gen-btn" onclick="setHemisphere('north')">🌍 NORTHERN</button>
+      <button class="gen-btn" onclick="setHemisphere('south')">🌏 SOUTHERN</button>
+    </div>
+    <div class="gen-output" id="star-output"></div>
+  </div>
+</section>
+
+<!-- NATURE -->
+<section class="topic-section" id="nature">
+  <div class="section-header">
+    <canvas class="section-icon-canvas" id="icon-nature" width="120" height="120"></canvas>
+    <div class="section-title-area">
+      <h2 class="section-title">🌿 NATURE</h2>
+      <p class="section-subtitle">Everything wild and rooted and real</p>
+      <div class="section-progress" id="progress-nature">0/6 explored 🌿</div>
+    </div>
+  </div>
+  <div class="section-cards" id="cards-nature"></div>
+  <div class="generator-block">
+    <h3 class="generator-title">🌿 NATURE OBSERVATION</h3>
+    <button class="gen-btn" onclick="generateNature()">🌿 GIVE ME AN OBSERVATION</button>
+    <div class="gen-output" id="nature-output"></div>
+  </div>
+</section>
+
+<footer>
+  <canvas id="footer-canvas"></canvas>
+  <div class="footer-content">
+    <h2 class="footer-title">THE DEEP BLUE STUDIO 🌊</h2>
+    <p class="footer-tagline">"A world of wonderful things"</p>
+    <div class="footer-topics">
+      🐠 Animals &nbsp; ✨ Magic &nbsp; 🎨 Art<br>
+      🍜 Food &nbsp; 🎵 Music &nbsp; 🌌 Space &nbsp; 🌿 Nature
+    </div>
+    <p class="footer-credit">Made with 💙 by Nora</p>
+    <button class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Back to the surface</button>
+    <a class="back-link" href="../index.html">← Back to Nora's Gamer Studio</a>
+  </div>
+</footer>
+
+<button class="surprise-btn" onclick="surpriseMe()">✨ SURPRISE ME</button>
+
+<script>
+/* ====== SAVE / LOAD ====== */
+const SAVE_KEY = 'deepBlueStudio';
+let save = {
+  cardsRead: [],
+  spellsGenerated: 0,
+  artPromptsGenerated: 0,
+  musicMoodPlayed: null,
+  lastVisit: null,
+  totalVisits: 0,
+  hemisphere: null,
+};
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) save = Object.assign(save, JSON.parse(raw));
+} catch(e) {}
+save.totalVisits = (save.totalVisits || 0) + 1;
+save.lastVisit = Date.now();
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
+persist();
+
+/* ====== OCEAN BACKGROUND ====== */
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let W = 0, H = 0;
+function resizeBg() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  bgCanvas.width = W;
+  bgCanvas.height = H;
+}
+window.addEventListener('resize', resizeBg);
+resizeBg();
+
+const bubbles = Array.from({ length: 50 }, () => ({
+  x: Math.random() * W,
+  y: Math.random() * H,
+  r: 2 + Math.random() * 8,
+  speed: 0.3 + Math.random() * 0.7,
+  alpha: 0.1 + Math.random() * 0.3,
+  offset: Math.random() * Math.PI * 2,
+  fact: null,
+}));
+
+const bubbleFacts = [
+  'A jellyfish is 95% water — and so is your brain (kind of).',
+  'Sea otters hold hands while sleeping so they don\'t drift apart.',
+  'There are more stars in the universe than grains of sand on Earth.',
+  'Bananas are berries. Strawberries are not.',
+  'Honey never spoils. Archaeologists have found 3,000-year-old honey still edible.',
+  'Octopuses can taste with their suckers.',
+  'A day on Venus is longer than a year on Venus.',
+  'Wombat poop is cube-shaped.',
+  'Trees can recognize their own children through root signals.',
+  'Butterflies taste with their feet.',
+];
+// assign facts to 10 random bubbles
+for (let i = 0; i < 10; i++) bubbles[i].fact = bubbleFacts[i];
+
+let frameCount = 0;
+function drawOceanBackground() {
+  bgCtx.clearRect(0, 0, W, H);
+
+  const skyGrad = bgCtx.createLinearGradient(0, 0, 0, 80);
+  skyGrad.addColorStop(0, '#ff9944');
+  skyGrad.addColorStop(1, '#44aaff');
+  bgCtx.fillStyle = skyGrad;
+  bgCtx.fillRect(0, 0, W, 80);
+
+  const oceanGrad = bgCtx.createLinearGradient(0, 80, 0, H);
+  oceanGrad.addColorStop(0, '#0a6a9a');
+  oceanGrad.addColorStop(0.4, '#0a4a7a');
+  oceanGrad.addColorStop(1, '#062040');
+  bgCtx.fillStyle = oceanGrad;
+  bgCtx.fillRect(0, 80, W, H - 80);
+
+  // Caustics
+  for (let c = 0; c < 12; c++) {
+    const cx = (c * 80 + Math.sin(frameCount * 0.01 + c) * 30 + frameCount * 0.2) % W;
+    const cy = 100 + Math.sin(frameCount * 0.015 + c * 0.7) * 20;
+    const r = 30 + Math.sin(frameCount * 0.02 + c) * 10;
+    const caustic = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    caustic.addColorStop(0, 'rgba(255,220,150,0.12)');
+    caustic.addColorStop(1, 'transparent');
+    bgCtx.fillStyle = caustic;
+    bgCtx.beginPath();
+    bgCtx.ellipse(cx, cy, r, r * 0.4, 0, 0, Math.PI * 2);
+    bgCtx.fill();
+  }
+
+  // Light rays
+  for (let ray = 0; ray < 6; ray++) {
+    const rx = (ray * 140 + Math.sin(frameCount * 0.008 + ray) * 40) % W;
+    const rayGrad = bgCtx.createLinearGradient(rx, 80, rx + 30, H * 0.6);
+    rayGrad.addColorStop(0, 'rgba(255,220,150,0.08)');
+    rayGrad.addColorStop(1, 'transparent');
+    bgCtx.fillStyle = rayGrad;
+    bgCtx.beginPath();
+    bgCtx.moveTo(rx, 80);
+    bgCtx.lineTo(rx + 60, H * 0.6);
+    bgCtx.lineTo(rx + 30, H * 0.6);
+    bgCtx.closePath();
+    bgCtx.fill();
+  }
+
+  // Bubbles
+  bubbles.forEach(b => {
+    b.y -= b.speed;
+    b.x += Math.sin(frameCount * 0.02 + b.offset) * 0.5;
+    if (b.y < -20) {
+      b.y = H + 20;
+      b.x = Math.random() * W;
+    }
+    bgCtx.strokeStyle = `rgba(255,255,255,${b.alpha})`;
+    bgCtx.lineWidth = 1;
+    bgCtx.shadowColor = 'rgba(255,255,255,0.3)';
+    bgCtx.shadowBlur = 4;
+    bgCtx.beginPath();
+    bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    bgCtx.stroke();
+    bgCtx.fillStyle = `rgba(255,255,255,${b.alpha * 0.4})`;
+    bgCtx.beginPath();
+    bgCtx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.25, 0, Math.PI * 2);
+    bgCtx.fill();
+    bgCtx.shadowBlur = 0;
+  });
+
+  frameCount++;
+  requestAnimationFrame(drawOceanBackground);
+}
+drawOceanBackground();
+
+// Bubble click easter egg
+bgCanvas.addEventListener('click', (e) => {
+  const rect = bgCanvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  for (const b of bubbles) {
+    const d = Math.hypot(b.x - cx, b.y - cy);
+    if (d < b.r + 6 && b.fact) {
+      showBubblePopup(e.clientX, e.clientY, b.fact);
+      b.y = H + 20;
+      b.x = Math.random() * W;
+      break;
+    }
+  }
+});
+function showBubblePopup(x, y, text) {
+  const div = document.createElement('div');
+  div.className = 'bubble-popup';
+  div.textContent = '🫧 ' + text;
+  div.style.left = Math.min(x, window.innerWidth - 300) + 'px';
+  div.style.top = (y + 20) + 'px';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 5000);
+}
+
+/* ====== NAV LOGO FISH ====== */
+const navLogo = document.getElementById('nav-logo');
+const navCtx = navLogo.getContext('2d');
+let logoFrame = 0;
+function drawNavFish() {
+  navCtx.clearRect(0, 0, 40, 40);
+  // bubble bg
+  const grd = navCtx.createRadialGradient(20, 20, 2, 20, 20, 20);
+  grd.addColorStop(0, 'rgba(136,221,255,0.4)');
+  grd.addColorStop(1, 'rgba(68,136,255,0.05)');
+  navCtx.fillStyle = grd;
+  navCtx.beginPath();
+  navCtx.arc(20, 20, 18, 0, Math.PI * 2);
+  navCtx.fill();
+  // fish body
+  const fx = 20 + Math.sin(logoFrame * 0.05) * 2;
+  navCtx.fillStyle = '#ffaa66';
+  navCtx.beginPath();
+  navCtx.ellipse(fx, 20, 9, 6, 0, 0, Math.PI * 2);
+  navCtx.fill();
+  // tail
+  navCtx.beginPath();
+  navCtx.moveTo(fx - 8, 20);
+  navCtx.lineTo(fx - 14, 14);
+  navCtx.lineTo(fx - 14, 26);
+  navCtx.closePath();
+  navCtx.fill();
+  // eye
+  navCtx.fillStyle = '#fff';
+  navCtx.beginPath();
+  navCtx.arc(fx + 4, 18, 1.6, 0, Math.PI * 2);
+  navCtx.fill();
+  navCtx.fillStyle = '#000';
+  navCtx.beginPath();
+  navCtx.arc(fx + 4, 18, 0.8, 0, Math.PI * 2);
+  navCtx.fill();
+  logoFrame++;
+  requestAnimationFrame(drawNavFish);
+}
+drawNavFish();
+
+/* ====== HERO CANVAS ====== */
+const heroCanvas = document.getElementById('hero-canvas');
+const heroCtx = heroCanvas.getContext('2d');
+let heroFrame = 0;
+function resizeHero() {
+  heroCanvas.width = heroCanvas.clientWidth;
+  heroCanvas.height = heroCanvas.clientHeight;
+}
+function drawHero() {
+  resizeHero();
+  const w = heroCanvas.width, h = heroCanvas.height;
+  heroCtx.clearRect(0, 0, w, h);
+
+  // sky/sun gradient at top
+  const sky = heroCtx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#ffaa55');
+  sky.addColorStop(0.15, '#44aadd');
+  sky.addColorStop(0.5, '#0a5a8a');
+  sky.addColorStop(1, '#062040');
+  heroCtx.fillStyle = sky;
+  heroCtx.fillRect(0, 0, w, h);
+
+  // Stars through gap
+  heroCtx.fillStyle = 'rgba(255,255,200,0.8)';
+  for (let s = 0; s < 12; s++) {
+    const sx = (s * 90 + 30) % w;
+    const sy = 8 + (s % 3) * 4;
+    heroCtx.beginPath();
+    heroCtx.arc(sx, sy, 1, 0, Math.PI * 2);
+    heroCtx.fill();
+  }
+
+  // Light rays
+  for (let r = 0; r < 8; r++) {
+    const rx = (r * w / 8 + Math.sin(heroFrame * 0.005 + r) * 30);
+    const grd = heroCtx.createLinearGradient(rx, 30, rx + 40, h);
+    grd.addColorStop(0, 'rgba(255,230,160,0.18)');
+    grd.addColorStop(1, 'transparent');
+    heroCtx.fillStyle = grd;
+    heroCtx.beginPath();
+    heroCtx.moveTo(rx, 30);
+    heroCtx.lineTo(rx + 80, h);
+    heroCtx.lineTo(rx + 30, h);
+    heroCtx.closePath();
+    heroCtx.fill();
+  }
+
+  // Coral reef silhouettes
+  const coralColors = ['#ff6644', '#ff44aa', '#cc44ff', '#ffcc22', '#44ffcc'];
+  for (let c = 0; c < 14; c++) {
+    const cx = (c * w / 14) + 20;
+    const baseY = h - 20;
+    const ch = 40 + Math.sin(c * 1.7) * 30;
+    heroCtx.fillStyle = coralColors[c % coralColors.length] + 'cc';
+    heroCtx.beginPath();
+    heroCtx.moveTo(cx - 18, baseY);
+    heroCtx.lineTo(cx, baseY - ch);
+    heroCtx.lineTo(cx + 18, baseY);
+    heroCtx.closePath();
+    heroCtx.fill();
+  }
+
+  // Sea plants
+  for (let p = 0; p < 20; p++) {
+    const px = (p * w / 20);
+    const sway = Math.sin(heroFrame * 0.03 + p) * 8;
+    heroCtx.strokeStyle = 'rgba(68,204,68,0.6)';
+    heroCtx.lineWidth = 3;
+    heroCtx.beginPath();
+    heroCtx.moveTo(px, h);
+    heroCtx.quadraticCurveTo(px + sway, h - 30, px + sway * 1.5, h - 60);
+    heroCtx.stroke();
+  }
+
+  // Magical orbs (magic)
+  for (let o = 0; o < 5; o++) {
+    const ox = w * 0.2 + Math.sin(heroFrame * 0.01 + o) * 60 + o * 80;
+    const oy = h * 0.5 + Math.cos(heroFrame * 0.015 + o) * 30;
+    const orb = heroCtx.createRadialGradient(ox, oy, 0, ox, oy, 16);
+    orb.addColorStop(0, 'rgba(221,136,255,0.9)');
+    orb.addColorStop(1, 'transparent');
+    heroCtx.fillStyle = orb;
+    heroCtx.beginPath();
+    heroCtx.arc(ox, oy, 16, 0, Math.PI * 2);
+    heroCtx.fill();
+  }
+
+  // Fish
+  for (let f = 0; f < 6; f++) {
+    const fx = ((heroFrame * (0.5 + f * 0.2) + f * 130) % (w + 100)) - 50;
+    const fy = h * 0.3 + Math.sin(heroFrame * 0.02 + f) * 20 + f * 15;
+    const cols = ['#ffcc22', '#ff8844', '#44ffcc', '#ff44aa', '#88aaff', '#fff'];
+    heroCtx.fillStyle = cols[f % cols.length];
+    heroCtx.beginPath();
+    heroCtx.ellipse(fx, fy, 12, 7, 0, 0, Math.PI * 2);
+    heroCtx.fill();
+    heroCtx.beginPath();
+    heroCtx.moveTo(fx - 10, fy);
+    heroCtx.lineTo(fx - 18, fy - 5);
+    heroCtx.lineTo(fx - 18, fy + 5);
+    heroCtx.closePath();
+    heroCtx.fill();
+    heroCtx.fillStyle = '#fff';
+    heroCtx.beginPath();
+    heroCtx.arc(fx + 5, fy - 1, 1.6, 0, Math.PI * 2);
+    heroCtx.fill();
+    heroCtx.fillStyle = '#000';
+    heroCtx.beginPath();
+    heroCtx.arc(fx + 5, fy - 1, 0.8, 0, Math.PI * 2);
+    heroCtx.fill();
+  }
+
+  // Note bubbles (music)
+  for (let n = 0; n < 4; n++) {
+    const nx = w * 0.7 + n * 30;
+    const ny = h - ((heroFrame * 0.6 + n * 80) % h);
+    heroCtx.fillStyle = 'rgba(68,255,204,0.7)';
+    heroCtx.font = '16px serif';
+    heroCtx.fillText('♪', nx, ny);
+  }
+
+  // Porthole café
+  const portX = w * 0.85;
+  const portY = h * 0.55;
+  heroCtx.fillStyle = 'rgba(255,204,34,0.9)';
+  heroCtx.beginPath();
+  heroCtx.arc(portX, portY, 22, 0, Math.PI * 2);
+  heroCtx.fill();
+  heroCtx.strokeStyle = '#ffcc88';
+  heroCtx.lineWidth = 3;
+  heroCtx.stroke();
+  heroCtx.fillStyle = '#aa6622';
+  heroCtx.fillRect(portX - 6, portY - 4, 12, 8);
+
+  // Sunken canvas with paint
+  heroCtx.fillStyle = '#fff';
+  heroCtx.fillRect(w * 0.1, h * 0.7, 30, 24);
+  heroCtx.fillStyle = '#ff44aa';
+  heroCtx.fillRect(w * 0.1 + 4, h * 0.7 + 4, 8, 16);
+  heroCtx.fillStyle = '#44ffcc';
+  heroCtx.fillRect(w * 0.1 + 14, h * 0.7 + 8, 6, 12);
+
+  heroFrame++;
+  requestAnimationFrame(drawHero);
+}
+drawHero();
+window.addEventListener('resize', resizeHero);
+
+/* ====== SECTION ICON CANVASES ====== */
+function paintIconBg(ctx, color) {
+  ctx.clearRect(0, 0, 120, 120);
+  const grd = ctx.createRadialGradient(60, 60, 4, 60, 60, 60);
+  grd.addColorStop(0, color + 'cc');
+  grd.addColorStop(1, color + '11');
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.arc(60, 60, 56, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawIconAnimals() {
+  const ctx = document.getElementById('icon-animals').getContext('2d');
+  paintIconBg(ctx, '#ff8844');
+  // porthole
+  ctx.strokeStyle = '#ffcc88';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(60, 60, 42, 0, Math.PI * 2);
+  ctx.stroke();
+  // fish
+  ctx.fillStyle = '#ffcc22';
+  ctx.beginPath();
+  ctx.ellipse(60, 60, 22, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(40, 60);
+  ctx.lineTo(28, 50);
+  ctx.lineTo(28, 70);
+  ctx.closePath();
+  ctx.fill();
+  // big anime eye
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(70, 56, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(71, 57, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(72, 56, 1, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawIconMagic() {
+  const ctx = document.getElementById('icon-magic').getContext('2d');
+  paintIconBg(ctx, '#cc44ff');
+  // book
+  ctx.fillStyle = '#6a2a8a';
+  ctx.fillRect(28, 50, 64, 40);
+  ctx.fillStyle = '#fff5ee';
+  ctx.fillRect(32, 54, 56, 32);
+  ctx.strokeStyle = '#cc44ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(60, 54);
+  ctx.lineTo(60, 86);
+  ctx.stroke();
+  // sparkles
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const sx = 60 + Math.cos(a) * 38;
+    const sy = 50 + Math.sin(a) * 24;
+    ctx.fillStyle = '#dd88ff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // text lines
+  ctx.strokeStyle = '#cc44ff';
+  ctx.lineWidth = 1;
+  for (let l = 0; l < 4; l++) {
+    ctx.beginPath();
+    ctx.moveTo(36, 60 + l * 6);
+    ctx.lineTo(56, 60 + l * 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(64, 60 + l * 6);
+    ctx.lineTo(84, 60 + l * 6);
+    ctx.stroke();
+  }
+}
+
+function drawIconArt() {
+  const ctx = document.getElementById('icon-art').getContext('2d');
+  paintIconBg(ctx, '#ff4488');
+  // palette
+  ctx.fillStyle = '#cc8855';
+  ctx.beginPath();
+  ctx.ellipse(60, 60, 38, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // thumb hole
+  ctx.fillStyle = '#0a3a5a';
+  ctx.beginPath();
+  ctx.arc(82, 60, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // paint blobs
+  const blobs = [
+    [45, 48, '#ff4488'], [62, 44, '#44ffcc'], [78, 50, '#ffcc22'],
+    [50, 70, '#cc44ff'], [70, 72, '#4488ff'],
+  ];
+  blobs.forEach(([x, y, c]) => {
+    const grd = ctx.createRadialGradient(x, y, 0, x, y, 8);
+    grd.addColorStop(0, c);
+    grd.addColorStop(1, c + '00');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawIconFood() {
+  const ctx = document.getElementById('icon-food').getContext('2d');
+  paintIconBg(ctx, '#ffcc22');
+  // café porthole
+  ctx.fillStyle = '#5a3a1a';
+  ctx.beginPath();
+  ctx.arc(60, 60, 44, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffcc66';
+  ctx.beginPath();
+  ctx.arc(60, 60, 38, 0, Math.PI * 2);
+  ctx.fill();
+  // bowl
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.ellipse(60, 70, 22, 8, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#cc6622';
+  ctx.fillRect(40, 64, 40, 6);
+  // steam
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 2;
+  for (let s = 0; s < 3; s++) {
+    ctx.beginPath();
+    ctx.moveTo(50 + s * 10, 58);
+    ctx.quadraticCurveTo(54 + s * 10, 50, 50 + s * 10, 42);
+    ctx.stroke();
+  }
+  // little fish looking in
+  ctx.fillStyle = '#88aaff';
+  ctx.beginPath();
+  ctx.ellipse(95, 50, 5, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawIconMusic() {
+  const ctx = document.getElementById('icon-music').getContext('2d');
+  paintIconBg(ctx, '#44ffcc');
+  // notes as bubbles
+  const notes = [
+    [40, 50, 12, '#88ffdd'],
+    [70, 70, 16, '#44ffcc'],
+    [80, 40, 10, '#aaffee'],
+    [50, 80, 9, '#66ffcc'],
+  ];
+  notes.forEach(([x, y, r, c]) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0a3a5a';
+    ctx.font = `bold ${r * 1.4}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('♪', x, y);
+  });
+}
+
+function drawIconSpace() {
+  const ctx = document.getElementById('icon-space').getContext('2d');
+  paintIconBg(ctx, '#4488ff');
+  // porthole frame
+  ctx.strokeStyle = '#88aaff';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(60, 60, 44, 0, Math.PI * 2);
+  ctx.stroke();
+  // top half: stars (space)
+  ctx.fillStyle = '#0a0820';
+  ctx.beginPath();
+  ctx.arc(60, 60, 42, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  for (let s = 0; s < 12; s++) {
+    const sx = 30 + Math.random() * 60;
+    const sy = 25 + Math.random() * 30;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 1 + Math.random() * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // bottom half: water
+  ctx.fillStyle = '#0a4a7a';
+  ctx.beginPath();
+  ctx.arc(60, 60, 42, 0, Math.PI);
+  ctx.fill();
+  // fish
+  ctx.fillStyle = '#ffcc22';
+  ctx.beginPath();
+  ctx.ellipse(50, 78, 7, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawIconNature() {
+  const ctx = document.getElementById('icon-nature').getContext('2d');
+  paintIconBg(ctx, '#44cc44');
+  // kelp fronds
+  for (let k = 0; k < 5; k++) {
+    const x = 25 + k * 17;
+    ctx.strokeStyle = '#44cc44';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, 110);
+    ctx.quadraticCurveTo(x + 6, 70, x + 2, 30);
+    ctx.stroke();
+    // leaves
+    ctx.fillStyle = '#88dd88';
+    for (let l = 0; l < 4; l++) {
+      ctx.beginPath();
+      ctx.ellipse(x + 4, 40 + l * 15, 6, 3, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // light
+  const lg = ctx.createLinearGradient(0, 0, 0, 60);
+  lg.addColorStop(0, 'rgba(255,255,200,0.4)');
+  lg.addColorStop(1, 'transparent');
+  ctx.fillStyle = lg;
+  ctx.fillRect(0, 0, 120, 60);
+}
+
+drawIconAnimals();
+drawIconMagic();
+drawIconArt();
+drawIconFood();
+drawIconMusic();
+drawIconSpace();
+drawIconNature();
+
+/* ====== DATA ====== */
+const animalCards = [
+  { emoji:'🦑', title:'The Glass Squid', subtitle:'You can see straight through it', fact:'The glass squid is completely transparent. Its glowing organs — brain, hearts, eyes — are fully visible from outside. It has three hearts. They all beat faster when it is excited.', funFact:'Its brain wraps around its throat — every time it swallows food it passes through its own brain.' },
+  { emoji:'🦩', title:'The Flamingo', subtitle:'Pink from what they eat', fact:'Flamingos are not born pink. They are born grey-white. They turn pink because of the carotenoid pigments in the algae and shrimp they eat. A flamingo that stops eating pink food turns white.', funFact:'A group of flamingos is called a flamboyance. Scientists named it and they were absolutely right to.' },
+  { emoji:'🐙', title:'The Octopus', subtitle:'Three hearts and blue blood', fact:'Octopuses have three hearts, blue blood, and nine brains — one central brain and one in each arm. Each arm can act independently. An octopus arm that has been removed will continue reacting to stimuli for up to an hour.', funFact:'Octopuses are the only invertebrates known to use tools. They carry coconut shells to use as portable shelters.' },
+  { emoji:'🦋', title:'The Monarch Butterfly', subtitle:'Navigates by the sun', fact:'Monarch butterflies migrate up to 4,500 kilometers — further than any other insect. They navigate using a sun compass in their antennae that is corrected by a circadian clock. No single butterfly makes the full round trip. It takes multiple generations.', funFact:'Monarchs taste with their feet. They have taste sensors on their feet that are 200 times more sensitive than the human tongue.' },
+  { emoji:'🐋', title:'The Blue Whale', subtitle:'The largest animal ever', fact:'The blue whale is the largest animal ever to have existed on Earth — larger than any dinosaur. Its heart is the size of a small car. A child could crawl through its arteries. Its heartbeat can be detected from 3 kilometers away.', funFact:'Blue whales communicate at frequencies too low for humans to hear without equipment. Their songs can travel thousands of kilometers through the ocean.' },
+  { emoji:'🦐', title:'The Mantis Shrimp', subtitle:'Punches faster than a bullet', fact:'The mantis shrimp punches so fast it creates a cavitation bubble — a flash of light and heat as intense as the surface of the sun — just from the speed of its strike. It can punch through aquarium glass.', funFact:'Mantis shrimp have 16 types of photoreceptors. Humans have 3. Scientists thought they would see color far better than us. Experiments showed they actually process color completely differently — still figuring out exactly how.' },
+];
+
+const magicCards = [
+  { emoji:'🔮', title:'Crystal Magic', subtitle:'Stones that hold the light', content:'Different crystals have been used in magic traditions for thousands of years. Amethyst for calm. Rose quartz for kindness. Obsidian for protection. Whether or not they are magic, they are extraordinary — formed over millions of years by heat and pressure underground.', activity:'Try this: hold a crystal up to a light and look through it. It refracts the light differently based on its structure. You are literally looking at millions of years of geology.' },
+  { emoji:'🌙', title:'Moon Magic', subtitle:'The pull of the night', content:'The moon controls the tides of the entire ocean. It affects the behavior of animals, the growth of plants, the timing of migrations. Many ancient traditions built their whole calendar around the moon. There is real magic in something that can move an ocean from 384,000 kilometers away.', activity:'Try this: look up the current moon phase tonight. Notice how it feels different from last week. The moon changes a little every day. So do you.' },
+  { emoji:'🌿', title:'Herb Magic', subtitle:'Plants with hidden powers', content:'Lavender genuinely calms the nervous system — verified by science. Peppermint genuinely improves alertness. Chamomile genuinely aids sleep. The "magic" of herbs turned out to be biochemistry. Plants evolved these chemicals to protect themselves. We discovered they work on us too.', activity:'Try this: smell fresh lavender next time you see it. Notice if anything changes. That is not imagination. That is chemistry.' },
+  { emoji:'✨', title:'Star Magic', subtitle:'You are made of stars', content:'Every atom in your body heavier than hydrogen was forged in the nuclear furnace of a star that exploded billions of years ago. The calcium in your bones. The iron in your blood. The oxygen in your lungs. All of it. You are literally made of stardust. That is not metaphor. That is physics.', activity:'Try this: look at your hand. Every atom in it except hydrogen has been inside a star. You contain multitudes. Specifically, ancient exploded ones.' },
+  { emoji:'💜', title:'Word Magic', subtitle:'Words that change things', content:'Words are magic in the most literal sense — they cause things to happen that would not otherwise happen. The right words at the right moment can change how someone sees themselves forever. The wrong words can do the same. Every conversation is a spell. Choose your words like they matter. They do.', activity:"Try this: tell someone today one specific true thing you like about them. Not 'you're nice' — something specific. Watch what happens. That is real magic." },
+  { emoji:'🌊', title:'Water Magic', subtitle:'The most magical substance', content:'Water is genuinely extraordinary. It is less dense as a solid than a liquid — which is why ice floats, which is why lakes do not freeze solid in winter, which is why life survived ice ages. It dissolves more substances than any other liquid. It carries heat better than almost anything. It covers 71% of the Earth and makes up 60% of you. Magic would have to work very hard to be more impressive than water.', activity:'Try this: drink a glass of water slowly and think about what it has been. Rain. River. Cloud. Ocean. Ice. Snow. That water is ancient.' },
+];
+
+const spells = [
+  'The Clarity Spell: Write down the thing that is worrying you. Write it in full. Fold the paper. Put it somewhere you cannot see it. The worry does not go away but it goes outside your head. Helps more than it should.',
+  'The Gratitude Charm: Before you sleep name three specific things from today that were good. Not big things. Small ones. The smell of something. A moment that made you smile. Something that worked. Do this every night for a week. Notice what changes.',
+  'The Courage Potion: Drink a glass of water slowly. Tell yourself one true thing you are capable of. Something you have actually done. Evidence-based confidence is the most powerful kind.',
+  'The Fresh Start Spell: Open a window. Take three slow breaths of outside air. Decide that whatever happened before this moment does not define what happens next. Works as many times as you need it.',
+  'The See-Clearly Charm: Put your hands over your eyes for 30 seconds. Complete darkness. Then remove them. Notice how much more color there is in the world than you remembered. Works for seeing people clearly too.',
+  'The Memory Keeper: Write down one thing from today you want to remember in ten years. One specific thing. A smell, a moment, a feeling. Do this whenever something feels worth keeping. You are writing your own history.',
+  'The Kindness Spell: Do one specific kind thing today without telling anyone you did it. No credit, no acknowledgement. Just the thing. Notice how it feels. That feeling is real magic.',
+];
+
+const artCards = [
+  { emoji:'🎨', title:'Watercolor Magic', subtitle:'Letting the water decide', content:'Watercolor is the only art medium that has a life of its own. You put water and pigment on paper and then the water moves where it wants. The best watercolor artists know when to stop controlling and let the water do something unexpected. Learning to let go is half the skill.', tip:'Tip: wet the paper before you paint and watch the colors bloom outward on their own. You cannot plan it. That is the point.' },
+  { emoji:'✏️', title:'Character Design', subtitle:'Making people who never existed', content:'Every character starts with one decision — one specific detail that makes them real. Not their whole personality. Just one thing. The color of their hair. The way they stand. A detail that only they would have. Everything else grows from that one true thing.', tip:'Tip: draw your character doing something specific — not posing, doing something. Washing dishes. Running. Laughing. Characters become real when they move.' },
+  { emoji:'🖊️', title:'Line Art', subtitle:'The confidence of a single line', content:'A line drawing made with total confidence looks completely different from the same drawing made with hesitation. The hand knows. The line knows. Practice drawing without lifting your pen — one continuous line for the whole face, the whole figure, the whole scene. Speed is practice. Hesitation is fear.', tip:'Tip: draw the same thing 20 times fast without caring how it looks. The 20th one will surprise you.' },
+  { emoji:'🌈', title:'Color Theory', subtitle:'Why some colors fight and some sing', content:'Colors directly opposite each other on the color wheel — complementary colors — vibrate against each other visually. This is not opinion. It is how the eye processes wavelengths. Blue and orange. Purple and yellow. Red and green. Put them together and they intensify each other. That is why sunsets are so dramatic — the sky does complementary color automatically.', tip:"Tip: find the complementary color of your main character's design. Use it as a small accent. Notice what happens." },
+  { emoji:'📖', title:'Visual Storytelling', subtitle:'What you show and what you hide', content:"The most powerful moment in an illustration is not what you draw — it is what you leave for the viewer to imagine. A door slightly open. A figure half in shadow. A letter face-down. The viewer's imagination fills in what you left out and because it is their imagination it is perfectly calibrated to affect them. Leave space. Leave gaps. Trust people to fill them.", tip:'Tip: draw a scene where something important just happened — but do not show what. Just the aftermath. See what the viewer feels.' },
+];
+
+const artPrompts = [
+  'Draw a creature that is half something that lives underwater and half something that lives in the sky.',
+  'Draw what music looks like if it were visible.',
+  'Draw a character who has never been sad.',
+  'Draw your favorite smell.',
+  'Draw what 3am feels like.',
+  'Draw a building that grows like a plant.',
+  'Draw the inside of a word — any word you love.',
+  'Draw a creature that is made entirely of a specific weather.',
+  'Draw what it feels like to almost remember something.',
+  'Draw a character whose superpower is that they are very very still.',
+  'Draw what home smells like.',
+  'Draw a creature that lives in the space between things.',
+];
+
+const dailyPalettes = [
+  { name:'Deep Ocean Dawn', colors:['#0a1a3a','#1a4a8a','#4488cc','#88ccff','#ffcc88'], description:'The colors of early morning over a calm ocean.' },
+  { name:'Forest After Rain', colors:['#0a1408','#1a3a18','#448844','#88cc88','#cceecc'], description:'Everything is darker when it is wet. Everything is greener.' },
+  { name:'Sunset Coral', colors:['#2a0a08','#8a2a18','#cc6644','#ffaa88','#ffeecc'], description:'The moment before the sun touches the horizon.' },
+  { name:'Storm Light', colors:['#0a0818','#2a2848','#4a4888','#8888cc','#ffeeaa'], description:'The specific yellow-green of the light before a storm.' },
+  { name:'Midnight Garden', colors:['#040808','#0a1810','#1a3a2a','#4a8a6a','#88ffcc'], description:'Everything that grows without sunlight has its own kind of light.' },
+  { name:'Rose Gold Morning', colors:['#1a0808','#4a1818','#aa5544','#ddaa88','#fff0e0'], description:'Warm and personal and almost too beautiful to look at directly.' },
+  { name:'Arctic Blue', colors:['#040818','#0a1a3a','#1a4a7a','#4a8acc','#aaddff'], description:'Cold and clear and ancient.' },
+];
+
+const foodCards = [
+  { emoji:'🍜', title:'Ramen', subtitle:'Japan — a bowl with a thousand variations', content:'Ramen broth can take up to 18 hours to make. Some ramen shops open at 11am and close when the broth runs out — sometimes in two hours. The noodles must be eaten within minutes of being served or they change texture. Ramen is a food that requires commitment from everyone involved.', wonderFact:'There is a ramen museum in Yokohama, Japan, dedicated entirely to the history and regional variations of ramen. It contains 8 restaurants each serving a different regional style.' },
+  { emoji:'🧇', title:'Waffles', subtitle:'Belgium — a grid with a purpose', content:'The grid pattern of a waffle is not decorative. It creates more surface area to hold toppings, allows for even heat distribution during cooking, and makes the waffle crispy on the outside while remaining soft inside. The waffle iron was invented in the 14th century. Someone has been solving breakfast engineering problems for 700 years.', wonderFact:'Belgian waffles and Brussels waffles are different things. There are entire Belgian food debates about this. It matters enormously to the people involved.' },
+  { emoji:'🌮', title:'Tacos', subtitle:'Mexico — a perfect delivery system', content:'The tortilla is one of the most perfect food delivery systems ever invented. Soft, flexible, edible, holds heat. Archaeological evidence suggests tortillas have been made in Mexico for at least 10,000 years. The taco as a format predates almost every other food wrapper still in common use.', wonderFact:'There are tacos filled with things nobody outside Mexico would expect — chapulines (toasted grasshoppers), huitlacoche (a corn fungus considered a delicacy), and escamoles (ant larvae, served since Aztec times).' },
+  { emoji:'🫕', title:'Curry', subtitle:'South Asia — a thousand variations', content:'There is no single dish called "curry." The word was used by British colonizers to describe an enormous variety of completely different South Asian dishes. Each region of India, Sri Lanka, Thailand, and Japan has its own distinct curries with completely different spices, techniques, and histories. Using one word for all of them is like using one word for all music.', wonderFact:"Japanese curry — kare — was introduced to Japan by the British Navy in the late 1800s and has since evolved into something completely distinct. It is one of Japan's most popular dishes and is almost unrecognizable as related to South Asian curries." },
+  { emoji:'🧁', title:'Cake', subtitle:'Everywhere — for every occasion', content:'The earliest cakes were made in ancient Egypt and were more like sweetened bread than what we think of as cake today. Frosting was invented in the 17th century. Layered cakes became possible in the 19th century when chemical leavening agents were developed. Every birthday cake is 4,000 years of baking evolution.', wonderFact:'The most expensive cake ever made cost $75 million. It was designed for a UAE jeweller and contained diamonds and other precious gems. It is technically food. Nobody ate it.' },
+  { emoji:'🍵', title:'Tea', subtitle:'China — 5,000 years of history in a cup', content:'Tea is the second most consumed beverage in the world after water. It has been drunk continuously for 5,000 years. Different processing of the same tea plant — Camellia sinensis — produces green tea, black tea, white tea, oolong, and pu-erh. They are all from the same plant. The difference is in how they are handled after picking.', wonderFact:"The Boston Tea Party destroyed 342 chests of tea worth about $1.7 million in today's money. The political and historical consequences of this amount of destroyed tea changed the world." },
+];
+
+const recipeIdeas = [
+  { name:'Midnight Cookies', description:'Dark chocolate cookies with a sprinkle of sea salt and a hidden caramel center. Baked until just barely set so the center stays soft.' },
+  { name:'Storm Soup', description:'A rich deep broth made darker and smokier than usual. For days when you need something that tastes like being safely inside while the weather does its worst.' },
+  { name:'Sunrise Toast', description:'Thick toast with layers that go from dark at the bottom to light at the top — dark jam, cream cheese, honey drizzle, a thin slice of fresh fruit. Edible sunrise.' },
+  { name:'Forest Floor Salad', description:'Everything earthy and green and slightly wild. Bitter leaves, roasted mushrooms, toasted seeds, a dressing that smells like the outdoors.' },
+  { name:'Star Milk', description:'Warm milk with honey, cardamom, and a tiny pinch of edible gold. For just before sleeping. For dreaming well.' },
+  { name:'Ocean Bread', description:'Bread with sea salt embedded in the crust, slightly blue-green from a natural food coloring, shaped into waves. Tastes completely normal. Looks like the sea.' },
+];
+
+const musicCards = [
+  { emoji:'🎵', title:'Why Music Gives You Chills', content:'The chills you get from music — called frisson — are caused by unexpected harmonic resolutions or emotional builds that your brain predicted but not quite. Your brain releases dopamine in anticipation and then in response. Music is hacking your reward system through pattern and surprise simultaneously.' },
+  { emoji:'🥁', title:'Rhythm Comes First', content:'Rhythm is the oldest form of music. Before melody. Before harmony. Before any instrument with pitch. Percussion — hitting things — appears in every human culture documented, including the most isolated. Humans are rhythm animals. Babies respond to rhythm before they understand language.' },
+  { emoji:'🎼', title:'What a Key Signature Feels Like', content:'Different musical keys have genuine emotional associations that have been consistent across centuries. D minor is often described as sad and serious. C major as bright and simple. F major as pastoral and peaceful. Whether this is inherent or cultural conditioning is debated. The emotional response is not.' },
+  { emoji:'🌍', title:'Music Across Every Culture', content:'Every human culture ever documented has music. The specific scales, rhythms, and instruments vary enormously. But the use of organized sound to express emotion and create shared experience — universal. Music may be as old as language. Some researchers believe it is older.' },
+  { emoji:'🧠', title:'Music and Memory', content:'Music is processed in multiple areas of the brain simultaneously — more than almost any other activity. This is why music is so strongly linked to memory. A song can return you to a specific moment with more vividness than almost any other trigger. The brain files music alongside everything else you were experiencing when you heard it.' },
+];
+
+const musicMoods = [
+  { id:'ocean',   label:'🌊 Ocean',   description:'Soft waves and deep water tones' },
+  { id:'forest',  label:'🌿 Forest',  description:'Wind through leaves, distant birds' },
+  { id:'night',   label:'🌙 Night',   description:'Slow and dreamy, like 3am' },
+  { id:'morning', label:'☀️ Morning', description:'Warm and bright and new' },
+];
+
+const lyricPrompts = [
+  'Write a song about something that nobody notices but you.',
+  'Write a song from the perspective of the last hour of the day.',
+  'Write a song about the specific feeling of almost remembering something.',
+  'Write a chorus about something small that felt enormous.',
+  'Write a verse about a place you have only been once.',
+  'Write a song where the narrator is a very old tree.',
+  'Write something about the color of a specific memory.',
+  'Write a verse about what home sounds like.',
+];
+
+const spaceCards = [
+  { emoji:'⭐', title:'You Are Made of Stars', content:'Every element in your body heavier than hydrogen was forged in a stellar explosion. The calcium in your bones, the iron in your blood, the oxygen you just breathed — all of it was inside a star before it was inside you. Carl Sagan said we are star stuff. He was not being poetic. He was being precise.', scale:'The nearest star after the sun is 4.24 light years away. Light takes 4.24 years to reach us from there.' },
+  { emoji:'🌍', title:'How Small Earth Is', content:'If the sun were the size of a basketball, Earth would be the size of a peppercorn 26 meters away. The nearest star would be another basketball 7,000 kilometers away. The Milky Way galaxy contains 200-400 billion stars. The observable universe contains an estimated 2 trillion galaxies.', scale:'Earth has been around for 4.5 billion years. The universe has been around for 13.8 billion years. We are relatively new.' },
+  { emoji:'🪐', title:'The Rings of Saturn', content:"Saturn's rings are made of ice and rock ranging from microscopic particles to chunks the size of houses. They are extraordinarily thin relative to their width — about 10 meters thick on average but 282,000 kilometers wide. If you scaled Saturn to the size of a basketball, its rings would be thinner than a sheet of paper.", scale:'The rings are temporary on astronomical timescales. They will likely be gone in 100 million years.' },
+  { emoji:'🌌', title:'The Milky Way', content:'The Milky Way is a barred spiral galaxy approximately 100,000 light years across. Our solar system is located about 26,000 light years from the galactic center — in a relatively quiet outer arm. The galaxy is rotating. At our location we are moving at approximately 828,000 kilometers per hour around the galactic center.', scale:'We complete one orbit of the Milky Way every 225-250 million years. The last time we were in this position, dinosaurs had not yet appeared.' },
+  { emoji:'🕳️', title:'Black Holes', content:'A black hole is a region of spacetime where gravity is so strong that nothing — not even light — can escape. They form when massive stars collapse at the end of their lives. At the center is a singularity — a point of infinite density where our current physics breaks down. We do not know what happens there. Not yet.', scale:'The supermassive black hole at the center of the Milky Way — Sagittarius A* — has a mass 4 million times that of our sun.' },
+  { emoji:'🔭', title:'Looking Backward in Time', content:'When you look at a star you are seeing light that left it years, decades, centuries, or millennia ago. The further away the star the older the light. Some of the stars you can see no longer exist — they burned out after the light we see now left them. Stargazing is time travel.', scale:'The Andromeda Galaxy — visible to the naked eye on a clear night — is 2.5 million light years away. The light you see left it 2.5 million years ago, before modern humans existed.' },
+];
+
+const northernHighlights = [
+  'Orion is visible in the winter sky — look for the three belt stars.',
+  'The Big Dipper is always visible — follow its outer edge to find the North Star.',
+  'Venus is the brightest object after the moon — visible just after sunset or before sunrise.',
+];
+const southernHighlights = [
+  'The Southern Cross is your navigation star cluster.',
+  'The Magellanic Clouds — two small irregular galaxies — are visible to the naked eye.',
+  'Scorpius is much more dramatic from the southern hemisphere.',
+];
+
+const natureCards = [
+  { emoji:'🌳', title:'Trees Talk to Each Other', content:'Trees in a forest communicate through an underground fungal network — the mycorrhizal network — sometimes called the wood wide web. Through this network they share nutrients, send chemical signals about pests and diseases, and older trees appear to preferentially support younger trees of the same species.', wonderFact:'Trees under attack by insects release chemical signals that neighboring trees detect and respond to by producing defensive compounds in their own leaves.' },
+  { emoji:'🍄', title:'The Largest Living Thing', content:'The largest living organism on Earth is a fungus — Armillaria ostoyae — growing in the Malheur National Forest in Oregon. It covers 9.6 square kilometers and is estimated to be between 2,000 and 8,000 years old. It looks like nothing on the surface. The organism is entirely underground.', wonderFact:'Fungi are more closely related to animals than to plants. They exhale carbon dioxide like animals. They were reclassified out of the plant kingdom in 1969.' },
+  { emoji:'🌊', title:'The Ocean Produces Our Air', content:"More than half of the oxygen in Earth's atmosphere is produced not by forests but by ocean phytoplankton — microscopic plant-like organisms floating in sunlit surface waters. The ocean is the world's largest ecosystem and its health directly determines whether the air we breathe has enough oxygen.", wonderFact:'Prochlorococcus — a tiny ocean bacterium — may be responsible for up to 20% of the oxygen in every breath you take. It was only discovered in 1986.' },
+  { emoji:'❄️', title:'Snowflakes Are All Different', content:'Every snowflake is genuinely unique — not just in theory but in fact. A snowflake is an ice crystal that grows as it falls through different air temperatures and humidity levels. The exact path it takes through the atmosphere determines its structure. Two snowflakes can only be identical if they fall through an identical atmosphere. This has never happened.', wonderFact:'Snowflakes always have six sides because of the molecular structure of ice. Water molecules bond in a hexagonal lattice. The six-fold symmetry is chemistry.' },
+  { emoji:'🦋', title:'Metamorphosis Is Extraordinary', content:'Inside a chrysalis, a caterpillar does not gradually transform into a butterfly. It dissolves almost entirely — its body breaks down into an undifferentiated cellular soup — and then reorganizes into a completely different animal. It is not growth. It is reconstruction. A caterpillar and a butterfly share almost no physical structures.', wonderFact:'Research suggests that butterflies retain some memories from their caterpillar stage — including learned aversions to certain smells. The mind survives what the body does not.' },
+  { emoji:'🌺', title:'Flowers and Insects Evolved Together', content:'Flowering plants and the insects that pollinate them evolved together in a process called coevolution — each shaping the other over millions of years. The tube length of a flower often matches the beak length of the specific bird or insect that pollinates it. Some orchids have evolved to look and smell exactly like the female of a specific bee species. The bee tries to mate with the flower. The flower gets pollinated.', wonderFact:'When Darwin found an orchid in Madagascar with a 30cm nectar tube he predicted there must be a moth with a 30cm tongue to pollinate it. It was not discovered until after his death. He was right.' },
+];
+
+const natureObservations = [
+  'Go outside and find something living that is smaller than your thumbnail.',
+  'Look up. Count the different types of cloud you can see.',
+  'Find something in nature that is the exact color of your favorite color.',
+  'Listen for 60 seconds without doing anything else. Count how many distinct sounds you hear.',
+  'Find something that has been in the same spot for at least a year.',
+  'Look for evidence that another creature has been somewhere you are standing.',
+  'Find something that is beautiful for no practical reason.',
+  'Pick up something small from the ground. Think about how old it is.',
+];
+
+/* ====== CARD RENDERING ====== */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function makeCard(topic, idx, data, extraLabel, extraField) {
+  const cardId = `${topic}-${idx}`;
+  const div = document.createElement('div');
+  div.className = 'section-card';
+  div.dataset.cardId = cardId;
+  let html = `
+    <span class="card-emoji">${data.emoji || '✨'}</span>
+    <h3 class="card-title">${escapeHtml(data.title)}</h3>
+    ${data.subtitle ? `<p class="card-subtitle">${escapeHtml(data.subtitle)}</p>` : ''}
+    <p class="card-content">${escapeHtml(data.content || data.fact)}</p>
+  `;
+  if (data[extraField]) {
+    html += `<div class="card-extra">${escapeHtml(data[extraField])}</div>`;
+  }
+  html += `<div class="card-actions">`;
+  if (data[extraField]) {
+    html += `<button class="card-btn read-more">${extraLabel}</button>`;
+  }
+  html += `<button class="card-btn share-btn">Share this ✨</button></div>`;
+  div.innerHTML = html;
+
+  div.querySelector('.read-more')?.addEventListener('click', () => {
+    div.querySelector('.card-extra').classList.toggle('open');
+    markRead(cardId);
+  });
+  div.querySelector('.share-btn').addEventListener('click', () => {
+    const text = `${data.title} — ${data.content || data.fact}`;
+    navigator.clipboard?.writeText(text);
+    const b = div.querySelector('.share-btn');
+    const old = b.textContent;
+    b.textContent = 'Copied! 💙';
+    setTimeout(() => b.textContent = old, 1500);
+  });
+  div.addEventListener('click', () => markRead(cardId));
+  return div;
+}
+
+function markRead(id) {
+  if (!save.cardsRead.includes(id)) {
+    save.cardsRead.push(id);
+    persist();
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const counts = { animals:6, magic:6, art:5, food:6, music:5, space:6, nature:6 };
+  const emojis = { animals:'🐠', magic:'✨', art:'🎨', food:'🍜', music:'🎵', space:'🌌', nature:'🌿' };
+  Object.keys(counts).forEach(t => {
+    const read = save.cardsRead.filter(c => c.startsWith(t + '-')).length;
+    const el = document.getElementById('progress-' + t);
+    if (el) el.textContent = `${Math.min(read, counts[t])}/${counts[t]} explored ${emojis[t]}`;
+  });
+}
+
+/* === Animals: featured animal of day === */
+function renderAnimals() {
+  const container = document.getElementById('cards-animals');
+  container.innerHTML = '';
+  const todayIdx = new Date().getDay() % animalCards.length;
+  // featured card first
+  const featured = animalCards[todayIdx];
+  const fc = makeCard('animals', todayIdx, { ...featured, content: featured.fact }, 'Read more 🐠', 'funFact');
+  fc.classList.add('featured-card');
+  const badge = document.createElement('div');
+  badge.className = 'featured-badge';
+  badge.textContent = '🌟 ANIMAL OF THE DAY';
+  fc.insertBefore(badge, fc.firstChild);
+  container.appendChild(fc);
+  animalCards.forEach((a, i) => {
+    if (i === todayIdx) return;
+    container.appendChild(makeCard('animals', i, { ...a, content: a.fact }, 'Read more 🐠', 'funFact'));
+  });
+}
+
+function renderMagic() {
+  const c = document.getElementById('cards-magic');
+  c.innerHTML = '';
+  magicCards.forEach((m, i) => c.appendChild(makeCard('magic', i, m, 'Try it ✨', 'activity')));
+}
+function renderArt() {
+  const c = document.getElementById('cards-art');
+  c.innerHTML = '';
+  artCards.forEach((m, i) => c.appendChild(makeCard('art', i, m, 'Show tip 🎨', 'tip')));
+}
+function renderFood() {
+  const c = document.getElementById('cards-food');
+  c.innerHTML = '';
+  foodCards.forEach((m, i) => c.appendChild(makeCard('food', i, m, 'Wonder fact 🍜', 'wonderFact')));
+}
+function renderMusic() {
+  const c = document.getElementById('cards-music');
+  c.innerHTML = '';
+  musicCards.forEach((m, i) => c.appendChild(makeCard('music', i, m, 'Read more 🎵', null)));
+}
+function renderSpace() {
+  const c = document.getElementById('cards-space');
+  c.innerHTML = '';
+  spaceCards.forEach((m, i) => c.appendChild(makeCard('space', i, m, 'Scale 🌌', 'scale')));
+}
+function renderNature() {
+  const c = document.getElementById('cards-nature');
+  c.innerHTML = '';
+  natureCards.forEach((m, i) => c.appendChild(makeCard('nature', i, m, 'Wonder fact 🌿', 'wonderFact')));
+}
+
+renderAnimals();
+renderMagic();
+renderArt();
+renderFood();
+renderMusic();
+renderSpace();
+renderNature();
+updateProgress();
+
+/* ====== GENERATORS ====== */
+function generateSpell() {
+  const s = spells[Math.floor(Math.random() * spells.length)];
+  document.getElementById('spell-output').textContent = s;
+  save.spellsGenerated++;
+  persist();
+}
+function generateArtPrompt() {
+  const p = artPrompts[Math.floor(Math.random() * artPrompts.length)];
+  document.getElementById('art-output').textContent = p;
+  save.artPromptsGenerated++;
+  persist();
+}
+function generateRecipe() {
+  const r = recipeIdeas[Math.floor(Math.random() * recipeIdeas.length)];
+  document.getElementById('recipe-output').innerHTML = `<strong>${escapeHtml(r.name)}</strong><br><br>${escapeHtml(r.description)}`;
+}
+function generateLyric() {
+  const l = lyricPrompts[Math.floor(Math.random() * lyricPrompts.length)];
+  document.getElementById('lyric-output').textContent = l;
+}
+function generateNature() {
+  const n = natureObservations[Math.floor(Math.random() * natureObservations.length)];
+  document.getElementById('nature-output').textContent = n;
+}
+
+/* ====== PALETTE OF THE DAY ====== */
+function renderPalette() {
+  const day = Math.floor(Date.now() / 86400000) % dailyPalettes.length;
+  const p = dailyPalettes[day];
+  const c = document.getElementById('palette-display');
+  c.innerHTML = `
+    <h4 style="font-family:'Dancing Script',cursive;font-size:1.6rem;margin:8px 0;color:var(--art-glow);">${escapeHtml(p.name)}</h4>
+    <div class="palette-row">
+      ${p.colors.map(col => `<div class="palette-swatch" style="background:${col}"></div>`).join('')}
+    </div>
+    <p style="margin:0;font-size:0.95rem;color:var(--text-soft);">${escapeHtml(p.description)}</p>
+  `;
+}
+renderPalette();
+
+/* ====== STAR FINDER ====== */
+function setHemisphere(h) {
+  save.hemisphere = h;
+  persist();
+  const list = h === 'north' ? northernHighlights : southernHighlights;
+  const out = document.getElementById('star-output');
+  out.innerHTML = `<strong>Tonight in the ${h === 'north' ? 'Northern' : 'Southern'} Hemisphere:</strong><br><br>` +
+    list.map(x => '🌟 ' + escapeHtml(x)).join('<br><br>');
+}
+if (save.hemisphere) setHemisphere(save.hemisphere);
+
+/* ====== MUSIC PLAYER (Web Audio) ====== */
+let audioCtx = null;
+let activeNodes = [];
+function stopMusic() {
+  activeNodes.forEach(n => { try { n.stop(); } catch(e) {} });
+  activeNodes = [];
+}
+function playMood(mood) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  stopMusic();
+
+  const moodConfigs = {
+    ocean:   { freqs:[110, 165, 220, 330], type:'sine',     gain:0.07, lfoFreq:0.2 },
+    forest:  { freqs:[196, 294, 392, 587], type:'triangle', gain:0.05, lfoFreq:0.5 },
+    night:   { freqs:[82, 123, 164, 246],  type:'sine',     gain:0.08, lfoFreq:0.1 },
+    morning: { freqs:[262, 330, 392, 523], type:'triangle', gain:0.06, lfoFreq:0.4 },
+  };
+  const cfg = moodConfigs[mood];
+  const master = audioCtx.createGain();
+  master.gain.value = cfg.gain;
+  master.connect(audioCtx.destination);
+
+  cfg.freqs.forEach((f, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = cfg.type;
+    osc.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.value = 0;
+    // gentle fade in
+    g.gain.linearRampToValueAtTime(1 / cfg.freqs.length, audioCtx.currentTime + 2 + i * 0.5);
+    // LFO for slow movement
+    const lfo = audioCtx.createOscillator();
+    lfo.frequency.value = cfg.lfoFreq + i * 0.07;
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 0.3 / cfg.freqs.length;
+    lfo.connect(lfoGain);
+    lfoGain.connect(g.gain);
+    osc.connect(g);
+    g.connect(master);
+    osc.start();
+    lfo.start();
+    activeNodes.push(osc, lfo);
+  });
+
+  document.getElementById('music-output').innerHTML =
+    `<strong>${musicMoods.find(m => m.id === mood).label}</strong><br>${musicMoods.find(m => m.id === mood).description}<br><br><button class="card-btn" onclick="stopMusic();document.getElementById('music-output').innerHTML='Music stopped 🌊';">⏹ Stop</button>`;
+  save.musicMoodPlayed = mood;
+  persist();
+}
+function renderMusicButtons() {
+  const c = document.getElementById('music-buttons');
+  c.innerHTML = '';
+  musicMoods.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'gen-btn';
+    b.textContent = m.label;
+    b.onclick = () => playMood(m.id);
+    c.appendChild(b);
+  });
+}
+renderMusicButtons();
+
+/* ====== DAILY DISCOVERY ====== */
+function setDailyDiscovery() {
+  const allFacts = [
+    ...animalCards.map(a => `🐠 ${a.title}: ${a.fact}`),
+    ...magicCards.map(a => `✨ ${a.title}: ${a.content}`),
+    ...artCards.map(a => `🎨 ${a.title}: ${a.content}`),
+    ...foodCards.map(a => `🍜 ${a.title}: ${a.content}`),
+    ...musicCards.map(a => `🎵 ${a.title}: ${a.content}`),
+    ...spaceCards.map(a => `🌌 ${a.title}: ${a.content}`),
+    ...natureCards.map(a => `🌿 ${a.title}: ${a.content}`),
+  ];
+  const day = Math.floor(Date.now() / 86400000);
+  const idx = day % allFacts.length;
+  document.getElementById('daily-text').textContent = allFacts[idx];
+}
+setDailyDiscovery();
+
+/* ====== WELCOME BACK MESSAGE ====== */
+if (save.totalVisits > 1 && save.cardsRead.length > 0) {
+  setTimeout(() => {
+    const msg = document.createElement('div');
+    msg.className = 'bubble-popup';
+    msg.style.left = '50%';
+    msg.style.top = '100px';
+    msg.style.transform = 'translateX(-50%)';
+    msg.innerHTML = `Welcome back!! You have explored <strong>${save.cardsRead.length}</strong> wonderful things. 🌊`;
+    document.body.appendChild(msg);
+    setTimeout(() => msg.remove(), 6000);
+  }, 1500);
+}
+
+/* ====== SURPRISE ME ====== */
+function surpriseMe() {
+  const topics = ['animals','magic','art','food','music','space','nature'];
+  const t = topics[Math.floor(Math.random() * topics.length)];
+  document.getElementById(t).scrollIntoView({ behavior:'smooth' });
+  setTimeout(() => {
+    const cards = document.querySelectorAll(`#${t} .section-card`);
+    if (cards.length) {
+      const c = cards[Math.floor(Math.random() * cards.length)];
+      c.classList.add('pulse-highlight');
+      setTimeout(() => c.classList.remove('pulse-highlight'), 3500);
+    }
+  }, 800);
+}
+
+/* ====== HAMBURGER ====== */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+
+/* ====== HERO QUICK NAV ====== */
+document.querySelectorAll('.hero-circle').forEach(el => {
+  el.addEventListener('click', () => {
+    const t = el.dataset.target;
+    document.getElementById(t).scrollIntoView({ behavior:'smooth' });
+  });
+});
+
+/* ====== FOOTER CANVAS ====== */
+const footerCanvas = document.getElementById('footer-canvas');
+const footerCtx = footerCanvas.getContext('2d');
+let footerFrame = 0;
+function resizeFooter() {
+  footerCanvas.width = footerCanvas.clientWidth;
+  footerCanvas.height = footerCanvas.clientHeight;
+}
+function drawFooter() {
+  resizeFooter();
+  const w = footerCanvas.width, h = footerCanvas.height;
+  footerCtx.clearRect(0, 0, w, h);
+  // gradient
+  const g = footerCtx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#062040');
+  g.addColorStop(1, '#0a3a5a');
+  footerCtx.fillStyle = g;
+  footerCtx.fillRect(0, 0, w, h);
+  // sea floor
+  footerCtx.fillStyle = '#1a2a4a';
+  footerCtx.beginPath();
+  footerCtx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 30) {
+    footerCtx.lineTo(x, h - 20 - Math.sin(x * 0.02) * 8);
+  }
+  footerCtx.lineTo(w, h);
+  footerCtx.closePath();
+  footerCtx.fill();
+  // coral silhouettes
+  const coralCols = ['#ff6644aa', '#ff44aaaa', '#cc44ffaa', '#ffcc22aa', '#44ffccaa'];
+  for (let c = 0; c < 14; c++) {
+    const cx = (c * w / 14) + 20;
+    const ch = 30 + Math.sin(c * 1.7) * 20;
+    footerCtx.fillStyle = coralCols[c % coralCols.length];
+    footerCtx.beginPath();
+    footerCtx.moveTo(cx - 14, h - 20);
+    footerCtx.lineTo(cx, h - 20 - ch);
+    footerCtx.lineTo(cx + 14, h - 20);
+    footerCtx.closePath();
+    footerCtx.fill();
+  }
+  // soft light
+  for (let r = 0; r < 4; r++) {
+    const rx = (r * w / 4) + Math.sin(footerFrame * 0.005 + r) * 30;
+    const grd = footerCtx.createLinearGradient(rx, 0, rx + 20, h);
+    grd.addColorStop(0, 'rgba(255,220,150,0.1)');
+    grd.addColorStop(1, 'transparent');
+    footerCtx.fillStyle = grd;
+    footerCtx.fillRect(rx, 0, 80, h);
+  }
+  footerFrame++;
+  requestAnimationFrame(drawFooter);
+}
+drawFooter();
+window.addEventListener('resize', resizeFooter);
+
+/* ============================================
+   GLASS SQUID SECTION
+   ============================================ */
+
+const glassSquidOrganData = {
+  brain: {
+    name: 'The Brain',
+    color: '#4488ff',
+    emoji: '🧠',
+    text: "The glass squid's brain wraps completely around its oesophagus — the tube that carries food from the mouth to the stomach. This means that every single time the squid swallows food, the food passes directly through the middle of its brain. Scientists find this deeply concerning on the squid's behalf. The squid has managed fine for millions of years.",
+    funFact: 'To compensate for the brain-around-throat arrangement, glass squids must chew their food into very small pieces before swallowing. Anything too large could damage the brain passing through it. The squid is aware of this constraint. It chews carefully.',
+  },
+  heart: {
+    name: 'The Three Hearts',
+    color: '#ff4444',
+    emoji: '❤️',
+    text: 'The glass squid has three hearts. Two branchial hearts pump oxygen-depleted blood to the gills, where it picks up oxygen. One systemic heart then pumps the oxygenated blood to the rest of the body. Because squids have copper-based blood rather than iron-based blood, their blood is blue rather than red.',
+    funFact: 'When a glass squid swims using jet propulsion, its systemic heart stops beating entirely. This is why squids tire quickly and prefer to drift rather than swim — every active swim is technically accompanied by a temporary cardiac pause. The squid is unbothered by this.',
+  },
+  eyes: {
+    name: 'The Eyes',
+    color: '#ffcc44',
+    emoji: '👁️',
+    text: 'Glass squid eyes can rotate independently of each other. In deep water, one eye typically points upward while the other points downward — giving simultaneous coverage of both the surface above (where predators might appear as silhouettes) and the darkness below. Each eye is large relative to body size, capturing maximum light in the dim mesopelagic zone.',
+    funFact: 'The eyes of the glass squid contain a photophore — a light-producing organ — on the underside of each eyeball. This produces a downward-pointing light that cancels out the shadow the eye itself would cast, making the squid even more invisible from below. The eyes are hiding themselves.',
+  },
+  ink_sac: {
+    name: 'The Ink Sac',
+    color: '#8844ff',
+    emoji: '🟣',
+    text: "Unlike most squids whose ink is jet black, the glass squid's ink sac contains bioluminescent ink — violet-glowing when released. In the deep ocean where everything either glows or is invisible, a cloud of black ink would be as conspicuous as a spotlight. Glowing violet ink blends into the ambient bioluminescence of the water, confusing predators while the squid escapes.",
+    funFact: "The ink also contains chemicals that interfere with predators' chemical senses — essentially disabling their ability to smell or taste the squid while it escapes. It is simultaneously a visual distraction and a sensory jammer. Evolution spent a long time on this.",
+  },
+  mantle: {
+    name: 'The Mantle',
+    color: '#44ffcc',
+    emoji: '🫧',
+    text: 'The mantle is the main body of the squid — what you would call its torso. In the glass squid it is composed of tissue so perfectly transparent that light passes straight through it with almost no refraction or scattering. This transparency is achieved through precise control of cellular structure — the cells are arranged so that they do not scatter light. It is an optical engineering achievement that humans have studied extensively and still cannot fully replicate.',
+    funFact: 'The transparency is not passive. The glass squid can adjust the opacity of its mantle slightly — becoming slightly more visible or slightly less visible depending on the light conditions around it. Fully transparent when it wants to be invisible. Slightly opaque when it wants to be seen — for communication with other squids.',
+  },
+};
+
+const glassSquidFacts = [
+  'The glass squid can make itself neutrally buoyant — neither sinking nor rising — by adjusting the concentration of ammonium chloride in a special organ called the coelom. Ammonium chloride is less dense than seawater. The squid is essentially using chemistry to float.',
+  'Baby glass squids hatch with no pigment at all — completely transparent from birth. Their organs are visible immediately. They are the most see-through babies in the ocean.',
+  "The photophores on a glass squid's eyes are controlled by a circadian rhythm synchronized to the light levels outside. Even 800 meters underwater where no sunlight reaches, the squid's light organs know what time it is at the surface.",
+  'Glass squids have been found in the stomachs of sperm whales, elephant seals, and large tuna — suggesting they are a major food source for deep diving predators despite their camouflage. The camouflage works. Just not always.',
+  'The mantle of a glass squid is so transparent that researchers have used them to study the properties of biological transparency — hoping to apply what they learn to medical imaging. The squid is contributing to human medicine without having been asked.',
+  'Glass squids can swim using two methods: undulating their fins for slow precise movement, or jet propulsion by expelling water through a siphon for fast escapes. The jet propulsion involves the heartbeat stopping. They use it sparingly.',
+  'The arms of a glass squid are lined with suckers that are reinforced with hard rings — each ring covered in tiny tooth-like projections. These help grip prey. From outside the transparent body you can see the food moving through the digestive system after a successful hunt.',
+  'Glass squids found in Antarctic waters are sometimes described as the most common large invertebrate in the Southern Ocean. Despite this they were poorly understood until deep sea cameras became capable enough to observe them alive. Everything known about living glass squids has been learned since the 1990s.',
+  "A glass squid's lifespan is approximately one to two years. In that time it grows from a microscopic egg to a fully formed transparent adult, finds food in the deep ocean in almost total darkness, evades predators using bioluminescent ink and perfect transparency, and likely reproduces once before dying. It manages a great deal in a short time.",
+  'The specific species Teuthowenia pellucida — the southern glass squid — rolls into a ball when threatened, tucking its arms and tentacles around itself and inflating its coelom so it becomes round. In this form it resembles a transparent sphere. Researchers describe this behaviour as "surprisingly effective" and "somewhat adorable."',
+  'Glass squid ink is being studied for potential use in targeted drug delivery systems in medicine. The properties that make it effective as a bioluminescent confusing cloud in the ocean may also make it useful for carrying medicines to specific locations in the human body. The squid is a pharmacologist.',
+  'The eyes of a glass squid are the only parts of its body that cast a significant shadow — everything else is transparent. To compensate, each eye has a downward-pointing photophore that exactly cancels out the shadow the eye would otherwise cast when viewed from below. The squid engineered away its own shadow.',
+];
+
+const glassSquidDefences = [
+  { number:'01', title:'Perfect Transparency', text:'The entire body allows light to pass through with almost no scattering. No shadow. No outline. No visual presence. The most complete camouflage solution in the ocean.' },
+  { number:'02', title:'Shadow Cancellation', text:'Photophores on each eye produce downward light that exactly cancels the shadow the eye would cast. The squid engineered away its own shadow.' },
+  { number:'03', title:'Bioluminescent Ink', text:"Violet-glowing ink that blends into deep sea bioluminescence. Also contains chemicals that disable a predator's sense of smell and taste. A visual distraction AND a sensory jammer." },
+  { number:'04', title:'The Defence Ball', text:'When threatened, rolls into a transparent sphere — arms tucked in, coelom inflated. Researchers describe this as surprisingly effective.' },
+  { number:'05', title:'Depth Management', text:'Lives at 200-1000 meters — deep enough that most surface predators cannot follow. Uses chemical buoyancy to hover at the exact right depth.' },
+  { number:'06', title:'Adjustable Opacity', text:'Can slightly adjust mantle transparency for communication with other glass squids — briefly visible to them while remaining invisible to most predators.' },
+];
+
+const glassSquidLifecycle = [
+  { emoji:'🥚', stage:'Egg', description:'Eggs are laid in the open ocean and drift in the water column. Each egg contains a tiny completely transparent embryo. The eggs are nearly invisible.' },
+  { emoji:'🔬', stage:'Paralarvae', description:'Newly hatched glass squids are microscopic — a few millimeters long. Already completely transparent. Already drifting in the mesopelagic zone hunting microscopic prey.' },
+  { emoji:'🌱', stage:'Juvenile', description:'Growing rapidly. The coelom — the buoyancy organ — develops. The photophores on the eyes develop. The transparency perfects itself as the tissue structure matures.' },
+  { emoji:'🦑', stage:'Subadult', description:'Fully formed and hunting. Living between 200-1000 meters. Using all camouflage systems. The organs are now fully visible from outside — brain, hearts, ink sac, all glowing.' },
+  { emoji:'✨', stage:'Adult', description:'Maximum size reached. Reproduces once. Lifespan approximately one to two years total. In that time it perfects transparency, evades extraordinary predators, and contributes to science accidentally.' },
+];
+
+const relatedSquids = [
+  { emoji:'🦑', title:'The Colossal Squid', subtitle:'Mesonychoteuthis hamiltoni', text:'The largest invertebrate on Earth. Can reach 14 meters long. Has eyes the size of dinner plates — the largest eyes of any living animal. Lives in the deep Southern Ocean. Has only ever been seen dead or dying. Nobody has photographed a living adult colossal squid.', color:'#cc4422' },
+  { emoji:'🌊', title:'The Humboldt Squid', subtitle:'Dosidicus gigas', text:'Can communicate by rapidly changing skin color — flashing red and white patterns at each other at speeds invisible to the human eye. Highly intelligent. Hunts cooperatively in groups. Can reach 2 meters long. Has been documented dragging diving researchers downward.', color:'#cc4466' },
+  { emoji:'💡', title:'The Firefly Squid', subtitle:'Watasenia scintillans', text:'Covers its entire body in photophores that can produce coordinated light patterns. Every spring millions of firefly squids migrate to the surface of Toyama Bay in Japan to spawn — the bay glows blue for weeks. One of the most spectacular natural events in the ocean.', color:'#4466ff' },
+  { emoji:'🪄', title:'The Mimic Octopus', subtitle:'Thaumoctopus mimicus', text:'Can impersonate the shape and movement of over 15 different species including lionfish, flatfish, and sea snakes. Does this in real time, choosing the impersonation based on which predator is currently threatening it. The most sophisticated real-time mimicry documented in any animal.', color:'#884422' },
+];
+
+function drawGlassSquidHero(canvas, frameCount) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#020a18');
+  bg.addColorStop(1, '#040c20');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  for (let p = 0; p < 30; p++) {
+    const px = (p * 73 + frameCount * 0.15) % W;
+    const py = (p * 57 + frameCount * 0.08) % H;
+    const alpha = 0.15 + Math.sin(frameCount * 0.04 + p) * 0.1;
+    ctx.fillStyle = `rgba(136,221,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 1 + (p % 3) * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawFullGlassSquid(ctx, W / 2, H / 2, 100, frameCount);
+  drawFullGlassSquid(ctx, W * 0.15, H * 0.35, 45, frameCount + 30);
+  drawFullGlassSquid(ctx, W * 0.85, H * 0.6, 55, frameCount + 60);
+  drawFullGlassSquid(ctx, W * 0.3, H * 0.75, 35, frameCount + 90);
+
+  ctx.fillStyle = 'rgba(136,221,255,0.3)';
+  ctx.font = '11px "Nunito", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Teuthowenia pellucida', W / 2, H - 12);
+}
+
+function drawFullGlassSquid(ctx, cx, cy, size, frameCount) {
+  const float = Math.sin(frameCount * 0.025 + cx * 0.01) * (size * 0.08);
+  cy += float;
+  ctx.save();
+
+  ctx.strokeStyle = 'rgba(136,221,255,0.25)';
+  ctx.lineWidth = Math.max(1, size * 0.025);
+  ctx.lineCap = 'round';
+  for (let t = 0; t < 8; t++) {
+    const baseAngle = (t / 8) * Math.PI * 2;
+    const wave = frameCount * 0.03 + t * 0.8;
+    const len = size * 0.9 + Math.sin(wave) * (size * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(baseAngle) * size * 0.18, cy + size * 0.35);
+    ctx.bezierCurveTo(
+      cx + Math.cos(baseAngle) * len * 0.4, cy + size * 0.35 + len * 0.5 + Math.sin(wave) * (size * 0.1),
+      cx + Math.cos(baseAngle) * len * 0.7, cy + size * 0.35 + len * 0.85,
+      cx + Math.cos(baseAngle) * len * 0.75, cy + size * 0.35 + len
+    );
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(136,221,255,0.05)';
+  ctx.strokeStyle = 'rgba(136,221,255,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, size * 0.28, size * 0.52, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(136,221,255,0.07)';
+  ctx.beginPath();
+  ctx.ellipse(cx - size * 0.26, cy - size * 0.1, size * 0.1, size * 0.18, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + size * 0.26, cy - size * 0.1, size * 0.1, size * 0.18, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  const organPulse = 0.6 + Math.sin(frameCount * 0.04) * 0.3;
+
+  // Brain
+  ctx.fillStyle = `rgba(68,136,255,${0.4 * organPulse})`;
+  ctx.shadowColor = '#4488ff';
+  ctx.shadowBlur = size * 0.12 * organPulse;
+  ctx.beginPath();
+  ctx.ellipse(cx - size * 0.06, cy - size * 0.18, size * 0.07, size * 0.04, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + size * 0.06, cy - size * 0.18, size * 0.07, size * 0.04, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Hearts
+  const heartPulse = Math.sin(frameCount * 0.08) > 0.6 ? 1.2 : 1;
+  ctx.fillStyle = `rgba(255,68,68,${0.5 * organPulse})`;
+  ctx.shadowColor = '#ff4444';
+  ctx.shadowBlur = size * 0.1 * organPulse;
+  [-0.1, 0, 0.1].forEach(offset => {
+    ctx.beginPath();
+    ctx.arc(cx + offset * size, cy + size * 0.08, size * 0.035 * heartPulse, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+
+  // Eyes
+  ctx.fillStyle = `rgba(255,204,68,${0.6 * organPulse})`;
+  ctx.shadowColor = '#ffcc44';
+  ctx.shadowBlur = size * 0.15 * organPulse;
+  ctx.beginPath();
+  ctx.arc(cx - size * 0.1, cy - size * 0.28, size * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx + size * 0.1, cy - size * 0.28, size * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(cx - size * 0.1, cy - size * 0.28, size * 0.025, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx + size * 0.1, cy - size * 0.28, size * 0.025, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ink sac
+  ctx.fillStyle = `rgba(136,68,255,${0.4 * organPulse})`;
+  ctx.shadowColor = '#8844ff';
+  ctx.shadowBlur = size * 0.1 * organPulse;
+  ctx.beginPath();
+  ctx.ellipse(cx + size * 0.08, cy + size * 0.18, size * 0.07, size * 0.05, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Outline + tail
+  ctx.strokeStyle = 'rgba(136,221,255,0.2)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, size * 0.28, size * 0.52, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.28, cy - size * 0.42);
+  ctx.lineTo(cx, cy - size * 0.65);
+  ctx.lineTo(cx + size * 0.28, cy - size * 0.42);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+let selectedOrgan = null;
+let organsFrameCount = 0;
+
+function drawOrgansCanvas(canvas, frameCount) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#010810');
+  bg.addColorStop(1, '#020c1a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  for (let p = 0; p < 15; p++) {
+    const px = (p * 47 + frameCount * 0.1) % W;
+    const py = (p * 61 + frameCount * 0.07) % H;
+    const alpha = 0.1 + Math.sin(frameCount * 0.04 + p) * 0.07;
+    ctx.fillStyle = `rgba(136,221,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const cx = W / 2;
+  const cy = H / 2 + 20;
+  const size = 110;
+
+  window.organPositions = {
+    brain:   { x: cx, y: cy - size * 0.18, r: 22 },
+    heart:   { x: cx, y: cy + size * 0.08, r: 22 },
+    eyes:    { x: cx, y: cy - size * 0.28, r: 20 },
+    ink_sac: { x: cx + size * 0.08, y: cy + size * 0.18, r: 18 },
+    mantle:  { x: cx, y: cy, r: 30 },
+  };
+
+  Object.entries(window.organPositions).forEach(([key, pos]) => {
+    const isSelected = selectedOrgan === key;
+    const organ = glassSquidOrganData[key];
+    if (!organ) return;
+    if (isSelected) {
+      ctx.strokeStyle = organ.color;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = organ.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, pos.r + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  });
+
+  drawFullGlassSquid(ctx, cx, cy, size, frameCount);
+
+  // Highlight dots over each organ position
+  Object.entries(window.organPositions).forEach(([key, pos]) => {
+    const pulse = 0.5 + Math.sin(frameCount * 0.05 + pos.x * 0.02) * 0.3;
+    const organ = glassSquidOrganData[key];
+    if (!organ) return;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = organ.color;
+    ctx.shadowColor = organ.color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.fillStyle = 'rgba(136,221,255,0.35)';
+  ctx.font = '10px "Nunito", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Click an organ', W / 2, H - 16);
+}
+
+function handleOrgansClick(canvas, mouseX, mouseY) {
+  if (!window.organPositions) return;
+  Object.entries(window.organPositions).forEach(([key, pos]) => {
+    const dist = Math.hypot(mouseX - pos.x, mouseY - pos.y);
+    if (dist < pos.r + 10) {
+      selectedOrgan = key;
+      showOrganInfo(key);
+    }
+  });
+}
+
+function showOrganInfo(organKey) {
+  const organ = glassSquidOrganData[organKey];
+  if (!organ) return;
+  const panel = document.getElementById('organ-info-panel');
+  if (!panel) return;
+  panel.innerHTML = `
+    <div class="organ-info-content">
+      <div class="organ-info-name" style="color:${organ.color}">
+        ${organ.emoji} ${organ.name}
+      </div>
+      <p class="organ-info-text">${organ.text}</p>
+      <div class="organ-fun-fact">✦ ${organ.funFact}</div>
+    </div>
+  `;
+}
+
+function renderGlassSquidSection() {
+  const cardsContainer = document.getElementById('glass-squid-cards');
+  if (cardsContainer) {
+    const facts = [
+      { emoji:'🫧', title:'Neutrally Buoyant', text:'The glass squid can hover at any depth without swimming by adjusting the concentration of ammonium chloride in its coelom. Ammonium chloride is less dense than seawater. The squid is using chemistry to float at exactly the right depth.' },
+      { emoji:'💙', title:'Blue Blood', text:'Glass squids have copper-based blood — hemocyanin — rather than the iron-based hemoglobin humans have. Copper-based blood is blue when oxygenated. Through the transparent body you can see the blue blood moving.' },
+      { emoji:'🔵', title:'The Defence Ball', text:'When threatened, the glass squid rolls into a transparent sphere — arms tucked in, coelom inflated. Researchers describe this as "surprisingly effective" and "somewhat endearing." The squid does not care what researchers think.' },
+      { emoji:'⏱️', title:'One to Two Years', text:'The glass squid lives for approximately one to two years. In that time it grows from a microscopic egg to a fully formed transparent adult, hunts in near-total darkness, evades extraordinary predators, and reproduces once. It manages a great deal in limited time.' },
+      { emoji:'🌊', title:'Most Common in the South', text:'Teuthowenia pellucida — the southern glass squid — is one of the most abundant large invertebrates in the Southern Ocean. Despite this abundance almost everything known about living glass squids has been learned since the 1990s when cameras could finally reach their depth.' },
+      { emoji:'💊', title:'Medical Research', text:'Glass squid ink is being studied for targeted drug delivery in medicine. The properties that make it effective as a bioluminescent confusing cloud in the ocean may also make it useful for carrying medicines to specific locations in the human body. The squid is an accidental pharmacologist.' },
+    ];
+    cardsContainer.innerHTML = facts.map(fact => `
+      <div class="glass-squid-card">
+        <span class="glass-squid-card-emoji">${fact.emoji}</span>
+        <div class="glass-squid-card-title">${fact.title}</div>
+        <p class="glass-squid-card-text">${fact.text}</p>
+      </div>
+    `).join('');
+  }
+
+  const defenceGrid = document.getElementById('defence-grid');
+  if (defenceGrid) {
+    defenceGrid.innerHTML = glassSquidDefences.map(d => `
+      <div class="defence-card">
+        <div class="defence-card-number">${d.number}</div>
+        <div class="defence-card-title">${d.title}</div>
+        <p class="defence-card-text">${d.text}</p>
+      </div>
+    `).join('');
+  }
+
+  const lifecycle = document.getElementById('lifecycle-timeline');
+  if (lifecycle) {
+    lifecycle.innerHTML = glassSquidLifecycle.map(step => `
+      <div class="lifecycle-step">
+        <div class="lifecycle-dot">${step.emoji}</div>
+        <div class="lifecycle-content">
+          <div class="lifecycle-stage">${step.stage}</div>
+          <p class="lifecycle-desc">${step.description}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const relatedCards = document.getElementById('related-squids-cards');
+  if (relatedCards) {
+    relatedCards.innerHTML = relatedSquids.map(sq => `
+      <div class="glass-squid-card" style="border-color: rgba(${hexToRgb(sq.color)},0.4)">
+        <span class="glass-squid-card-emoji">${sq.emoji}</span>
+        <div class="glass-squid-card-title" style="color:${sq.color}">${sq.title}</div>
+        <p style="font-family:'Dancing Script',cursive;font-size:1rem;color:rgba(255,255,255,0.55);margin:0 0 10px;font-style:italic">${sq.subtitle}</p>
+        <p class="glass-squid-card-text">${sq.text}</p>
+      </div>
+    `).join('');
+  }
+
+  const headerCanvas = document.getElementById('glass-squid-header-canvas');
+  if (headerCanvas) {
+    const ctx = headerCanvas.getContext('2d');
+    const W = headerCanvas.width;
+    const H = headerCanvas.height;
+    ctx.fillStyle = '#010810';
+    ctx.beginPath();
+    ctx.arc(W/2, H/2, W/2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W/2, H/2, W/2, 0, Math.PI * 2);
+    ctx.clip();
+    drawFullGlassSquid(ctx, W/2, H/2, 50, 0);
+    ctx.restore();
+  }
+}
+
+function generateSquidFact() {
+  const fact = glassSquidFacts[Math.floor(Math.random() * glassSquidFacts.length)];
+  const card = document.getElementById('squid-fact-card');
+  if (!card) return;
+  card.style.display = 'block';
+  card.innerHTML = `<p class="generated-fact-text">${fact}</p>`;
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'factCardIn 0.4s ease';
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function animateGlassSquidCanvases() {
+  organsFrameCount++;
+  const heroCanvas = document.getElementById('glass-squid-hero-canvas');
+  if (heroCanvas) drawGlassSquidHero(heroCanvas, organsFrameCount);
+  const organsCanvas = document.getElementById('organs-canvas');
+  if (organsCanvas) drawOrgansCanvas(organsCanvas, organsFrameCount);
+  requestAnimationFrame(animateGlassSquidCanvases);
+}
+
+function initGlassSquidSection() {
+  renderGlassSquidSection();
+  const organsCanvas = document.getElementById('organs-canvas');
+  if (organsCanvas) {
+    organsCanvas.addEventListener('click', (e) => {
+      const rect = organsCanvas.getBoundingClientRect();
+      const scaleX = organsCanvas.width / rect.width;
+      const scaleY = organsCanvas.height / rect.height;
+      const mouseX = (e.clientX - rect.left) * scaleX;
+      const mouseY = (e.clientY - rect.top) * scaleY;
+      handleOrgansClick(organsCanvas, mouseX, mouseY);
+    });
+  }
+  animateGlassSquidCanvases();
+}
+
+initGlassSquidSection();
+
+</script>
+</body>
+</html>

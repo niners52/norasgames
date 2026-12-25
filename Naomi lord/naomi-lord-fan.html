@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nora's Naomi Lord Appreciation Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #fdf8f0;
+  --gold: #cc9944;
+  --rose: #e8a0a8;
+  --warm-brown: #886644;
+  --light-gold: rgba(200,150,80,0.1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  font-family: 'Nunito', sans-serif;
+  color: #554433;
+  overflow-x: hidden;
+}
+
+canvas#bgCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(253,248,240,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid rgba(204,153,68,0.2);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+.nav-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.55rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.nav-links a {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--warm-brown);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  transition: all 0.25s ease;
+}
+
+.nav-links a:hover {
+  background: var(--light-gold);
+  color: var(--gold);
+}
+
+/* SECTIONS */
+section {
+  position: relative;
+  z-index: 1;
+}
+
+.section-header {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.85rem;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 8px;
+  line-height: 1.8;
+}
+
+.section-subtitle {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.35rem;
+  color: var(--rose);
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px 60px;
+  position: relative;
+}
+
+#hero canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: clamp(0.7rem, 2.5vw, 1.4rem);
+  color: var(--gold);
+  line-height: 2.2;
+  margin-bottom: 24px;
+  text-shadow: 0 2px 12px rgba(204,153,68,0.3);
+}
+
+.hero-subtitle {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  color: var(--rose);
+  margin-bottom: 32px;
+}
+
+.sparkle-row {
+  font-size: 1.6rem;
+  letter-spacing: 12px;
+  animation: sparkleFloat 3s ease-in-out infinite;
+}
+
+@keyframes sparkleFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(-8px); opacity: 1; }
+}
+
+/* GALLERY */
+#gallery { padding: 80px 20px; }
+
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.filter-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 8px 18px;
+  border-radius: 24px;
+  border: 2px solid rgba(204,153,68,0.25);
+  background: white;
+  color: var(--warm-brown);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-btn:hover, .filter-btn.active {
+  background: var(--gold);
+  color: white;
+  border-color: var(--gold);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+.gallery-card {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(200,150,80,0.12);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.gallery-card:hover {
+  transform: translateY(-6px) rotate(0.5deg);
+  box-shadow: 0 16px 40px rgba(200,150,80,0.22);
+  border-color: var(--card-color);
+}
+
+.gallery-card.hidden { display: none; }
+
+.gallery-image-area {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-image-area::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(transparent, white);
+}
+
+.gallery-card-body { padding: 16px 18px 20px; }
+
+.gallery-piece-name {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.42rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.gallery-note {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1rem;
+  color: var(--warm-brown);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+.gallery-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.gallery-tag {
+  background: rgba(200,150,80,0.1);
+  border: 1px solid rgba(200,150,80,0.2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.72rem;
+  color: #aa8855;
+}
+
+.gallery-heart {
+  float: right;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  padding: 0;
+  margin-top: -2px;
+}
+
+.gallery-heart:hover { transform: scale(1.3); }
+.gallery-heart.liked { animation: heartPop 0.3s ease; }
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+/* STYLE GUIDE */
+#style-guide { padding: 80px 20px; }
+
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.style-card {
+  background: white;
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 6px 24px rgba(200,150,80,0.10);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.style-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(200,150,80,0.18);
+}
+
+.style-emoji {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.style-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.5rem;
+  color: var(--gold);
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.style-desc {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.92rem;
+  color: #665544;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.style-tip {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.05rem;
+  color: var(--gold);
+  background: rgba(204,153,68,0.08);
+  border-left: 3px solid var(--gold);
+  padding: 10px 14px;
+  border-radius: 0 12px 12px 0;
+  line-height: 1.5;
+}
+
+/* CHARACTERS */
+#characters { padding: 80px 20px; }
+
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.char-card {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(200,150,80,0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.char-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 36px rgba(200,150,80,0.2);
+}
+
+.char-header {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  position: relative;
+}
+
+.char-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 30px;
+  background: linear-gradient(transparent, white);
+}
+
+.char-body { padding: 20px 22px 24px; }
+
+.char-name {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.48rem;
+  color: var(--gold);
+  margin-bottom: 4px;
+  line-height: 1.6;
+}
+
+.char-world {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.1rem;
+  color: var(--rose);
+  margin-bottom: 14px;
+}
+
+.char-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  color: #665544;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.char-label {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.72rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+
+/* QUIZ */
+#quiz { padding: 80px 20px; }
+
+.quiz-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 28px;
+  padding: 36px 32px;
+  box-shadow: 0 8px 32px rgba(200,150,80,0.14);
+}
+
+.quiz-progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(204,153,68,0.15);
+  border-radius: 8px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--rose));
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+
+.quiz-question {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.52rem;
+  color: var(--gold);
+  line-height: 1.8;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.quiz-options { display: flex; flex-direction: column; gap: 12px; }
+
+.quiz-option {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 14px 20px;
+  border: 2px solid rgba(204,153,68,0.2);
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--warm-brown);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+}
+
+.quiz-option:hover {
+  border-color: var(--gold);
+  background: rgba(204,153,68,0.08);
+  transform: translateX(4px);
+}
+
+.quiz-result {
+  text-align: center;
+  display: none;
+}
+
+.quiz-result-emoji { font-size: 4rem; margin-bottom: 16px; display: block; }
+
+.quiz-result-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.6rem;
+  color: var(--gold);
+  line-height: 2;
+  margin-bottom: 16px;
+}
+
+.quiz-result-desc {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.3rem;
+  color: var(--warm-brown);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.quiz-restart {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--gold), var(--rose));
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quiz-restart:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(204,153,68,0.3);
+}
+
+/* ABOUT */
+#about { padding: 80px 20px; }
+
+.about-container {
+  max-width: 700px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 28px;
+  padding: 40px 36px;
+  box-shadow: 0 8px 32px rgba(200,150,80,0.14);
+}
+
+.about-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  color: #665544;
+  line-height: 1.85;
+  margin-bottom: 20px;
+}
+
+.about-list {
+  list-style: none;
+  margin: 16px 0 24px;
+}
+
+.about-list li {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  color: #665544;
+  padding: 6px 0;
+  line-height: 1.6;
+}
+
+.about-quote {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.3rem;
+  color: var(--rose);
+  border-left: 3px solid var(--rose);
+  padding: 16px 20px;
+  margin-top: 24px;
+  background: rgba(232,160,168,0.06);
+  border-radius: 0 16px 16px 0;
+  line-height: 1.6;
+}
+
+.about-quote-author {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  color: var(--warm-brown);
+  margin-top: 8px;
+  font-style: normal;
+}
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 60px 20px 40px;
+  border-top: 2px solid rgba(204,153,68,0.15);
+}
+
+.footer-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.55rem;
+  color: var(--gold);
+  line-height: 2;
+  margin-bottom: 12px;
+}
+
+.footer-sub {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.15rem;
+  color: var(--rose);
+  margin-bottom: 16px;
+}
+
+.footer-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.82rem;
+  color: #aa9977;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.footer-back {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--gold);
+  text-decoration: none;
+  padding: 10px 24px;
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  transition: all 0.25s ease;
+  display: inline-block;
+}
+
+.footer-back:hover {
+  background: var(--gold);
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  nav { flex-direction: column; height: auto; padding: 10px 16px; gap: 6px; }
+  .nav-links { justify-content: center; }
+  .nav-links a { font-size: 0.68rem; padding: 5px 8px; }
+  .hero-title { font-size: 0.6rem; }
+  .section-header { font-size: 0.65rem; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .style-grid { grid-template-columns: 1fr; }
+  .characters-grid { grid-template-columns: 1fr; }
+  .quiz-container { padding: 24px 18px; }
+  .about-container { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-title">NORA'S NAOMI LORD PAGE</div>
+  <div class="nav-links">
+    <a href="#gallery">GALLERY</a>
+    <a href="#style-guide">STYLE GUIDE</a>
+    <a href="#characters">CHARACTERS</a>
+    <a href="#quiz">QUIZ</a>
+    <a href="#about">ABOUT</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <h1 class="hero-title">NORA'S NAOMI LORD APPRECIATION PAGE</h1>
+    <p class="hero-subtitle">"The most magical artist in the whole world"</p>
+    <div class="sparkle-row">&#10022; &#10023; &#10022; &#10023; &#10022; &#10023; &#10022;</div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <h2 class="section-header">MY FAVORITE PIECES &#127912;</h2>
+  <p class="section-subtitle">"Every single one of these makes my heart happy"</p>
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<!-- STYLE GUIDE -->
+<section id="style-guide">
+  <h2 class="section-header">HOW NAOMI LORD DRAWS &#10022;</h2>
+  <p class="section-subtitle">"Everything I learned from studying her art all day"</p>
+  <div class="style-grid" id="styleGrid"></div>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters">
+  <h2 class="section-header">MY CHARACTERS INSPIRED BY NAOMI LORD &#128156;</h2>
+  <p class="section-subtitle">"After studying this art all day I designed these characters"</p>
+  <div class="characters-grid" id="charsGrid"></div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <h2 class="section-header">WHICH NAOMI LORD CHARACTER ARE YOU? &#10024;</h2>
+  <p class="section-subtitle">"Find out your magical character type!!"</p>
+  <div class="quiz-container" id="quizContainer"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <h2 class="section-header">WHO IS NAOMI LORD?? &#127775;</h2>
+  <div class="about-container">
+    <p class="about-text"><strong>NAOMI LORD</strong> is a British illustrator and artist known for her warm chibi-style character illustrations. She creates magical characters inspired by mythology, fantasy, nature, and folklore.</p>
+    <p class="about-text">Her art is famous for:</p>
+    <ul class="about-list">
+      <li>&#10022; Big expressive eyes with multiple highlights</li>
+      <li>&#10022; Warm saturated colors that feel like a hug</li>
+      <li>&#10022; Characters with companion animals that tell their story</li>
+      <li>&#10022; Sparkle diamond shapes that appear in every piece</li>
+      <li>&#10022; Soft circle backgrounds in pastel colors</li>
+      <li>&#10022; Incredibly detailed layered outfits</li>
+    </ul>
+    <p class="about-text">She posts her art on Instagram @naomi_lord and has a huge community of fans who love her work around the world.</p>
+    <div class="about-quote">
+      "Naomi Lord's art makes me feel like the world is more magical than it looks. Every piece feels warm and alive and full of stories I want to know."
+      <div class="about-quote-author">-- Nora, age 10, fan since today</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-title">NORA'S NAOMI LORD APPRECIATION PAGE</div>
+  <p class="footer-sub">"Made with a whole day of love and study"</p>
+  <p class="footer-text">All art belongs to Naomi Lord (@naomi_lord on Instagram)<br>This is a fan page made by Nora because her art is the best thing ever</p>
+  <a href="index.html" class="footer-back">&larr; Back to Nora's Gamer Studio</a>
+</footer>
+
+<script>
+// ===== DATA =====
+const galleryPieces = [
+  { id:1, name:'Blue Phoenix Girl', color:'#d4e8ff', emoji:'&#x1F985;', note:'"She has TWO magical bird companions!! The blue one is so big and beautiful and the brown one has a little fire!! I love how her hair flows like water!!"', tags:['characters','fantasy','companions'] },
+  { id:2, name:'Purple Elf with Phoenix', color:'#e8d4ff', emoji:'&#x1F9DD;', note:'"Her purple hair is so beautiful!! And that blue bird behind her is incredible \u2014 look at those wings!! I want to draw something like this one day!!"', tags:['characters','fantasy','elf'] },
+  { id:3, name:'Blue Hair Elf', color:'#d4f0ff', emoji:'\u2728', note:'"THE HAIR!! It flows like actual water!! And her outfit has so many layers \u2014 the corset, the cape, the boots!! This is my favorite outfit she has ever drawn!!"', tags:['characters','fantasy','elf'] },
+  { id:4, name:'Cute Made Up Animals', color:'#ffd4d4', emoji:'&#x1F43E;', note:'"Look at the tiny axolotl!! And the leopard!! And the BEE!! Every single one is so round and soft and I want to hug them all!! This is Naomi Lord showing she can draw ANYTHING!!"', tags:['animals','kawaii','creatures'] },
+  { id:5, name:'Red Phoenix', color:'#ffd4d4', emoji:'&#x1F525;', note:'"This one is so fluffy and round!! It looks like a giant red owl mixed with a phoenix!! The soft pink circle behind it makes the red pop so beautifully!! I love it!!"', tags:['creatures','fantasy','birds'] },
+  { id:6, name:'Magical Animals Collection', color:'#d4ffd4', emoji:'&#x1F33F;', note:'"There are SO many!! A whole page of tiny magical animals each in their own style!! The fox!! The frog!! The sloth!! This collection makes me SO happy every time I see it!!"', tags:['animals','kawaii','collection'] },
+  { id:7, name:'Kawaii Kraken', color:'#ffd4ee', emoji:'&#x1F991;', note:'"This was the FIRST Naomi Lord piece I ever saw and I fell in love immediately!! The coral pink!! The paintbrush!! The way it looks so happy!! This changed everything for me!!"', tags:['kawaii','ocean','creatures'] },
+  { id:8, name:'Forest Witch', color:'#d4f0d4', emoji:'&#x1F9D9;', note:'"Her hat has FLOWERS on it!! And she has a ferret AND a frog AND a butterfly!! The green circle makes her look like she stepped out of the forest!! COZY MAGIC!!"', tags:['characters','witch','cottagecore'] },
+  { id:9, name:'Zodiac Witches', color:'#ffecd4', emoji:'\u2B50', note:'"Twelve different witches \u2014 one for every star sign!! Each one is completely different but they all feel like they belong together!! I want to know which one I am!!"', tags:['characters','witch','zodiac'] },
+  { id:10, name:'Mama Dragon and Babies', color:'#ffd4aa', emoji:'&#x1F409;', note:'"The mama dragon is orange and gold and she has SO MANY tiny colorful babies piled on top of her!! They are all different colors!! This is the warmest most loving drawing I have ever seen!!"', tags:['dragons','kawaii','fantasy'] },
+  { id:11, name:'Pygmy Puff', color:'#ffd4ee', emoji:'&#x1FA77;', note:'"IT IS JUST A GIANT PINK FLUFFY BALL WITH TINY EYES AND TINY PAWS AND I CANNOT HANDLE IT!! This is the cutest thing in existence!! Harry Potter was never this cute before Naomi Lord!!"', tags:['harry potter','kawaii','creatures'] },
+  { id:12, name:'Water Witch with Octopus Bubble', color:'#d4f0ff', emoji:'&#x1F30A;', note:'"SHE HAS AN OCTOPUS IN A MAGIC WATER BUBBLE!! This piece inspired me more than almost any other!! The bubble has DRIPS at the bottom!! I want to draw something like this SO badly!!"', tags:['characters','ocean','witch'] },
+];
+
+const styleElements = [
+  { title:'THE EYES', emoji:'\uD83D\uDC41\uFE0F', color:'#ffd4d4', description:'Big round irises with a beautiful gradient from light to dark. A vertical oval pupil. THREE white highlight dots \u2014 one large upper-left, one medium upper-right, one tiny lower. A thick upper lash line with a cat-eye flick on both sides. Lower lash shadow underneath. This is what makes every character feel ALIVE.', tip:'The secret: multiple highlights!! Not just one dot \u2014 THREE!! That is what makes them sparkle!!' },
+  { title:'THE HAIR', emoji:'\u2728', color:'#ffecd4', description:'Hair is drawn in BIG rounded sections \u2014 not thin strands. A large back section behind the body. A top section covering the crown. Two front framing pieces on each side of the face. ONE highlight stripe on top. And always 2-3 flyaway strands extending out like little curling wisps.', tip:'The secret: flyaway strands!! Those tiny curling wisps make hair look alive and magical!!' },
+  { title:'THE COMPANIONS', emoji:'\uD83E\uDD8B', color:'#d4f0d4', description:'Almost every Naomi Lord character has a companion animal or creature. The companion tells you everything about the character \u2014 a witch has a ferret and a frog. A water mage has an octopus in a bubble. A forest elf has two phoenix birds. The companion IS the character.', tip:'The secret: the companion always holds or carries something that matches the character!!' },
+  { title:'THE SPARKLE DIAMONDS', emoji:'\u2726', color:'#ffd4ee', description:'Naomi Lord puts sparkle diamond shapes EVERYWHERE. Not just one or two \u2014 many!! They are 4-pointed star crosses. Big ones, small ones, medium ones. Scattered all around characters. They make everything feel magical and alive even in the empty spaces.', tip:'The secret: use \u2726 not \u2605 !! The 4-pointed cross sparkle is her signature!!' },
+  { title:'THE CIRCLE BACKGROUNDS', emoji:'\u2B55', color:'#d4e8ff', description:'Most Naomi Lord characters stand in front of a soft pastel circle. The circle is always lighter in the center and fades to transparent at the edges. The color matches the character \u2014 a forest witch gets a green circle, a night goddess gets a mint circle, a water character gets a blue circle.', tip:'The secret: the circle color tells you what world the character is from!!' },
+  { title:'THE OUTFITS', emoji:'\uD83D\uDC57', color:'#e8d4ff', description:'Every outfit has at least 3 layers you can see \u2014 an undershirt, an outer garment, and an accessory layer. Fabric folds are shown as subtle curved lines. There is always one statement accessory \u2014 a big bow, a flower crown, a belt with a gem. Boots almost always have laces or buckles.', tip:'The secret: a visible undershirt collar makes any outfit look more detailed and real!!' },
+  { title:'THE COLORS', emoji:'\uD83C\uDFA8', color:'#ffd4aa', description:'Naomi Lord colors are WARM and SATURATED but never neon. Think coral instead of red. Lavender instead of purple. Gold instead of yellow. The warmth comes from slightly orange or pink undertones in everything. Even blues have a hint of warmth. Nothing is cold or harsh.', tip:'The secret: add a tiny bit of pink or orange to every color \u2014 even blues and greens!!' },
+];
+
+const noraCharacters = [
+  { name:'Goddess of Sports', emoji:'\u26A1', color:'#ffd44a', world:'The Arena of Champions', inspiration:'I wanted a sporty goddess who is fierce and competitive!! Inspired by how Naomi Lord gives every character SO much personality just from their outfit and expression!!', naomiLordElement:'The cap and trophy are her companions \u2014 just like Naomi Lord always gives characters objects that tell their story!!' },
+  { name:'Water Mage', emoji:'\uD83C\uDF0A', color:'#44aadd', world:'The Sunken Library', inspiration:'COMPLETELY inspired by the water witch with the octopus bubble!! Silver-white hair with blue tips. A big floppy hat with shells. A tiny octopus in a glowing water bubble on her wand!!', naomiLordElement:'The octopus in the water bubble is directly inspired by Naomi Lord\'s water witch picture \u2014 that is my favorite piece she has ever made!!' },
+  { name:'Lava Goddess', emoji:'\uD83C\uDF0B', color:'#ff6622', world:'The Molten Throne', inspiration:'I wanted fire and lava and drama!! Inspired by how Naomi Lord draws goddesses with floating symbols around them \u2014 like the Greek Goddess of Night with moon phases!!', naomiLordElement:'The fire crown is inspired by how Naomi Lord always gives goddesses a dramatic headpiece that shows their power!!' },
+  { name:'The Knight', emoji:'\u2694\uFE0F', color:'#4466cc', world:'The Royal Kingdom', inspiration:'Silver armor and a royal blue shield!! I wanted a female knight who looks powerful but still has Naomi Lord\'s soft cute style!!', naomiLordElement:'The silver-white hair flowing from the helmet is inspired by how Naomi Lord always makes sure hair flows beautifully even with armored characters!!' },
+  { name:'Dragon Girl', emoji:'\uD83D\uDC09', color:'#1a3488', world:'The Dragon Isles', inspiration:'A human girl with dragon features \u2014 glowing teal slit-pupil eyes, dragon ears and horns, midnight blue scales, claws and a tail!! Inspired by the purple dragon in Naomi Lord\'s art!!', naomiLordElement:'The glowing teal eyes are my own idea but the fluffy round dragon companion design was directly inspired by Naomi Lord\'s adorable dragon creatures!!' },
+];
+
+const quizQuestions = [
+  { question:'What is your favorite place to be??', options:[
+    { text:'Deep in a cozy forest \uD83C\uDF3F', points:{forest:3,ocean:0,fire:0,sky:1,night:0} },
+    { text:'By the ocean \uD83C\uDF0A', points:{forest:0,ocean:3,fire:0,sky:1,night:0} },
+    { text:'At the top of a volcano \uD83C\uDF0B', points:{forest:0,ocean:0,fire:3,sky:1,night:0} },
+    { text:'Flying through clouds \u2601\uFE0F', points:{forest:0,ocean:1,fire:0,sky:3,night:0} },
+    { text:'Under the stars at midnight \uD83C\uDF19', points:{forest:1,ocean:0,fire:0,sky:0,night:3} },
+  ]},
+  { question:'What is your companion animal??', options:[
+    { text:'A ferret or fox \uD83E\uDD8A', points:{forest:3,ocean:0,fire:0,sky:0,night:1} },
+    { text:'A kraken or octopus \uD83E\uDD91', points:{forest:0,ocean:3,fire:0,sky:0,night:1} },
+    { text:'A dragon or phoenix \uD83D\uDC09', points:{forest:0,ocean:0,fire:3,sky:2,night:0} },
+    { text:'A bird or pegasus \uD83E\uDD85', points:{forest:1,ocean:0,fire:0,sky:3,night:0} },
+    { text:'A black cat or owl \uD83E\uDD89', points:{forest:1,ocean:0,fire:0,sky:0,night:3} },
+  ]},
+  { question:'What color is your outfit??', options:[
+    { text:'Mossy green and brown \uD83C\uDF3F', points:{forest:3,ocean:0,fire:0,sky:0,night:0} },
+    { text:'Ocean blue and teal \uD83C\uDF0A', points:{forest:0,ocean:3,fire:0,sky:1,night:0} },
+    { text:'Fiery orange and red \uD83D\uDD25', points:{forest:0,ocean:0,fire:3,sky:0,night:0} },
+    { text:'Sky blue and white \u2601\uFE0F', points:{forest:0,ocean:1,fire:0,sky:3,night:0} },
+    { text:'Midnight black and purple \uD83C\uDF19', points:{forest:0,ocean:0,fire:0,sky:0,night:3} },
+  ]},
+  { question:'What is your magical power??', options:[
+    { text:'Growing plants and talking to animals \uD83C\uDF31', points:{forest:3,ocean:0,fire:0,sky:0,night:0} },
+    { text:'Controlling water and ocean creatures \uD83C\uDF0A', points:{forest:0,ocean:3,fire:0,sky:0,night:0} },
+    { text:'Creating fire and lava \u2728', points:{forest:0,ocean:0,fire:3,sky:0,night:0} },
+    { text:'Flying and controlling wind \uD83C\uDF2C\uFE0F', points:{forest:0,ocean:0,fire:0,sky:3,night:1} },
+    { text:'Seeing the future and controlling darkness \uD83D\uDD2E', points:{forest:0,ocean:0,fire:0,sky:0,night:3} },
+  ]},
+  { question:'What do you carry with you always??', options:[
+    { text:'A basket of flowers and herbs \uD83C\uDF38', points:{forest:3,ocean:0,fire:0,sky:0,night:0} },
+    { text:'A magic wand with a water bubble \uD83D\uDCA7', points:{forest:0,ocean:3,fire:0,sky:0,night:0} },
+    { text:'A crown made of fire or lava \uD83D\uDD25', points:{forest:0,ocean:0,fire:3,sky:0,night:0} },
+    { text:'A pair of magical wings \uD83E\uDD8B', points:{forest:0,ocean:0,fire:0,sky:3,night:0} },
+    { text:'Moon phases and floating stars \uD83C\uDF19', points:{forest:0,ocean:0,fire:0,sky:0,night:3} },
+  ]},
+];
+
+const quizResults = {
+  forest:{ title:'You are the Forest Witch!! \uD83C\uDF3F', description:'You are cozy, patient, and deeply connected to nature. Your companions are woodland creatures and your home is always full of plants and mushrooms. You have a big floppy hat and you are probably feeding a ferret right now.', color:'#d4f0d4', emoji:'\uD83E\uDDD9\u200D\u2640\uFE0F' },
+  ocean:{ title:'You are the Water Mage!! \uD83C\uDF0A', description:'You are dreamy, mysterious, and completely obsessed with the ocean. You have a tiny octopus in a magic water bubble and silver-white hair with blue tips. You probably smell like the sea.', color:'#d4e8ff', emoji:'\uD83D\uDCA7' },
+  fire:{ title:'You are the Lava Goddess!! \uD83C\uDF0B', description:'You are fierce, passionate, and incredibly powerful. Your crown is made of fire and you have lava cracks glowing on your dress. People call you dramatic. They are correct.', color:'#ffd4aa', emoji:'\uD83D\uDD25' },
+  sky:{ title:'You are the Sky Elf!! \u2601\uFE0F', description:'You are free-spirited, adventurous, and always looking at the horizon. Your hair flows like the wind and you have a phoenix companion with enormous blue wings. The sky is your home.', color:'#d4f4ff', emoji:'\uD83E\uDD85' },
+  night:{ title:'You are the Night Goddess!! \uD83C\uDF19', description:'You are mysterious, wise, and absolutely magnificent. Moon phases float around your head like a crown. You know things that other people are still discovering. The night belongs to you.', color:'#e8d4ff', emoji:'\uD83C\uDF19' },
+};
+
+// ===== SAVE SYSTEM =====
+const STORAGE_KEY = 'naomiLordFanPage';
+let saveData = { likedPieces: [], quizResult: null, totalVisits: 0 };
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) saveData = JSON.parse(raw);
+  } catch(e) {}
+  saveData.totalVisits = (saveData.totalVisits || 0) + 1;
+  persist();
+}
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch(e) {}
+}
+
+// ===== BACKGROUND CANVAS =====
+function drawSparkle(ctx, x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  // 4-pointed star
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x + size * 0.25, y - size * 0.25);
+  ctx.lineTo(x + size, y);
+  ctx.lineTo(x + size * 0.25, y + size * 0.25);
+  ctx.lineTo(x, y + size);
+  ctx.lineTo(x - size * 0.25, y + size * 0.25);
+  ctx.lineTo(x - size, y);
+  ctx.lineTo(x - size * 0.25, y - size * 0.25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function initBgCanvas() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let fc = 0;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const colors = ['#ffcc44','#ff9aa8','#c7b8ea','#88cc44','#aed6f1'];
+
+  function draw() {
+    fc++;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let s = 0; s < 25; s++) {
+      const x = (s * 173 + fc * 0.08 * ((s % 3) + 0.5)) % canvas.width;
+      const y = (s * 97 + fc * 0.06 * ((s % 4) + 0.3)) % canvas.height;
+      const alpha = 0.08 + Math.sin(fc * 0.02 + s) * 0.05;
+      const size = 5 + s % 6;
+      drawSparkle(ctx, x, y, size, colors[s % 5], alpha);
+    }
+    // Tiny hearts
+    ctx.font = '12px sans-serif';
+    for (let h = 0; h < 8; h++) {
+      const hx = (h * 211 + fc * 0.04 * ((h % 2) + 0.5)) % canvas.width;
+      const hy = (h * 137 + fc * 0.03 * ((h % 3) + 0.4)) % canvas.height;
+      ctx.globalAlpha = 0.06 + Math.sin(fc * 0.015 + h * 2) * 0.03;
+      ctx.fillText('\u2665', hx, hy);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ===== HERO CANVAS =====
+function initHeroCanvas() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let fc = 0;
+  const colors = ['#ffcc44','#ff9aa8','#c7b8ea','#ffddaa','#aed6f1'];
+
+  function resize() {
+    const hero = document.getElementById('hero');
+    canvas.width = hero.offsetWidth;
+    canvas.height = hero.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function draw() {
+    fc++;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let s = 0; s < 40; s++) {
+      const x = (s * 131 + fc * 0.15 * ((s % 3) + 0.5)) % canvas.width;
+      const y = (s * 89 + Math.sin(fc * 0.01 + s * 0.7) * 30 + fc * 0.03 * ((s % 2) + 0.2)) % canvas.height;
+      const alpha = 0.12 + Math.sin(fc * 0.025 + s) * 0.08;
+      const size = 4 + s % 8;
+      drawSparkle(ctx, x, y, size, colors[s % 5], alpha);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ===== GALLERY =====
+function buildGallery() {
+  const grid = document.getElementById('galleryGrid');
+  const filterBar = document.getElementById('filterBar');
+
+  // Filters
+  const allTags = ['all','characters','animals','kawaii','fantasy','ocean'];
+  allTags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (tag === 'all' ? ' active' : '');
+    btn.textContent = tag.toUpperCase();
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.gallery-card').forEach(card => {
+        if (tag === 'all') { card.classList.remove('hidden'); return; }
+        const cardTags = card.dataset.tags.split(',');
+        card.classList.toggle('hidden', !cardTags.includes(tag));
+      });
+    });
+    filterBar.appendChild(btn);
+  });
+
+  // Cards
+  galleryPieces.forEach(piece => {
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.dataset.tags = piece.tags.join(',');
+    card.style.setProperty('--card-color', piece.color);
+
+    const liked = saveData.likedPieces.includes(piece.id);
+
+    card.innerHTML = `
+      <div class="gallery-image-area" style="background:${piece.color}">${piece.emoji}</div>
+      <div class="gallery-card-body">
+        <button class="gallery-heart ${liked ? 'liked' : ''}" data-id="${piece.id}">${liked ? '\u2764\uFE0F' : '\uD83E\uDD0D'}</button>
+        <div class="gallery-piece-name">${piece.name.toUpperCase()}</div>
+        <div class="gallery-note">${piece.note}</div>
+        <div class="gallery-tags">${piece.tags.map(t => '<span class="gallery-tag">' + t + '</span>').join('')}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Heart clicks
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('.gallery-heart');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.id);
+    const idx = saveData.likedPieces.indexOf(id);
+    if (idx > -1) {
+      saveData.likedPieces.splice(idx, 1);
+      btn.textContent = '\uD83E\uDD0D';
+      btn.classList.remove('liked');
+    } else {
+      saveData.likedPieces.push(id);
+      btn.textContent = '\u2764\uFE0F';
+      btn.classList.add('liked');
+    }
+    persist();
+  });
+}
+
+// ===== STYLE GUIDE =====
+function buildStyleGuide() {
+  const grid = document.getElementById('styleGrid');
+  styleElements.forEach(el => {
+    const card = document.createElement('div');
+    card.className = 'style-card';
+    card.innerHTML = `
+      <span class="style-emoji">${el.emoji}</span>
+      <div class="style-title">${el.title}</div>
+      <div class="style-desc">${el.description}</div>
+      <div class="style-tip">${el.tip}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===== CHARACTERS =====
+function buildCharacters() {
+  const grid = document.getElementById('charsGrid');
+  noraCharacters.forEach(ch => {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    card.innerHTML = `
+      <div class="char-header" style="background:${ch.color}">${ch.emoji}</div>
+      <div class="char-body">
+        <div class="char-name">${ch.name.toUpperCase()}</div>
+        <div class="char-world">${ch.world}</div>
+        <div class="char-label">Inspiration</div>
+        <div class="char-text">${ch.inspiration}</div>
+        <div class="char-label">Naomi Lord Element</div>
+        <div class="char-text">${ch.naomiLordElement}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===== QUIZ =====
+let quizScores = { forest:0, ocean:0, fire:0, sky:0, night:0 };
+let quizIdx = 0;
+
+function buildQuiz() {
+  quizScores = { forest:0, ocean:0, fire:0, sky:0, night:0 };
+  quizIdx = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const container = document.getElementById('quizContainer');
+  if (quizIdx >= quizQuestions.length) {
+    showResult();
+    return;
+  }
+  const q = quizQuestions[quizIdx];
+  const pct = ((quizIdx) / quizQuestions.length * 100).toFixed(0);
+
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-question">${q.question}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `<button class="quiz-option" data-idx="${i}">${opt.text}</button>`).join('')}
+    </div>
+  `;
+
+  container.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const oi = parseInt(btn.dataset.idx);
+      const pts = q.options[oi].points;
+      for (const k in pts) quizScores[k] += pts[k];
+      quizIdx++;
+      renderQuestion();
+    });
+  });
+}
+
+function showResult() {
+  const container = document.getElementById('quizContainer');
+  let best = 'forest', bestVal = 0;
+  for (const k in quizScores) {
+    if (quizScores[k] > bestVal) { bestVal = quizScores[k]; best = k; }
+  }
+  const res = quizResults[best];
+  saveData.quizResult = best;
+  persist();
+
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-fill" style="width:100%"></div></div>
+    <div class="quiz-result" style="display:block">
+      <span class="quiz-result-emoji">${res.emoji}</span>
+      <div class="quiz-result-title">${res.title}</div>
+      <div class="quiz-result-desc">${res.description}</div>
+      <button class="quiz-restart" id="quizRestart">Take the quiz again!!</button>
+    </div>
+  `;
+  container.style.background = res.color;
+
+  document.getElementById('quizRestart').addEventListener('click', () => {
+    container.style.background = 'white';
+    buildQuiz();
+  });
+}
+
+// ===== INIT =====
+loadSave();
+initBgCanvas();
+initHeroCanvas();
+buildGallery();
+buildStyleGuide();
+buildCharacters();
+buildQuiz();
+</script>
+</body>
+</html>

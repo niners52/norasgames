@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frost Spirit ❄️ — Nora's Gamer Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Press+Start+2P&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    background:
+      radial-gradient(ellipse at top, #e8d8f0 0%, #c8c0e0 30%, #9aa8cc 70%, #6a7a9a 100%);
+    color: #3a3050;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,220,200,0.25), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(200,220,255,0.25), transparent 40%);
+    pointer-events: none; z-index: 0;
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 60px 20px 40px;
+  }
+  .back-btn {
+    position: fixed; top: 18px; left: 18px; z-index: 100;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(200,180,220,0.6);
+    padding: 10px 16px; border-radius: 20px;
+    font-family: 'Nunito', sans-serif; font-weight: 600;
+    color: #5a4070; text-decoration: none;
+    box-shadow: 0 4px 15px rgba(120,100,160,0.15);
+    transition: transform .2s;
+  }
+  .back-btn:hover { transform: translateY(-2px); }
+  h1.page-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 48px; font-weight: 700;
+    color: #7a5a90;
+    text-shadow: 0 2px 10px rgba(255,255,255,0.5);
+    margin-bottom: 10px;
+  }
+  .page-sub {
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px; color: #6a5080;
+    margin-bottom: 20px; opacity: 0.85;
+  }
+  #gameWrap {
+    position: relative;
+    background: rgba(255,255,255,0.35);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: 0 20px 60px rgba(80,60,120,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  canvas {
+    display: block;
+    border-radius: 16px;
+    background: #e8dff0;
+    cursor: pointer;
+  }
+  .hint {
+    margin-top: 16px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 18px; color: #6a5080; opacity: 0.8;
+    text-align: center; max-width: 600px;
+  }
+</style>
+</head>
+<body>
+<a href="noras-studio.html" class="back-btn">← Back to Studio</a>
+<div class="wrap">
+  <h1 class="page-title">Frost Spirit</h1>
+  <div class="page-sub">A lost spirit from Wolf Pack's enchanted forest</div>
+  <div id="gameWrap">
+    <canvas id="game" width="600" height="500"></canvas>
+  </div>
+  <div class="hint">Click the spirit to interact • Arrow keys & Space during mini games</div>
+</div>
+
+<script>
+(() => {
+  // === CANVAS SETUP ===
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = 600, H = 500;
+  let frameCount = 0;
+  let mouseX = W/2, mouseY = H/2;
+  let mouseDown = false;
+  let clickQueue = [];
+  const keys = {};
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    mouseX = (e.clientX - r.left) * (W / r.width);
+    mouseY = (e.clientY - r.top) * (H / r.height);
+  });
+  canvas.addEventListener('mousedown', e => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (W / r.width);
+    const y = (e.clientY - r.top) * (H / r.height);
+    clickQueue.push({ x, y });
+    mouseDown = true;
+  });
+  canvas.addEventListener('mouseup', () => mouseDown = false);
+  window.addEventListener('keydown', e => {
+    keys[e.key] = true;
+    if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('keyup', e => keys[e.key] = false);
+
+  // === SEEDED RANDOM ===
+  function seededRandom(seed) {
+    let s = seed;
+    return () => {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+  // Cache textures to avoid flicker
+  const textureCache = {};
+  function getTexture(key, count) {
+    if (!textureCache[key]) {
+      const r = seededRandom(key.split('').reduce((a,c)=>a+c.charCodeAt(0),0) || 1);
+      const arr = [];
+      for (let i = 0; i < count; i++) arr.push(r());
+      textureCache[key] = arr;
+    }
+    return textureCache[key];
+  }
+
+  // === WATERCOLOR HELPERS ===
+  function watercolorShape(ctx, x, y, w, h, color, alpha, key) {
+    const t = getTexture(key || 'w', 48);
+    for (let i = 0; i < 6; i++) {
+      ctx.globalAlpha = alpha / 6;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(
+        x + (t[i*4]-0.5) * 15,
+        y + (t[i*4+1]-0.5) * 15,
+        w + (t[i*4+2]-0.5) * 8,
+        h + (t[i*4+3]-0.5) * 8,
+        0, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function softCircle(ctx, x, y, r, color, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // === SAVE / LOAD ===
+  const SAVE_KEY = 'frostSpirit';
+  let saveData = {
+    warmth: 0,
+    stage: 'frozen',
+    activityCounts: { stories:0, games:0, kindness:0, music:0, courage:0 },
+    finalForm: null,
+    spiritName: null,
+    lastVisit: null,
+    totalVisits: 0,
+    activitiesToday: { stories:0, games:0, kindness:0, music:0, courage:0 },
+    lastActivityDate: null,
+    daysSinceMet: 0,
+    memoriesUnlocked: [],
+    transformationWitnessed: false,
+    milestonesSeen: [],
+    version: 1,
+  };
+  let decayMessage = null;
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        saveData = Object.assign(saveData, d);
+        if (saveData.lastVisit) {
+          const hrs = (Date.now() - saveData.lastVisit) / 3600000;
+          const lost = Math.floor(hrs / 4);
+          if (lost > 0 && saveData.warmth > 5) {
+            const before = saveData.warmth;
+            saveData.warmth = Math.max(5, saveData.warmth - lost);
+            if (saveData.warmth < before) {
+              decayMessage = "The spirit missed you. It got a little colder.";
+              setTimeout(() => decayMessage = null, 5000);
+            }
+          }
+        }
+        const today = new Date().toDateString();
+        if (saveData.lastActivityDate !== today) {
+          saveData.activitiesToday = { stories:0, games:0, kindness:0, music:0, courage:0 };
+          saveData.lastActivityDate = today;
+        }
+      }
+    } catch(e) {}
+  }
+  function save() {
+    saveData.lastVisit = Date.now();
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch(e) {}
+  }
+
+  // === WARMTH SYSTEM ===
+  function getStage() {
+    const w = saveData.warmth;
+    if (w < 20) return 'frozen';
+    if (w < 40) return 'thawing';
+    if (w < 60) return 'awakening';
+    if (w < 80) return 'emerging';
+    if (w < 100) return 'becoming';
+    return 'transformed';
+  }
+  function determineFinalForm() {
+    const c = saveData.activityCounts;
+    const values = Object.values(c);
+    const max = Math.max(...values);
+    if (max === 0) return 'star';
+    // Rainbow: if all are within 1 of each other and max >= 3
+    const min = Math.min(...values);
+    if (max - min <= 1 && max >= 3) return 'rainbow';
+    const dominant = Object.keys(c).find(k => c[k] === max);
+    return ({stories:'forest', games:'star', kindness:'moon', music:'moon', courage:'fire'})[dominant];
+  }
+  const FORMS = {
+    fire:    { name:'Ember',  color:'#ff8822', glow:'#ffcc44', tip:'#ff4400', eye:'#ffaa22', emoji:'🔥',
+               line:'"I remember fire. Thank you for being brave enough to teach me."',
+               idle:'"Still warm."' },
+    star:    { name:'Nova',   color:'#1a1a3a', glow:'#ffd700', tip:'#ffd700', eye:'#ffd700', emoji:'✨',
+               line:'"I remember starlight. Thank you for playing with me in the dark."',
+               idle:'"The stars remember."' },
+    forest:  { name:'Sylvan', color:'#4a2a0a', glow:'#2a6a2a', tip:'#336633', eye:'#336633', emoji:'🌿',
+               line:'"I remember the green world. Thank you for your stories."',
+               idle:'"Something is blooming."' },
+    moon:    { name:'Luna',   color:'#e8f0ff', glow:'#ccddff', tip:'#ccddff', eye:'#aabbcc', emoji:'🌙',
+               line:'"I remember the moon. Thank you for sitting quietly with me."',
+               idle:'"Quiet is good."' },
+    rainbow: { name:'Iris',   color:'rainbow', glow:'#ffffff', tip:'#ffffff', eye:'rainbow', emoji:'🌈',
+               line:'"I remember everything. Thank you for giving me all of it."',
+               idle:'"Everything is beautiful."' }
+  };
+
+  // === NAME DISPLAY ===
+  function getDisplayName() {
+    if (!saveData.spiritName) {
+      saveData.spiritName = FORMS[determineFinalForm()].name;
+    }
+    const name = saveData.spiritName;
+    const stage = getStage();
+    if (stage === 'frozen') return '? ? ? ? ?';
+    if (stage === 'thawing') return name[0] + ' ? ? ? ?';
+    if (stage === 'awakening') return name.slice(0,3).split('').join(' ') + ' ? ?';
+    if (stage === 'emerging') return name.slice(0,-1).split('').join(' ') + ' ?';
+    return name;
+  }
+
+  // === ADD WARMTH ===
+  let floatingTexts = [];
+  function addWarmth(amt, activity) {
+    const before = saveData.warmth;
+    saveData.warmth = Math.max(0, Math.min(100, saveData.warmth + amt));
+    if (activity) {
+      saveData.activityCounts[activity]++;
+      saveData.activitiesToday[activity]++;
+      saveData.lastActivityDate = new Date().toDateString();
+    }
+    // Milestones
+    checkMilestones(before, saveData.warmth);
+    save();
+  }
+  let specialMoment = null;
+  function checkMilestones(before, after) {
+    const marks = [
+      { at:25, key:'first_look', text:'Something changed. It looked at you. Really looked.' },
+      { at:50, key:'memory', text:'It remembered something just now. You saw it in its eyes.' },
+      { at:75, key:'name_begins', text:'It made a sound. You think... is that the beginning of a name?' },
+      { at:90, key:'almost', text:'It knows you now. It is almost ready.' },
+    ];
+    for (const m of marks) {
+      if (before < m.at && after >= m.at && !saveData.milestonesSeen.includes(m.key)) {
+        saveData.milestonesSeen.push(m.key);
+        specialMoment = { text: m.text, time: 0, key: m.key };
+      }
+    }
+    if (before < 100 && after >= 100) {
+      saveData.finalForm = determineFinalForm();
+      saveData.spiritName = FORMS[saveData.finalForm].name;
+      gameState = 'transform';
+      transformFrame = 0;
+    }
+  }
+
+  // === BACKGROUND ===
+  function drawBackground(warmth) {
+    // Sky gradient based on warmth
+    let skyTop, skyBot;
+    if (warmth < 20) { skyTop = '#3a4a6a'; skyBot = '#8a9ab8'; }
+    else if (warmth < 40) { skyTop = '#5a6890'; skyBot = '#a8b4cc'; }
+    else if (warmth < 60) { skyTop = '#8a90b0'; skyBot = '#d8ccb0'; }
+    else if (warmth < 80) { skyTop = '#a8b0d8'; skyBot = '#f0d8a0'; }
+    else { skyTop = '#b898d0'; skyBot = '#ffd89a'; }
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, skyTop);
+    g.addColorStop(1, skyBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    // Soft sun/moon
+    if (warmth < 40) {
+      softCircle(ctx, W*0.8, H*0.2, 80, 'rgba(220,230,255,0.5)', 0.6);
+    } else {
+      softCircle(ctx, W*0.8, H*0.2, 100, 'rgba(255,220,150,0.6)', 0.7);
+    }
+
+    // Trees - watercolor silhouettes
+    const treeColor = warmth < 40 ? 'rgba(40,50,70,0.4)' : warmth < 70 ? 'rgba(60,80,60,0.45)' : 'rgba(80,120,70,0.5)';
+    const t = getTexture('trees', 40);
+    for (let i = 0; i < 8; i++) {
+      const x = 40 + i * 75 + t[i*2]*30;
+      const h = 120 + t[i*2+1]*60;
+      watercolorShape(ctx, x, H - 100 - h/2, 30, h/2, treeColor, 0.8, 'tree'+i);
+    }
+
+    // Ground
+    const groundColor = warmth < 30 ? 'rgba(230,235,245,0.7)' : warmth < 60 ? 'rgba(200,200,180,0.65)' : 'rgba(150,180,120,0.7)';
+    watercolorShape(ctx, W/2, H - 50, W/2 + 30, 70, groundColor, 1, 'ground');
+
+    // Flowers at higher warmth
+    if (warmth >= 60) {
+      const ft = getTexture('flowers', 40);
+      for (let i = 0; i < 15; i++) {
+        const fx = 30 + ft[i*2]*540;
+        const fy = H - 80 + ft[i*2+1]*40;
+        const colors = ['rgba(255,180,200,0.8)', 'rgba(255,220,120,0.8)', 'rgba(200,180,255,0.8)'];
+        ctx.fillStyle = colors[i%3];
+        ctx.beginPath();
+        ctx.arc(fx, fy, 4, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    // Falling snow at low warmth
+    if (warmth < 50) {
+      const intensity = 1 - warmth/50;
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      for (let i = 0; i < 40 * intensity; i++) {
+        const sx = ((i * 73 + frameCount * 0.8) % W);
+        const sy = ((i * 131 + frameCount * 1.2) % H);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    // Fireflies at high warmth
+    if (warmth >= 80) {
+      for (let i = 0; i < 12; i++) {
+        const fx = W/2 + Math.sin(frameCount*0.01 + i)*200 + i*20;
+        const fy = H/2 + Math.cos(frameCount*0.013 + i*1.3)*80;
+        softCircle(ctx, fx%W, fy, 6, 'rgba(255,230,150,0.9)', 0.8);
+      }
+    }
+  }
+
+  // === SPIRIT DRAWING ===
+  function drawSpirit(cx, cy, stage) {
+    const float = Math.sin(frameCount * 0.02) * 8;
+    const t = getTexture('spirit_'+stage, 60);
+
+    if (stage === 'frozen') {
+      // Wispy ghost
+      softCircle(ctx, cx, cy + 60, 80, 'rgba(180,220,255,0.2)', 0.6);
+      for (let i = 0; i < 10; i++) {
+        const shift = Math.sin(frameCount*0.03 + i) * 5;
+        const yy = cy - 40 + i*15 + float;
+        const ww = 35 - Math.abs(i - 4) * 3 + shift;
+        const alpha = i < 8 ? 0.35 : 0.15;
+        watercolorShape(ctx, cx + shift, yy, ww, 18, 'rgba(180,220,255,1)', alpha, 'gh'+i);
+      }
+      // Eye patches
+      ctx.globalAlpha = 0.4 + Math.sin(frameCount*0.05)*0.1;
+      ctx.fillStyle = 'rgba(150,200,255,1)';
+      ctx.beginPath();
+      ctx.ellipse(cx-10, cy-20+float, 4, 6, 0, 0, Math.PI*2);
+      ctx.ellipse(cx+10, cy-20+float, 4, 6, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      // Ice crystals
+      ctx.strokeStyle = 'rgba(220,240,255,0.7)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 15; i++) {
+        const ang = frameCount*0.005 + i;
+        const rad = 80 + Math.sin(frameCount*0.02+i)*10;
+        const ix = cx + Math.cos(ang + i)*rad;
+        const iy = cy + Math.sin(ang*0.7 + i)*rad;
+        drawCrystal(ix, iy, 4);
+      }
+    }
+    else if (stage === 'thawing') {
+      softCircle(ctx, cx, cy + 60, 80, 'rgba(180,220,255,0.25)', 0.6);
+      // More defined body
+      for (let i = 0; i < 10; i++) {
+        const shift = Math.sin(frameCount*0.02 + i) * 2;
+        const yy = cy - 50 + i*13 + float;
+        const ww = 30 - Math.abs(i - 4) * 2.5;
+        watercolorShape(ctx, cx + shift, yy, ww, 14, 'rgba(180,220,255,1)', 0.5, 'th'+i);
+      }
+      // Warm gold patches
+      for (let i = 0; i < 4; i++) {
+        const pulse = Math.sin(frameCount*0.08+i)*0.5+0.5;
+        watercolorShape(ctx, cx + Math.sin(i)*12, cy-30+i*10+float, 8, 8,
+          'rgba(255,200,100,1)', 0.2*pulse, 'thg'+i);
+      }
+      // Ear hints
+      softCircle(ctx, cx-15, cy-55+float, 8, 'rgba(200,220,255,0.7)', 0.7);
+      softCircle(ctx, cx+15, cy-55+float, 8, 'rgba(200,220,255,0.7)', 0.7);
+      // Eyes
+      ctx.fillStyle = 'rgba(230,240,255,0.9)';
+      ctx.beginPath();
+      ctx.ellipse(cx-10, cy-25+float, 5, 7, 0, 0, Math.PI*2);
+      ctx.ellipse(cx+10, cy-25+float, 5, 7, 0, 0, Math.PI*2);
+      ctx.fill();
+      // Name letter hint
+      if (saveData.spiritName) {
+        ctx.font = "italic 28px 'Dancing Script', cursive";
+        ctx.fillStyle = 'rgba(255,220,180,0.3)';
+        ctx.textAlign = 'center';
+        ctx.fillText(saveData.spiritName[0], cx, cy - 80 + float);
+      }
+    }
+    else if (stage === 'awakening') {
+      softCircle(ctx, cx, cy + 55, 75, 'rgba(200,220,255,0.3)', 0.6);
+      // Fox body forming
+      watercolorShape(ctx, cx, cy + float, 38, 42, 'rgba(200,230,255,1)', 0.65, 'aw_body');
+      // Ears clearer
+      ctx.fillStyle = 'rgba(200,230,255,0.8)';
+      ctx.beginPath();
+      ctx.moveTo(cx-22, cy-30+float);
+      ctx.lineTo(cx-14, cy-55+float);
+      ctx.lineTo(cx-6, cy-35+float);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx+22, cy-30+float);
+      ctx.lineTo(cx+14, cy-55+float);
+      ctx.lineTo(cx+6, cy-35+float);
+      ctx.closePath();
+      ctx.fill();
+      // Warm patches
+      softCircle(ctx, cx, cy+10+float, 25, 'rgba(255,200,100,0.5)', 0.5);
+      // Tail hint
+      watercolorShape(ctx, cx+30, cy+10+float, 15, 20, 'rgba(200,230,255,1)', 0.5, 'aw_tail');
+      // Eyes with irises
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(cx-10, cy-15+float, 5, 6, 0, 0, Math.PI*2);
+      ctx.ellipse(cx+10, cy-15+float, 5, 6, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(150,200,255,0.9)';
+      const lookX = (mouseX - cx)*0.02;
+      const lookY = (mouseY - cy)*0.02;
+      ctx.beginPath();
+      ctx.arc(cx-10+lookX, cy-15+float+lookY, 2.5, 0, Math.PI*2);
+      ctx.arc(cx+10+lookX, cy-15+float+lookY, 2.5, 0, Math.PI*2);
+      ctx.fill();
+      // Nose
+      ctx.fillStyle = 'rgba(120,100,140,0.7)';
+      ctx.beginPath();
+      ctx.arc(cx, cy-2+float, 2, 0, Math.PI*2);
+      ctx.fill();
+      // Name hint 3 letters
+      if (saveData.spiritName) {
+        ctx.font = "italic 26px 'Dancing Script', cursive";
+        ctx.fillStyle = 'rgba(255,220,180,0.5)';
+        ctx.textAlign = 'center';
+        ctx.fillText(getDisplayName(), cx, cy - 75 + float);
+      }
+    }
+    else if (stage === 'emerging' || stage === 'becoming') {
+      const form = saveData.finalForm || determineFinalForm();
+      const f = FORMS[form];
+      const tintAmt = stage === 'becoming' ? 0.3 : 0.0;
+      // Shadow
+      softCircle(ctx, cx, cy + 55, 75, 'rgba(255,220,150,0.4)', 0.7);
+      // Tail behind
+      watercolorShape(ctx, cx+35, cy+15+float*0.5, 22, 26,
+        stage==='becoming' && f.color !== 'rainbow' ? f.color : 'rgba(230,245,255,1)', 0.85, 'em_tail');
+      // Body
+      watercolorShape(ctx, cx, cy + float*0.5, 42, 46, 'rgba(230,245,255,1)', 0.95, 'em_body');
+      // Warm inner glow
+      softCircle(ctx, cx, cy+float*0.5, 30, 'rgba(255,210,130,0.35)', 0.7);
+      // Head
+      watercolorShape(ctx, cx, cy-20+float*0.5, 28, 24, 'rgba(240,250,255,1)', 0.95, 'em_head');
+      // Ears
+      ctx.fillStyle = stage==='becoming' && f.color!=='rainbow' ? f.tip : 'rgba(230,245,255,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(cx-22, cy-25+float*0.5);
+      ctx.lineTo(cx-16, cy-50+float*0.5);
+      ctx.lineTo(cx-8, cy-28+float*0.5);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx+22, cy-25+float*0.5);
+      ctx.lineTo(cx+16, cy-50+float*0.5);
+      ctx.lineTo(cx+8, cy-28+float*0.5);
+      ctx.closePath(); ctx.fill();
+      // Inner ears pink
+      ctx.fillStyle = 'rgba(255,200,210,0.8)';
+      ctx.beginPath();
+      ctx.moveTo(cx-18, cy-32+float*0.5);
+      ctx.lineTo(cx-15, cy-45+float*0.5);
+      ctx.lineTo(cx-12, cy-33+float*0.5);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx+18, cy-32+float*0.5);
+      ctx.lineTo(cx+15, cy-45+float*0.5);
+      ctx.lineTo(cx+12, cy-33+float*0.5);
+      ctx.closePath(); ctx.fill();
+      // Eyes
+      const blink = Math.sin(frameCount*0.03) > 0.97;
+      ctx.fillStyle = '#fff';
+      if (!blink) {
+        ctx.beginPath();
+        ctx.ellipse(cx-9, cy-20+float*0.5, 4, 5, 0, 0, Math.PI*2);
+        ctx.ellipse(cx+9, cy-20+float*0.5, 4, 5, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#aaccff';
+        const lx = Math.max(-2, Math.min(2, (mouseX-cx)*0.02));
+        const ly = Math.max(-2, Math.min(2, (mouseY-cy)*0.02));
+        ctx.beginPath();
+        ctx.arc(cx-9+lx, cy-20+float*0.5+ly, 2.5, 0, Math.PI*2);
+        ctx.arc(cx+9+lx, cy-20+float*0.5+ly, 2.5, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(cx-9+lx, cy-20+float*0.5+ly, 1.2, 0, Math.PI*2);
+        ctx.arc(cx+9+lx, cy-20+float*0.5+ly, 1.2, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Nose
+      ctx.fillStyle = '#555';
+      ctx.beginPath();
+      ctx.arc(cx, cy-8+float*0.5, 2.5, 0, Math.PI*2);
+      ctx.fill();
+      // Whiskers
+      ctx.strokeStyle = 'rgba(200,200,220,0.6)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx-4, cy-6+float*0.5); ctx.lineTo(cx-20, cy-8+float*0.5);
+      ctx.moveTo(cx-4, cy-4+float*0.5); ctx.lineTo(cx-20, cy-3+float*0.5);
+      ctx.moveTo(cx+4, cy-6+float*0.5); ctx.lineTo(cx+20, cy-8+float*0.5);
+      ctx.moveTo(cx+4, cy-4+float*0.5); ctx.lineTo(cx+20, cy-3+float*0.5);
+      ctx.stroke();
+      // Name display
+      ctx.font = stage==='becoming' ? "italic 32px 'Dancing Script', cursive" : "italic 28px 'Dancing Script', cursive";
+      ctx.fillStyle = stage==='becoming' ? 'rgba(255,220,150,0.9)' : 'rgba(255,220,180,0.7)';
+      ctx.textAlign = 'center';
+      ctx.fillText(getDisplayName(), cx, cy - 70 + float*0.5);
+    }
+  }
+
+  function drawCrystal(x, y, size) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(frameCount*0.01);
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI/3);
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(0, -size);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // === FINAL FOX FORMS ===
+  function drawFinalFox(cx, cy, form) {
+    const f = FORMS[form];
+    const float = Math.sin(frameCount*0.02)*5;
+    // Shadow
+    softCircle(ctx, cx, cy + 55, 85, 'rgba(255,220,150,0.5)', 0.8);
+
+    let bodyColor = f.color;
+    let tipColor = f.tip;
+    let eyeColor = f.eye;
+    if (form === 'rainbow') {
+      const hue = (frameCount * 2) % 360;
+      bodyColor = `hsl(${hue},70%,60%)`;
+      tipColor = `hsl(${(hue+60)%360},80%,65%)`;
+      eyeColor = `hsl(${(hue+180)%360},90%,60%)`;
+    }
+
+    // Tail (extra big for fire / star)
+    const tailSize = form==='fire' ? 30 : form==='star' ? 26 : 24;
+    watercolorShape(ctx, cx+38, cy+15+float*0.5, tailSize, tailSize+2, bodyColor, 0.95, 'ff_tail_'+form);
+    // Tail tip
+    softCircle(ctx, cx+50, cy+5+float*0.5, 15, tipColor, 0.9);
+
+    // Body
+    watercolorShape(ctx, cx, cy + float*0.5, 44, 48, bodyColor, 1, 'ff_body_'+form);
+    // Head
+    watercolorShape(ctx, cx, cy-22+float*0.5, 30, 26, bodyColor, 1, 'ff_head_'+form);
+    // Ears
+    ctx.fillStyle = tipColor;
+    ctx.beginPath();
+    ctx.moveTo(cx-24, cy-28+float*0.5);
+    ctx.lineTo(cx-17, cy-55+float*0.5);
+    ctx.lineTo(cx-8, cy-30+float*0.5);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx+24, cy-28+float*0.5);
+    ctx.lineTo(cx+17, cy-55+float*0.5);
+    ctx.lineTo(cx+8, cy-30+float*0.5);
+    ctx.closePath(); ctx.fill();
+
+    // Form-specific effects
+    if (form === 'fire') {
+      // Flame wisps from ears
+      for (let i = 0; i < 3; i++) {
+        const fy = cy - 60 - i*8 + Math.sin(frameCount*0.15+i)*3;
+        softCircle(ctx, cx-17+Math.sin(frameCount*0.1+i)*3, fy+float*0.5, 6-i*1.5, 'rgba(255,150,50,0.8)', 0.8);
+        softCircle(ctx, cx+17+Math.cos(frameCount*0.1+i)*3, fy+float*0.5, 6-i*1.5, 'rgba(255,150,50,0.8)', 0.8);
+      }
+      // Ember particles
+      for (let i = 0; i < 10; i++) {
+        const ex = cx+40+Math.sin(frameCount*0.02+i*2)*15;
+        const ey = cy - (frameCount*0.8 + i*30) % 200;
+        softCircle(ctx, ex, ey, 2, 'rgba(255,180,80,0.9)', 0.8);
+      }
+      // Aura
+      softCircle(ctx, cx, cy+float*0.5, 100, 'rgba(255,140,40,0.15)', 0.6);
+    }
+    else if (form === 'star') {
+      // Star dots on fur
+      const t = getTexture('stars', 200);
+      for (let i = 0; i < 60; i++) {
+        const sx = cx + (t[i*2]-0.5)*80;
+        const sy = cy + float*0.5 + (t[i*2+1]-0.5)*60;
+        const tw = Math.sin(frameCount*0.1 + i) * 0.5 + 0.5;
+        ctx.fillStyle = `rgba(255,220,100,${tw})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Sparkle particles
+      for (let i = 0; i < 8; i++) {
+        const ang = frameCount*0.02 + i;
+        const sx = cx + Math.cos(ang)*(80+i*5);
+        const sy = cy + Math.sin(ang*0.7)*(40+i*3);
+        softCircle(ctx, sx, sy, 3, 'rgba(255,220,100,1)', 0.9);
+      }
+    }
+    else if (form === 'forest') {
+      // Flower petals
+      for (let i = 0; i < 6; i++) {
+        const px = cx-20 + i*8 + Math.sin(frameCount*0.03+i)*3;
+        const py = cy-30 + Math.cos(frameCount*0.02+i)*5 + float*0.5;
+        ctx.fillStyle = 'rgba(255,180,200,0.9)';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Falling leaves
+      for (let i = 0; i < 5; i++) {
+        const lx = cx+50 + Math.sin(frameCount*0.03+i)*10;
+        const ly = (frameCount*1.2 + i*40) % 150 + cy - 20;
+        ctx.fillStyle = 'rgba(100,160,80,0.8)';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 4, 2, i, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Crown of flowers
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = ['#ffaacc','#ffdd66','#aaddff','#ccaaff','#ffaa88'][i];
+        ctx.beginPath();
+        ctx.arc(cx - 15 + i*7, cy-48+float*0.5, 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    else if (form === 'moon') {
+      // Silver luminescence
+      softCircle(ctx, cx, cy+float*0.5, 110, 'rgba(200,220,255,0.25)', 0.7);
+      // Crescent on forehead
+      ctx.fillStyle = '#ccddff';
+      ctx.beginPath();
+      ctx.arc(cx, cy-28+float*0.5, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      ctx.arc(cx+1.5, cy-28+float*0.5, 4, 0, Math.PI*2);
+      ctx.fill();
+      // Moon phases orbit
+      for (let i = 0; i < 4; i++) {
+        const ang = frameCount*0.01 + (i/4)*Math.PI*2;
+        const mx = cx + Math.cos(ang)*90;
+        const my = cy + float*0.5 + Math.sin(ang)*50;
+        ctx.fillStyle = 'rgba(220,230,255,0.9)';
+        ctx.beginPath();
+        ctx.arc(mx, my, 4, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    else if (form === 'rainbow') {
+      // Rainbow light refraction
+      for (let i = 0; i < 6; i++) {
+        const hue = (frameCount*2 + i*60) % 360;
+        softCircle(ctx, cx + Math.cos(i)*50, cy + Math.sin(i)*40 + float*0.5, 20, `hsl(${hue},80%,60%)`, 0.4);
+      }
+    }
+
+    // Inner ears
+    ctx.fillStyle = 'rgba(255,200,210,0.8)';
+    ctx.beginPath();
+    ctx.moveTo(cx-20, cy-35+float*0.5);
+    ctx.lineTo(cx-17, cy-48+float*0.5);
+    ctx.lineTo(cx-13, cy-36+float*0.5);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx+20, cy-35+float*0.5);
+    ctx.lineTo(cx+17, cy-48+float*0.5);
+    ctx.lineTo(cx+13, cy-36+float*0.5);
+    ctx.closePath(); ctx.fill();
+
+    // Eyes with glow
+    ctx.save();
+    ctx.shadowColor = eyeColor;
+    ctx.shadowBlur = form==='star' ? 20 : 15;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(cx-10, cy-22+float*0.5, 4.5, 5.5, 0, 0, Math.PI*2);
+    ctx.ellipse(cx+10, cy-22+float*0.5, 4.5, 5.5, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = eyeColor;
+    const lx = Math.max(-2, Math.min(2, (mouseX-cx)*0.02));
+    const ly = Math.max(-2, Math.min(2, (mouseY-cy)*0.02));
+    ctx.beginPath();
+    ctx.arc(cx-10+lx, cy-22+float*0.5+ly, 2.8, 0, Math.PI*2);
+    ctx.arc(cx+10+lx, cy-22+float*0.5+ly, 2.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // Pupils
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(cx-10+lx, cy-22+float*0.5+ly, 1.3, 0, Math.PI*2);
+    ctx.arc(cx+10+lx, cy-22+float*0.5+ly, 1.3, 0, Math.PI*2);
+    ctx.fill();
+    // Nose
+    ctx.fillStyle = '#333';
+    ctx.beginPath();
+    ctx.arc(cx, cy-9+float*0.5, 2.5, 0, Math.PI*2);
+    ctx.fill();
+    // Whiskers
+    ctx.strokeStyle = 'rgba(200,200,220,0.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx-4, cy-7+float*0.5); ctx.lineTo(cx-22, cy-9+float*0.5);
+    ctx.moveTo(cx-4, cy-5+float*0.5); ctx.lineTo(cx-22, cy-4+float*0.5);
+    ctx.moveTo(cx+4, cy-7+float*0.5); ctx.lineTo(cx+22, cy-9+float*0.5);
+    ctx.moveTo(cx+4, cy-5+float*0.5); ctx.lineTo(cx+22, cy-4+float*0.5);
+    ctx.stroke();
+  }
+
+  // === WARMTH METER ===
+  function drawMeter() {
+    const mx = W - 55, my = 100, mw = 24, mh = 280;
+    // Background of meter
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.strokeStyle = 'rgba(100,80,120,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(mx, my, mw, mh, 12);
+    ctx.fill();
+    ctx.stroke();
+    // Fill
+    const fillH = (saveData.warmth/100) * (mh - 4);
+    const g = ctx.createLinearGradient(0, my+mh, 0, my);
+    g.addColorStop(0, '#88bbff');
+    g.addColorStop(0.5, '#ffddaa');
+    g.addColorStop(1, '#ffaa44');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(mx+2, my+mh-fillH-2, mw-4, fillH, 10);
+    ctx.fill();
+    // Orb
+    const oy = my + mh - fillH - 2;
+    softCircle(ctx, mx+mw/2, oy, 10, 'rgba(255,230,150,1)', 0.9);
+    // Snowflake top
+    ctx.fillStyle = 'rgba(200,220,255,0.9)';
+    ctx.strokeStyle = 'rgba(150,180,220,0.9)';
+    ctx.save();
+    ctx.translate(mx+mw/2, my-12);
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI/3);
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(0,-8);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // Flower bottom
+    ctx.fillStyle = 'rgba(255,180,200,0.9)';
+    ctx.beginPath();
+    ctx.arc(mx+mw/2, my+mh+12, 5, 0, Math.PI*2);
+    ctx.fill();
+    // Warmth number
+    ctx.fillStyle = '#5a4070';
+    ctx.font = "bold 10px 'Press Start 2P', monospace";
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.floor(saveData.warmth), mx+mw/2, my+mh+35);
+    // Stage label
+    ctx.font = "bold 8px 'Press Start 2P', monospace";
+    const stage = getStage().toUpperCase();
+    ctx.save();
+    ctx.translate(mx-10, my + mh/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText(stage, 0, 0);
+    ctx.restore();
+  }
+
+  // === BUTTONS ===
+  const activities = [
+    { id:'stories',  key:'stories',  icon:'📖', label:'STORY',    color:'#c0d8c0', x: 65 },
+    { id:'games',    key:'games',    icon:'🎮', label:'PLAY',     color:'#f0d890', x: 160 },
+    { id:'kindness', key:'kindness', icon:'💫', label:'KINDNESS', color:'#f8c8d8', x: 260 },
+    { id:'music',    key:'music',    icon:'🎵', label:'HUSH',     color:'#c8c0e8', x: 360 },
+    { id:'courage',  key:'courage',  icon:'⚡', label:'BRAVE',    color:'#f8b090', x: 460 },
+  ];
+  function drawActivityButtons() {
+    const by = H - 55;
+    for (const a of activities) {
+      const disabled = saveData.activitiesToday[a.key] >= 3;
+      const hover = mouseX > a.x-35 && mouseX < a.x+35 && mouseY > by-35 && mouseY < by+35;
+      // Watercolor circle
+      ctx.globalAlpha = disabled ? 0.4 : (hover ? 1 : 0.85);
+      softCircle(ctx, a.x, by, 38, a.color, 0.9);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(a.x, by, 30, 0, Math.PI*2);
+      ctx.fill();
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(a.icon, a.x, by+3);
+      ctx.font = "bold 8px 'Press Start 2P', monospace";
+      ctx.fillStyle = '#4a3060';
+      ctx.fillText(a.label, a.x, by+25);
+      ctx.globalAlpha = 1;
+      // Hit test
+      a._hit = {x: a.x, y: by, r: 38, disabled};
+    }
+  }
+  function hitActivity(x, y) {
+    for (const a of activities) {
+      if (a._hit && !a._hit.disabled) {
+        const dx = x - a._hit.x, dy = y - a._hit.y;
+        if (dx*dx+dy*dy < a._hit.r*a._hit.r) return a;
+      }
+    }
+    return null;
+  }
+
+  // === GAME STATE ===
+  let gameState = 'title';
+  let transformFrame = 0;
+  let story = null;
+  let snowGame = null;
+  let kindness = null;
+  let hush = null;
+  let brave = null;
+
+  // === TITLE ===
+  function drawTitle() {
+    drawBackground(0);
+    // Frozen pond
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = 'rgba(200,230,255,0.6)';
+    ctx.beginPath();
+    ctx.ellipse(W/2, H-110, 180, 30, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(W/2 - 100 + i*40, H-120);
+      ctx.lineTo(W/2 - 80 + i*35, H-100);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    drawSpirit(W/2, H-180, 'frozen');
+
+    // Title
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,220,150,0.8)';
+    ctx.shadowBlur = 20;
+    ctx.font = "bold 56px 'Dancing Script', cursive";
+    ctx.fillStyle = '#cc9944';
+    ctx.textAlign = 'center';
+    ctx.fillText('Frost Spirit', W/2, 75);
+    ctx.restore();
+
+    ctx.font = "16px 'Nunito', sans-serif";
+    ctx.fillStyle = 'rgba(90,70,120,0.9)';
+    ctx.fillText("A lost spirit from Wolf Pack's enchanted forest", W/2, 100);
+
+    // Story text
+    ctx.font = "italic 18px 'Dancing Script', cursive";
+    ctx.fillStyle = 'rgba(80,60,110,0.95)';
+    const lines = [
+      "Something cold and lost has found its way to you.",
+      "It was a Frost Spirit once — ancient and powerful.",
+      "But it forgot what it was. It forgot warmth.",
+      "",
+      "Will you help it remember?"
+    ];
+    lines.forEach((l,i) => ctx.fillText(l, W/2, 135 + i*22));
+
+    // Buttons
+    const hasSave = saveData.warmth > 0 || saveData.totalVisits > 0;
+    drawButton(W/2 - (hasSave?90:50), H - 60, 140, 42, 'Begin ✨', '#ffcc66', '#7a5020');
+    if (hasSave) drawButton(W/2 + 50, H - 60, 140, 42, 'Continue 🌙', '#a8b4e0', '#302a60');
+
+    // Footer note
+    ctx.font = "12px 'Nunito', sans-serif";
+    ctx.fillStyle = 'rgba(80,60,110,0.6)';
+    ctx.fillText('Based on Wolf Pack by Nora 🐺', W/2, H - 10);
+  }
+
+  function drawButton(x, y, w, h, text, color, textColor) {
+    const hover = mouseX > x && mouseX < x+w && mouseY > y && mouseY < y+h;
+    ctx.globalAlpha = hover ? 1 : 0.9;
+    softCircle(ctx, x+w/2, y+h/2, w*0.6, color, 0.95);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath();
+    ctx.roundRect(x+3, y+3, w-6, h-6, 18);
+    ctx.fill();
+    ctx.fillStyle = textColor;
+    ctx.font = "bold 14px 'Nunito', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x+w/2, y+h/2);
+    ctx.textBaseline = 'alphabetic';
+    ctx.globalAlpha = 1;
+    return { x, y, w, h, hit: hover };
+  }
+
+  function handleTitleClick(x, y) {
+    const hasSave = saveData.warmth > 0 || saveData.totalVisits > 0;
+    const bx1 = W/2 - (hasSave?90:50);
+    if (x > bx1 && x < bx1+140 && y > H-60 && y < H-18) {
+      if (!hasSave) saveData.warmth = 0;
+      saveData.totalVisits++;
+      gameState = 'home';
+      save();
+      return;
+    }
+    if (hasSave) {
+      const bx2 = W/2+50;
+      if (x > bx2 && x < bx2+140 && y > H-60 && y < H-18) {
+        gameState = 'home';
+        save();
+      }
+    }
+  }
+
+  // === HOME ===
+  function drawHome() {
+    drawBackground(saveData.warmth);
+    const stage = getStage();
+    drawSpirit(W/2, H/2 - 20, stage);
+    drawMeter();
+    drawActivityButtons();
+    // Name banner
+    ctx.font = "italic 24px 'Dancing Script', cursive";
+    ctx.fillStyle = 'rgba(90,60,130,0.85)';
+    ctx.textAlign = 'center';
+    ctx.fillText(getDisplayName(), W/2, 40);
+    // Decay message
+    if (decayMessage) {
+      ctx.fillStyle = 'rgba(40,30,70,0.7)';
+      ctx.fillRect(W/2-200, 60, 400, 30);
+      ctx.fillStyle = '#fff';
+      ctx.font = "italic 14px 'Dancing Script', cursive";
+      ctx.fillText(decayMessage, W/2, 80);
+    }
+    // Special moment banner
+    if (specialMoment) {
+      specialMoment.time++;
+      const fade = specialMoment.time < 180 ? 1 : Math.max(0, 1 - (specialMoment.time-180)/60);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = 'rgba(20,10,40,0.75)';
+      ctx.fillRect(40, 200, W-80, 80);
+      ctx.fillStyle = '#ffddaa';
+      ctx.font = "italic 20px 'Dancing Script', cursive";
+      ctx.textAlign = 'center';
+      ctx.fillText(specialMoment.text, W/2, 245);
+      ctx.globalAlpha = 1;
+      if (specialMoment.time > 240) specialMoment = null;
+    }
+    // Floating texts
+    floatingTexts = floatingTexts.filter(ft => {
+      ft.y -= 0.8;
+      ft.life--;
+      ctx.globalAlpha = Math.min(1, ft.life/60);
+      ctx.font = "bold 20px 'Dancing Script', cursive";
+      ctx.fillStyle = ft.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.globalAlpha = 1;
+      return ft.life > 0;
+    });
+  }
+
+  function handleHomeClick(x, y) {
+    const a = hitActivity(x, y);
+    if (a) {
+      startActivity(a.key);
+    }
+  }
+
+  function startActivity(kind) {
+    if (kind === 'stories') {
+      story = { idx: Math.floor(Math.random()*4), page: 0 };
+      gameState = 'story';
+    } else if (kind === 'games') {
+      snowGame = { x: W/2, flakes: [], time: 0, warmCaught: 0, coldCaught: 0, total: 0 };
+      gameState = 'game_snowflake';
+    } else if (kind === 'kindness') {
+      kindness = { orbs: [], absorbed: 0, msgIdx: 0, msg: null, msgTime: 0 };
+      for (let i = 0; i < 12; i++) {
+        const ang = (i/12)*Math.PI*2;
+        kindness.orbs.push({
+          x: W/2 + Math.cos(ang)*120, y: H/2 + Math.sin(ang)*80,
+          bx: W/2 + Math.cos(ang)*120, by: H/2 + Math.sin(ang)*80,
+          ang, absorbed: false, phase: i*0.5
+        });
+      }
+      gameState = 'game_kindness';
+    } else if (kind === 'music') {
+      hush = { time: 0, rhythm: 0, hits: 0, total: 0 };
+      gameState = 'game_hush';
+    } else if (kind === 'courage') {
+      brave = { gust: 0, gustTime: 0, braces: 0, state: 'wait', message: '', posture: 0 };
+      gameState = 'game_brave';
+    }
+  }
+
+  // === STORY MINI GAME ===
+  const STORIES = [
+    { teller:'Cirra', color:'#c0f088',
+      pages:[
+        "In the sky above the clouds there is a kitchen where weather is baked fresh every morning...",
+        "The baker's name is Cirra. She has lime green hair and a cat who always sits in the bowl...",
+        "She says: the world needs all kinds of weather. Even cold ones. Even icy ones. Even you."
+      ]},
+    { teller:'Fang', color:'#6a8a6a',
+      pages:[
+        "I did not think I needed anyone. I was wrong about that...",
+        "A tiny wolf pup sat on my foot the first day I arrived. She was not afraid of me at all...",
+        "You do not have to be afraid either. Warmth finds you when you stop running from it."
+      ]},
+    { teller:'Inkblot', color:'#9966cc',
+      pages:[
+        "Obviously I understand being misunderstood. I am magnificent and people still get confused...",
+        "The deep ocean is cold too. Very cold. But things still grow there. Extraordinary things...",
+        "Being cold is not what you ARE. It is just where you have been."
+      ]},
+    { teller:'Moon', color:'#d8d0f0',
+      pages:[
+        "I sat outside the den every night while Rust was gone. Every single night. I did not know if he would come back...",
+        "But I waited because that is what you do for the ones you care about...",
+        "I am waiting for you to remember who you are. I have been waiting. I do not mind."
+      ]}
+  ];
+  function drawStory() {
+    // Soft page background
+    ctx.fillStyle = '#f8f0e0';
+    ctx.fillRect(0,0,W,H);
+    for (let i = 0; i < 5; i++) {
+      watercolorShape(ctx, 100 + i*100, 50 + (i%2)*400, 80, 30, '#e8d8c0', 0.3, 'pg'+i);
+    }
+    const s = STORIES[story.idx];
+    ctx.font = "bold 24px 'Dancing Script', cursive";
+    ctx.fillStyle = s.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(s.teller + ' says...', W/2, 60);
+
+    // Character silhouette
+    softCircle(ctx, 100, H/2, 60, s.color, 0.7);
+
+    ctx.font = "italic 22px 'Dancing Script', cursive";
+    ctx.fillStyle = '#4a3020';
+    const text = s.pages[story.page];
+    wrapText(text, W/2, H/2 - 30, 400, 30);
+
+    // Spirit watching from corner (moves closer each page)
+    const spiritX = W - 100 - story.page * 30;
+    drawSpirit(spiritX, H - 130, getStage());
+
+    // Page indicator
+    ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillStyle = '#8a6040';
+    ctx.fillText(`Page ${story.page+1} / 3`, W/2, H - 40);
+    drawButton(W/2 - 70, H - 30, 140, 25, story.page<2 ? 'Next →' : 'Finish ✨', '#ffccaa', '#5a3010');
+  }
+  function wrapText(text, x, y, maxW, lineH) {
+    const words = text.split(' ');
+    let line = '';
+    let yy = y;
+    for (const w of words) {
+      const test = line + w + ' ';
+      if (ctx.measureText(test).width > maxW) {
+        ctx.fillText(line, x, yy);
+        line = w + ' ';
+        yy += lineH;
+      } else line = test;
+    }
+    ctx.fillText(line, x, yy);
+  }
+  function handleStoryClick(x, y) {
+    if (x > W/2-70 && x < W/2+70 && y > H-30 && y < H-5) {
+      if (story.page < 2) { story.page++; }
+      else {
+        addWarmth(8, 'stories');
+        floatingTexts.push({text:'+8 warmth', x:W/2, y:H/2, life:120, color:'#ffaa44'});
+        gameState = 'home';
+      }
+    }
+  }
+
+  // === SNOWFLAKE CATCH ===
+  function updateSnowGame() {
+    snowGame.time++;
+    // Move spirit
+    if (keys['ArrowLeft']) snowGame.x = Math.max(30, snowGame.x - 4);
+    if (keys['ArrowRight']) snowGame.x = Math.min(W-30, snowGame.x + 4);
+    // Spawn flakes
+    if (snowGame.time % 15 === 0) {
+      const r = Math.random();
+      const type = r < 0.6 ? 'warm' : r < 0.95 ? 'cold' : 'special';
+      snowGame.flakes.push({ x: 30 + Math.random()*(W-60), y: -10, type, vy: 1.5+Math.random() });
+    }
+    // Update
+    snowGame.flakes.forEach(f => { f.y += f.vy; });
+    // Check catches
+    snowGame.flakes = snowGame.flakes.filter(f => {
+      if (f.y > H - 120 && Math.abs(f.x - snowGame.x) < 35) {
+        if (f.type === 'warm') { snowGame.warmCaught++; addWarmth(2); }
+        else if (f.type === 'cold') { snowGame.coldCaught++; addWarmth(-1); }
+        else { snowGame.warmCaught++; addWarmth(5); }
+        snowGame.total++;
+        return false;
+      }
+      return f.y < H;
+    });
+    // End
+    if (snowGame.time > 40*60) {
+      const perfect = snowGame.coldCaught === 0 && snowGame.warmCaught >= 10;
+      const ratio = snowGame.total > 0 ? snowGame.warmCaught/snowGame.total : 0;
+      let bonus = 6;
+      if (perfect) bonus = 20;
+      else if (ratio > 0.8) bonus = 12;
+      addWarmth(bonus, 'games');
+      floatingTexts.push({text:`+${bonus} warmth`, x:W/2, y:H/2, life:120, color:'#ffaa44'});
+      gameState = 'home';
+    }
+  }
+  function drawSnowGame() {
+    drawBackground(saveData.warmth);
+    snowGame.flakes.forEach(f => {
+      const c = f.type==='warm' ? 'rgba(255,200,100,0.9)' : f.type==='cold' ? 'rgba(180,220,255,0.9)' : `hsl(${frameCount*5},80%,70%)`;
+      softCircle(ctx, f.x, f.y, 8, c, 0.9);
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(i*Math.PI/3);
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-6); ctx.stroke();
+        ctx.restore();
+      }
+    });
+    drawSpirit(snowGame.x, H - 150, getStage());
+    // Timer & score
+    ctx.font = "bold 12px 'Press Start 2P', monospace";
+    ctx.fillStyle = '#3a2050';
+    ctx.textAlign = 'left';
+    ctx.fillText(`WARM ${snowGame.warmCaught}  COLD ${snowGame.coldCaught}`, 20, 30);
+    ctx.fillText(`TIME ${Math.ceil(40 - snowGame.time/60)}`, 20, 50);
+    ctx.textAlign = 'center';
+    ctx.font = "italic 14px 'Dancing Script', cursive";
+    ctx.fillStyle = '#4a2060';
+    ctx.fillText('← → to move • Catch gold, avoid blue', W/2, 30);
+  }
+
+  // === KINDNESS ===
+  const KIND_MESSAGES = [
+    "You are not alone", "You are remembered", "The forest misses you",
+    "Fang says hello", "You were warm once. You will be again",
+    "Moon is thinking of you", "You belong somewhere", "Someone is waiting for you",
+    "The ice is not all you are", "You are worth the warmth",
+    "Every cold thing was warm first", "You can come home"
+  ];
+  function updateKindness() {
+    kindness.orbs.forEach((o,i) => {
+      if (!o.absorbed) {
+        o.ang += 0.005;
+        o.x = W/2 + Math.cos(o.ang + o.phase)*120;
+        o.y = H/2 + Math.sin(o.ang*1.3 + o.phase)*60;
+      }
+    });
+    if (kindness.msgTime > 0) kindness.msgTime--;
+  }
+  function drawKindness() {
+    drawBackground(saveData.warmth);
+    drawSpirit(W/2, H/2, getStage());
+    kindness.orbs.forEach(o => {
+      if (!o.absorbed) {
+        const pulse = Math.sin(frameCount*0.08 + o.phase)*0.2 + 0.8;
+        softCircle(ctx, o.x, o.y, 14*pulse, 'rgba(255,220,150,1)', 0.9);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 4, 0, Math.PI*2);
+        ctx.fill();
+      }
+    });
+    if (kindness.msg && kindness.msgTime > 0) {
+      ctx.globalAlpha = Math.min(1, kindness.msgTime/60);
+      ctx.font = "italic 24px 'Dancing Script', cursive";
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = 'rgba(80,40,120,0.6)';
+      ctx.lineWidth = 3;
+      ctx.textAlign = 'center';
+      ctx.strokeText(kindness.msg, W/2, 100);
+      ctx.fillText(kindness.msg, W/2, 100);
+      ctx.globalAlpha = 1;
+    }
+    ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillStyle = '#4a2060';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${kindness.absorbed} / 12`, W/2, H - 30);
+  }
+  function handleKindnessClick(x, y) {
+    for (const o of kindness.orbs) {
+      if (!o.absorbed) {
+        const dx = x-o.x, dy = y-o.y;
+        if (dx*dx+dy*dy < 400) {
+          o.absorbed = true;
+          kindness.absorbed++;
+          kindness.msg = KIND_MESSAGES[(kindness.msgIdx++) % KIND_MESSAGES.length];
+          kindness.msgTime = 150;
+          addWarmth(3);
+          if (kindness.absorbed >= 12) {
+            addWarmth(6, 'kindness');
+            floatingTexts.push({text:'+6 bonus', x:W/2, y:H/2, life:120, color:'#ffaa44'});
+            setTimeout(()=> gameState='home', 1000);
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  // === HUSH ===
+  function updateHush() {
+    hush.time++;
+    hush.rhythm += 0.03;
+    if (hush.time > 60*60) {
+      let bonus = 10;
+      if (hush.hits >= 5) bonus = 15;
+      addWarmth(bonus, 'music');
+      floatingTexts.push({text:`+${bonus}`, x:W/2, y:H/2, life:120, color:'#ccbbff'});
+      gameState = 'home';
+    }
+  }
+  function drawHush() {
+    // Very dark soft
+    const g = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,400);
+    g.addColorStop(0,'#1a1430'); g.addColorStop(1,'#050510');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+    // Glowing spirit
+    softCircle(ctx, W/2, H/2, 120, 'rgba(180,200,255,0.3)', 0.9);
+    drawSpirit(W/2, H/2, getStage());
+    // Sound bars
+    for (let i = 0; i < 5; i++) {
+      const h = 20 + Math.sin(hush.rhythm + i*0.5)*15;
+      ctx.fillStyle = `rgba(200,180,255,0.7)`;
+      ctx.fillRect(W/2 - 50 + i*25, H - 80, 14, -h);
+    }
+    ctx.font = "italic 20px 'Dancing Script', cursive";
+    ctx.fillStyle = 'rgba(220,210,240,0.9)';
+    ctx.textAlign = 'center';
+    ctx.fillText('It has been a long time since anyone just...', W/2, 80);
+    ctx.fillText('sat with it.', W/2, 110);
+    ctx.font = "12px 'Press Start 2P', monospace";
+    ctx.fillStyle = 'rgba(180,160,220,0.6)';
+    ctx.fillText(`${Math.ceil(60 - hush.time/60)}s`, W/2, H - 20);
+    // Click to rhythm
+    ctx.fillText('click with the rhythm', W/2, H - 40);
+  }
+  function handleHushClick() {
+    const phase = (hush.rhythm % Math.PI);
+    if (Math.abs(Math.sin(hush.rhythm)) > 0.8) hush.hits++;
+    hush.total++;
+  }
+
+  // === BRAVE ===
+  function updateBrave() {
+    brave.gustTime++;
+    if (brave.state === 'wait' && brave.gustTime > 60) {
+      brave.state = 'incoming';
+      brave.gustTime = 0;
+    }
+    if (brave.state === 'incoming' && brave.gustTime > 60) {
+      brave.state = 'missed';
+      brave.gustTime = 0;
+      brave.message = 'pushed back...';
+    }
+    if (brave.state === 'missed' && brave.gustTime > 60) {
+      brave.gust++;
+      if (brave.gust >= 5) finishBrave();
+      else { brave.state = 'wait'; brave.gustTime = 0; brave.message = ''; }
+    }
+    if (brave.state === 'braced' && brave.gustTime > 60) {
+      brave.gust++;
+      if (brave.gust >= 5) finishBrave();
+      else { brave.state = 'wait'; brave.gustTime = 0; brave.message = ''; }
+    }
+    if (keys[' '] && (brave.state === 'incoming' || brave.state === 'wait')) {
+      keys[' '] = false;
+      if (brave.state === 'incoming' && brave.gustTime > 20 && brave.gustTime < 55) {
+        brave.state = 'braced';
+        brave.gustTime = 0;
+        brave.braces++;
+        brave.posture++;
+        brave.message = 'firm!';
+        addWarmth(5);
+      } else {
+        brave.message = 'too early...';
+      }
+    }
+  }
+  function finishBrave() {
+    let bonus = brave.braces * 2;
+    if (brave.braces === 5) bonus = 30;
+    addWarmth(bonus, 'courage');
+    floatingTexts.push({text:`+${bonus} BRAVE`, x:W/2, y:H/2, life:120, color:'#ff8844'});
+    gameState = 'home';
+  }
+  function drawBrave() {
+    drawBackground(saveData.warmth);
+    // Gust visual
+    if (brave.state === 'incoming') {
+      const prog = brave.gustTime/60;
+      ctx.globalAlpha = prog;
+      ctx.fillStyle = 'rgba(200,230,255,0.4)';
+      ctx.fillRect(W - prog*W, 0, W*0.3, H);
+      for (let i = 0; i < 20; i++) {
+        ctx.strokeStyle = 'rgba(220,240,255,0.7)';
+        ctx.beginPath();
+        ctx.moveTo(W - prog*W + i*8, Math.random()*H);
+        ctx.lineTo(W - prog*W + i*8 + 40, Math.random()*H);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    const offs = brave.state === 'missed' ? 20 : brave.posture*2;
+    drawSpirit(W/2 - offs, H/2, getStage());
+    ctx.font = "bold 14px 'Press Start 2P', monospace";
+    ctx.fillStyle = '#3a1050';
+    ctx.textAlign = 'center';
+    ctx.fillText(`GUST ${brave.gust+1} / 5`, W/2, 40);
+    ctx.font = "italic 22px 'Dancing Script', cursive";
+    ctx.fillStyle = '#5a2080';
+    if (brave.state === 'wait') ctx.fillText('Be ready... SPACE to brace', W/2, 80);
+    if (brave.state === 'incoming') ctx.fillText('!!! SPACE NOW !!!', W/2, 80);
+    if (brave.message) ctx.fillText(brave.message, W/2, 110);
+    ctx.font = "14px 'Nunito', sans-serif";
+    ctx.fillStyle = '#4a2060';
+    ctx.fillText(`braces: ${brave.braces}`, W/2, H - 30);
+  }
+
+  // === TRANSFORMATION ===
+  function drawTransform() {
+    drawBackground(100);
+    const form = saveData.finalForm;
+    const f = FORMS[form];
+    const p = transformFrame;
+    // Phase 1 - glow (0-20)
+    if (p < 20) {
+      drawSpirit(W/2, H/2, 'becoming');
+      const a = p/20;
+      softCircle(ctx, W/2, H/2, 80+p*3, 'rgba(255,255,255,1)', a*0.8);
+      // Orbiting crystals
+      for (let i = 0; i < 12; i++) {
+        const ang = frameCount*0.1 + i*Math.PI/6;
+        const r = 100 - p*3;
+        drawCrystal(W/2+Math.cos(ang)*r, H/2+Math.sin(ang)*r, 6);
+      }
+      // Edge pulse
+      ctx.strokeStyle = `rgba(255,255,255,${a*0.6})`;
+      ctx.lineWidth = 20 - p;
+      ctx.strokeRect(0,0,W,H);
+    }
+    // Phase 2 - dissolve (20-50)
+    else if (p < 50) {
+      const t = (p-20)/30;
+      ctx.globalAlpha = 1-t;
+      drawSpirit(W/2, H/2, 'becoming');
+      ctx.globalAlpha = 1;
+      softCircle(ctx, W/2, H/2, 150, 'rgba(255,255,255,1)', 1-t*0.3);
+      // Color bleeding in
+      const color = form==='rainbow' ? `hsl(${frameCount*5},80%,60%)` : f.color;
+      for (let i = 0; i < 8; i++) {
+        const ang = frameCount*0.15 + i*Math.PI/4;
+        softCircle(ctx, W/2+Math.cos(ang)*(50+t*80), H/2+Math.sin(ang)*(50+t*80), 40, color, t*0.8);
+      }
+      // Bright flash
+      if (p > 40) {
+        ctx.fillStyle = `rgba(255,255,255,${(p-40)/10})`;
+        ctx.fillRect(0,0,W,H);
+      }
+    }
+    // Phase 3 - emerge (50-80)
+    else if (p < 80) {
+      const t = (p-50)/30;
+      ctx.fillStyle = `rgba(255,255,255,${1-t})`;
+      ctx.fillRect(0,0,W,H);
+      ctx.globalAlpha = t;
+      drawFinalFox(W/2, H/2, form);
+      ctx.globalAlpha = 1;
+    }
+    // Phase 4 - name (80-90)
+    else {
+      drawFinalFox(W/2, H/2, form);
+      const t = (p-80)/10;
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,220,150,0.9)';
+      ctx.shadowBlur = 25;
+      ctx.font = "bold 48px 'Dancing Script', cursive";
+      ctx.fillStyle = `rgba(255,230,170,${t})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(f.name, W/2, 100 + (1-t)*20);
+      ctx.restore();
+      // Particle rain
+      for (let i = 0; i < 30; i++) {
+        const px = (i*23 + frameCount*1.5) % W;
+        const py = (i*37 + frameCount*2) % H;
+        const c = form==='rainbow' ? `hsl(${frameCount*5+i*20},80%,70%)` : f.tip;
+        softCircle(ctx, px, py, 3, c, 0.8);
+      }
+    }
+    transformFrame++;
+    if (transformFrame > 180) {
+      saveData.transformationWitnessed = true;
+      save();
+      gameState = 'transformed';
+    }
+  }
+
+  // === POST TRANSFORMATION ===
+  let transformedLine = 0;
+  function drawTransformed() {
+    drawBackground(100);
+    const form = saveData.finalForm;
+    const f = FORMS[form];
+    // Final form background overlay
+    if (form === 'fire') softCircle(ctx, W/2, H-200, 300, 'rgba(255,140,40,0.2)', 0.8);
+    if (form === 'star') {
+      ctx.fillStyle = 'rgba(10,10,30,0.35)';
+      ctx.fillRect(0,0,W,H);
+      // Stars
+      for (let i = 0; i < 50; i++) {
+        const sx = (i*113) % W;
+        const sy = (i*71) % H;
+        const tw = Math.sin(frameCount*0.05+i)*0.5+0.5;
+        ctx.fillStyle = `rgba(255,255,200,${tw})`;
+        ctx.beginPath(); ctx.arc(sx,sy,1.5,0,Math.PI*2); ctx.fill();
+      }
+    }
+    if (form === 'moon') {
+      softCircle(ctx, W/2, 80, 100, 'rgba(240,245,255,0.7)', 0.9);
+    }
+
+    drawFinalFox(W/2, H/2 + 20, form);
+
+    // Name
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,220,150,0.8)';
+    ctx.shadowBlur = 15;
+    ctx.font = "bold 42px 'Dancing Script', cursive";
+    ctx.fillStyle = '#ffeeb0';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.name + ' ' + f.emoji, W/2, 60);
+    ctx.restore();
+
+    // Only-sentence / idle
+    if (!saveData.finalLineShown || transformedLine < 400) {
+      ctx.font = "italic 18px 'Dancing Script', cursive";
+      ctx.fillStyle = 'rgba(80,40,110,0.95)';
+      wrapText(f.line, W/2, 105, W-80, 22);
+      transformedLine++;
+      if (transformedLine >= 400) saveData.finalLineShown = true;
+    } else {
+      // Idle occasional
+      if ((frameCount % 600) < 180) {
+        ctx.font = "italic 20px 'Dancing Script', cursive";
+        ctx.fillStyle = 'rgba(80,40,110,0.85)';
+        ctx.textAlign = 'center';
+        ctx.fillText(f.idle, W/2, 110);
+      }
+    }
+
+    // Share button
+    drawButton(W/2 - 90, H - 55, 180, 38, 'Share My Fox 🦊', '#ffcc88', '#5a3010');
+  }
+  function handleTransformedClick(x, y) {
+    if (x > W/2-90 && x < W/2+90 && y > H-55 && y < H-17) {
+      const f = FORMS[saveData.finalForm];
+      const txt = `I helped a Frost Spirit remember who it was.\nIt became ${f.name} the ${saveData.finalForm} Fox.\nPlay Frost Spirit at Nora's Gamer Studio ✨`;
+      try { navigator.clipboard.writeText(txt); floatingTexts.push({text:'Copied ✨', x:W/2, y:H-80, life:120, color:'#ffaa44'}); } catch(e) {}
+    }
+  }
+
+  // === INPUT DISPATCH ===
+  function processClicks() {
+    while (clickQueue.length) {
+      const c = clickQueue.shift();
+      if (gameState === 'title') handleTitleClick(c.x, c.y);
+      else if (gameState === 'home') handleHomeClick(c.x, c.y);
+      else if (gameState === 'story') handleStoryClick(c.x, c.y);
+      else if (gameState === 'game_kindness') handleKindnessClick(c.x, c.y);
+      else if (gameState === 'game_hush') handleHushClick();
+      else if (gameState === 'transformed') handleTransformedClick(c.x, c.y);
+    }
+  }
+
+  // === GAME LOOP ===
+  function loop() {
+    ctx.clearRect(0,0,W,H);
+    processClicks();
+    if (gameState === 'title') drawTitle();
+    else if (gameState === 'home') {
+      if (saveData.warmth >= 100 && saveData.transformationWitnessed) {
+        gameState = 'transformed';
+      } else drawHome();
+    }
+    else if (gameState === 'story') drawStory();
+    else if (gameState === 'game_snowflake') { updateSnowGame(); drawSnowGame(); }
+    else if (gameState === 'game_kindness') { updateKindness(); drawKindness(); }
+    else if (gameState === 'game_hush') { updateHush(); drawHush(); }
+    else if (gameState === 'game_brave') { updateBrave(); drawBrave(); }
+    else if (gameState === 'transform') drawTransform();
+    else if (gameState === 'transformed') drawTransformed();
+
+    frameCount++;
+    requestAnimationFrame(loop);
+  }
+
+  // Polyfill roundRect
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r) {
+      if (typeof r === 'number') r = [r,r,r,r];
+      this.beginPath();
+      this.moveTo(x+r[0], y);
+      this.lineTo(x+w-r[1], y);
+      this.quadraticCurveTo(x+w, y, x+w, y+r[1]);
+      this.lineTo(x+w, y+h-r[2]);
+      this.quadraticCurveTo(x+w, y+h, x+w-r[2], y+h);
+      this.lineTo(x+r[3], y+h);
+      this.quadraticCurveTo(x, y+h, x, y+h-r[3]);
+      this.lineTo(x, y+r[0]);
+      this.quadraticCurveTo(x, y, x+r[0], y);
+      return this;
+    };
+  }
+
+  // === INIT ===
+  loadSave();
+  if (saveData.warmth >= 100 && saveData.transformationWitnessed) {
+    gameState = 'transformed';
+  }
+  setInterval(save, 5000);
+  window.addEventListener('beforeunload', save);
+  loop();
+})();
+</script>
+</body>
+</html>

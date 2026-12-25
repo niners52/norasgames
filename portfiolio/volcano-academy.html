@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Volcano Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    background: #0a0005;
+    color: #ffaa44;
+    font-family: 'Press Start 2P', monospace;
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #wrap {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  canvas {
+    background: #0a0005;
+    border: 3px solid #ff6600;
+    box-shadow: 0 0 30px #ff6600, 0 0 60px #cc3300, inset 0 0 20px #220000;
+    image-rendering: pixelated;
+    cursor: pointer;
+  }
+  #hint {
+    margin-top: 10px;
+    font-size: 8px;
+    color: #884422;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="700" height="520"></canvas>
+  <div id="hint">ARROWS / SPACE / MOUSE  ·  S=SAVE  ·  ESC=BACK</div>
+</div>
+<script>
+"use strict";
+// =================================================================
+// VOLCANO ACADEMY — single-file HTML5 game
+// =================================================================
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// === SAVE / LOAD ===
+const SAVE_KEY = 'volcanoAcademy';
+const defaultSave = () => ({
+  novaCustomization: { hairColor: 0, crackColor: 0, eyeColor: 0, jacketStyle: 0 },
+  stats: { control: 10, reputation: 10, bond: 10, trust: 0 },
+  gems: 50,
+  currentChapter: 1,
+  chaptersCompleted: [],
+  friendships: { ember: 0, cinder: 0, flare: 0, ash: 0, scorch: 0, marina: 0 },
+  classesAttended: {},
+  trainingScores: {},
+  diaryEntries: [],
+  loreUnlocked: [],
+  day: 1,
+  consecutiveClassFailures: 0,
+  // === Feature data ===
+  scorch: { trustLevel: 0, sisterFound: false, locketSeen: false, finalChapterBond: false },
+  calderaSecret: { revealed: false, finalSceneWitnessed: false },
+  marina: { arrived: false, obsidianUnlocked: false, trustLevel: 0 },
+  vera: { notesFound: false, revelationComplete: false },
+  soleil: { met: false, notesFound: false, released: false },
+  overloads: { total: 0, contained: 0, failed: 0 },
+  combinations: {
+    supernova: false, corePulse: false, obsidianStrike: false,
+    volcanicSmoke: false, tidalLava: false,
+  },
+  sixthPower: { unlocked: false, masteryLevel: 0 },
+  library: { entries: [] },
+  festival: { completed: false, choiceMade: null },
+  detention: { timesAttended: 0, lessonsLearned: [] },
+  examWeeks: { completed: 0, highestScore: 0, beatScorch: false },
+  novaBackstory: { fragmentsFound: 0, fullyRevealed: false },
+  ashUnlocked: false,
+  playingAsAsh: false,
+});
+let save = defaultSave();
+function loadSave() {
+  try {
+    const s = localStorage.getItem(SAVE_KEY);
+    if (s) save = Object.assign(defaultSave(), JSON.parse(s));
+  } catch(e){}
+}
+function writeSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){}
+}
+loadSave();
+
+// === CONSTANTS ===
+const HAIR_COLORS = [
+  { base:'#ff4400', hi:'#ffaa00', lo:'#cc2200', name:'BLAZING' },
+  { base:'#cc0022', hi:'#ff4444', lo:'#660011', name:'CRIMSON' },
+  { base:'#ffaa00', hi:'#ffee44', lo:'#cc6600', name:'MAGMA GOLD' },
+  { base:'#660088', hi:'#aa44cc', lo:'#220044', name:'VOLCANIC' },
+];
+const CRACK_COLORS = [
+  { base:'#ff6600', hi:'#ffaa00', name:'CLASSIC' },
+  { base:'#ff0000', hi:'#ff4444', name:'BLOOD' },
+  { base:'#aaccff', hi:'#ffffff', name:'COLD' },
+  { base:'#ffd700', hi:'#ffff88', name:'GOLD' },
+];
+const EYE_COLORS = [
+  { base:'#ffcc00', glow:'#ffaa00', name:'GOLDEN' },
+  { base:'#ff6600', glow:'#ff8800', name:'BURNING' },
+  { base:'#cc0000', glow:'#ff2222', name:'CRIMSON' },
+  { base:'#ffffaa', glow:'#ffffcc', name:'PALE GOLD' },
+];
+const JACKET_STYLES = ['ACADEMY','REBEL','COMMANDER','WILD'];
+
+let frameCount = 0;
+let gameState = 'title';
+let mouseX = 0, mouseY = 0, mouseDown = false, mouseClicked = false;
+let keys = {}, keysJustPressed = {};
+
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouseX = (e.clientX - r.left) * (W / r.width);
+  mouseY = (e.clientY - r.top) * (H / r.height);
+});
+canvas.addEventListener('mousedown', () => { mouseDown = true; mouseClicked = true; });
+canvas.addEventListener('mouseup', () => { mouseDown = false; });
+window.addEventListener('keydown', e => {
+  if (!keys[e.key]) keysJustPressed[e.key] = true;
+  keys[e.key] = true;
+  if ([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+  if (e.key === 's' || e.key === 'S') writeSave();
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+function wave(speed, off) { return Math.sin(frameCount * speed + off); }
+function rand(a,b) { return a + Math.random() * (b - a); }
+function clamp(v,a,b) { return Math.max(a, Math.min(b, v)); }
+
+// === AUDIO ===
+let actx;
+function ensureAudio() {
+  if (!actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+}
+function beep(freq, dur, type='sine', vol=0.15) {
+  ensureAudio(); if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = vol;
+  o.connect(g); g.connect(actx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+  o.stop(actx.currentTime + dur);
+}
+function sfxBlast() { beep(180, 0.25, 'sawtooth', 0.18); setTimeout(()=>beep(90,0.2,'square',0.12),50); }
+function sfxCharge() { beep(220, 0.4, 'triangle', 0.1); }
+function sfxComplete() { beep(440, 0.15); setTimeout(()=>beep(660,0.15),120); setTimeout(()=>beep(880,0.25),240); }
+function sfxBell() { beep(120, 1.0, 'sine', 0.2); }
+function sfxClick() { beep(500, 0.05, 'square', 0.08); }
+
+// === PARTICLES ===
+const particles = [];
+function emberParticle(x, y, opts={}) {
+  particles.push({
+    x, y,
+    vx: (opts.vx ?? rand(-0.5, 0.5)),
+    vy: (opts.vy ?? rand(-2, -0.5)),
+    life: opts.life ?? rand(40, 80),
+    age: 0,
+    size: opts.size ?? rand(1, 3),
+    color: opts.color ?? '#ffaa33',
+  });
+}
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy -= 0.02;
+    p.age++;
+    if (p.age > p.life) particles.splice(i, 1);
+  }
+}
+function drawParticles() {
+  ctx.save();
+  for (const p of particles) {
+    const a = 1 - p.age / p.life;
+    ctx.globalAlpha = a;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = p.color;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// === BACKGROUNDS ===
+const bgEmbers = [];
+for (let i = 0; i < 60; i++) {
+  bgEmbers.push({ x: Math.random()*W, y: Math.random()*H, vy: -rand(0.2,0.8), s: rand(1,2.5) });
+}
+function drawBgEmbers() {
+  ctx.save();
+  for (const e of bgEmbers) {
+    e.y += e.vy;
+    e.x += Math.sin(frameCount*0.02 + e.y*0.01) * 0.3;
+    if (e.y < -5) { e.y = H + 5; e.x = Math.random() * W; }
+    ctx.globalAlpha = 0.6;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#ff6600';
+    ctx.fillStyle = '#ffaa44';
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.s, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawVolcanoNightBg() {
+  // sky gradient
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, '#0a0005');
+  g.addColorStop(0.5, '#1a0508');
+  g.addColorStop(1, '#330800');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+  // distant fires
+  for (let i = 0; i < 6; i++) {
+    const x = 60 + i * 110;
+    const y = H - 40 + Math.sin(frameCount*0.03 + i)*2;
+    const grd = ctx.createRadialGradient(x,y,0,x,y,40);
+    grd.addColorStop(0, 'rgba(255,150,0,0.5)');
+    grd.addColorStop(1, 'rgba(255,80,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x-40,y-40,80,80);
+  }
+  // volcano silhouette
+  ctx.fillStyle = '#0a0000';
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, H - 80);
+  ctx.lineTo(180, H - 200);
+  ctx.lineTo(280, H - 280);
+  ctx.lineTo(380, H - 220);
+  ctx.lineTo(520, H - 260);
+  ctx.lineTo(640, H - 180);
+  ctx.lineTo(W, H - 130);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+  // lava flows down volcano
+  ctx.strokeStyle = '#ff5500';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(280, H-280);
+  ctx.bezierCurveTo(260, H-200, 300, H-150, 270, H-70);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(280, H-280);
+  ctx.bezierCurveTo(320, H-220, 290, H-160, 340, H-80);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // crater glow
+  const cg = ctx.createRadialGradient(280, H-275, 0, 280, H-275, 60);
+  cg.addColorStop(0, 'rgba(255,200,0,0.8)');
+  cg.addColorStop(1, 'rgba(255,80,0,0)');
+  ctx.fillStyle = cg;
+  ctx.fillRect(220, H-330, 120, 80);
+  drawBgEmbers();
+}
+
+function drawAcademyHallBg() {
+  // ceiling/walls dark
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, '#0d0508');
+  g.addColorStop(0.5, '#1a0a00');
+  g.addColorStop(1, '#0a0500');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  // ceiling glow veins
+  ctx.strokeStyle = `rgba(255,120,0,${0.4 + Math.sin(frameCount*0.04)*0.2})`;
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff6600';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 30 + i * 18);
+    for (let x = 0; x <= W; x += 30) {
+      ctx.lineTo(x, 30 + i * 18 + Math.sin(x*0.02 + i)*8);
+    }
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // pillars
+  for (const px of [60, W-100]) {
+    ctx.fillStyle = '#0a0500';
+    ctx.fillRect(px, 0, 40, H);
+    // crack glow
+    ctx.strokeStyle = '#ff6600';
+    ctx.shadowBlur = 10; ctx.shadowColor = '#ff8800';
+    ctx.lineWidth = 1.2;
+    for (let j = 0; j < 4; j++) {
+      ctx.beginPath();
+      ctx.moveTo(px + 5 + j*8, 0);
+      for (let y = 0; y <= H; y += 20) {
+        ctx.lineTo(px + 5 + j*8 + Math.sin(y*0.05+j)*3, y);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.shadowBlur = 0;
+
+  // back arched window showing lava
+  ctx.fillStyle = '#220000';
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 60, H - 200);
+  ctx.lineTo(W/2 - 60, H - 280);
+  ctx.quadraticCurveTo(W/2, H - 340, W/2 + 60, H - 280);
+  ctx.lineTo(W/2 + 60, H - 200);
+  ctx.closePath();
+  ctx.fill();
+  // lava inside window
+  const lg = ctx.createLinearGradient(0, H-280, 0, H-200);
+  lg.addColorStop(0, '#ff8800');
+  lg.addColorStop(1, '#cc2200');
+  ctx.fillStyle = lg;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - 55, H - 200);
+  ctx.lineTo(W/2 - 55, H - 270);
+  ctx.quadraticCurveTo(W/2, H - 325, W/2 + 55, H - 270);
+  ctx.lineTo(W/2 + 55, H - 200);
+  ctx.closePath();
+  ctx.fill();
+
+  // floor
+  ctx.fillStyle = '#1a0a00';
+  ctx.fillRect(0, H-100, W, 100);
+  // floor crest
+  ctx.save();
+  ctx.translate(W/2, H-50);
+  ctx.strokeStyle = `rgba(255,140,0,${0.5+Math.sin(frameCount*0.04)*0.3})`;
+  ctx.shadowBlur = 14; ctx.shadowColor = '#ff8800';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 60, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-25, 15);
+  ctx.lineTo(0, -25);
+  ctx.lineTo(25, 15);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+  ctx.shadowBlur = 0;
+
+  // lava channels along bottom
+  drawLavaChannel(0, H - 18, W, 6);
+  drawLavaChannel(0, H - 6, W, 4);
+
+  drawBgEmbers();
+}
+
+function drawLavaChannel(x, y, w, h) {
+  const lg = ctx.createLinearGradient(x, y, x, y+h);
+  lg.addColorStop(0, '#ffee00');
+  lg.addColorStop(0.5, '#ff6600');
+  lg.addColorStop(1, '#cc2200');
+  ctx.fillStyle = lg;
+  ctx.fillRect(x, y, w, h);
+  // moving highlights
+  ctx.fillStyle = 'rgba(255,255,200,0.7)';
+  for (let i = 0; i < 8; i++) {
+    const hx = ((i * 100 + frameCount*0.5) % w);
+    ctx.fillRect(x + hx, y + 1, 16, 1);
+  }
+}
+
+// === CHARACTERS — human girls with fire powers ===
+// Drawing order per character:
+//   outer aura -> inner aura -> clothing shadow -> body skin -> skin highlights ->
+//   hair back -> clothing main -> clothing details -> clothing edge light ->
+//   hair front -> face features -> eyes -> eyebrows -> ember particles
+
+function drawFireAura(rgb, opacity, size) {
+  // outer soft layer
+  let r = 90 * size;
+  let g = ctx.createRadialGradient(0, 4, 10, 0, 4, r);
+  g.addColorStop(0, `rgba(${rgb},${opacity * 0.9})`);
+  g.addColorStop(0.55, `rgba(${rgb},${opacity * 0.4})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(-r, -r, r*2, r*2);
+  // mid layer
+  r = 60 * size;
+  g = ctx.createRadialGradient(0, 4, 4, 0, 4, r);
+  g.addColorStop(0, `rgba(${rgb},${opacity * 1.4})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(-r, -r, r*2, r*2);
+  // moving flame tongues around the perimeter
+  for (let i = 0; i < 9; i++) {
+    const ang = (i / 9) * Math.PI * 2 - Math.PI/2;
+    const wob = Math.sin(frameCount * 0.04 + i * 0.6) * 8;
+    const dist = 48 * size + wob;
+    const fx = Math.cos(ang) * dist;
+    const fy = Math.sin(ang) * dist * 0.85 - 6;
+    ctx.fillStyle = `rgba(${rgb},${opacity * 0.8})`;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 9, 18, ang + Math.PI/2, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawHairBack(p) {
+  ctx.save();
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = p.hairGlow || p.hairBase;
+
+  if (p.hairStyle === 'wild') {
+    // long flowing back hair
+    ctx.fillStyle = p.hairShade || p.hairBase;
+    ctx.beginPath();
+    ctx.moveTo(-16, -55);
+    ctx.bezierCurveTo(-46, -42, -42, 8, -22, 24);
+    ctx.lineTo(-12, 18);
+    ctx.bezierCurveTo(-22, -10, -18, -45, -16, -55);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(16, -55);
+    ctx.bezierCurveTo(46, -42, 42, 8, 22, 24);
+    ctx.lineTo(12, 18);
+    ctx.bezierCurveTo(22, -10, 18, -45, 16, -55);
+    ctx.fill();
+    // sweeping flame-like sections from top of head
+    for (let i = 0; i < 6; i++) {
+      const baseX = -14 + i * 5.6;
+      const wob = Math.sin(frameCount * 0.04 + i) * 4;
+      const tipX = baseX * 1.6 + wob;
+      const tipY = -76 - (i % 3) * 6 + Math.cos(frameCount*0.05+i)*2;
+      ctx.fillStyle = p.hairBase;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 3, -56);
+      ctx.quadraticCurveTo((baseX+tipX)/2 - 4, (tipY - 12), tipX, tipY);
+      ctx.quadraticCurveTo((baseX+tipX)/2 + 4, (tipY - 8), baseX + 3, -56);
+      ctx.fill();
+      // glowing tip
+      ctx.fillStyle = p.hairTip;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 2.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+  } else if (p.hairStyle === 'sleek') {
+    ctx.fillStyle = p.hairBase;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 17, 12, 0, Math.PI, 2*Math.PI);
+    ctx.fill();
+    // ponytail
+    ctx.beginPath();
+    ctx.moveTo(-3, -50);
+    ctx.bezierCurveTo(-2, -28, 4, -8, 8, 16);
+    ctx.bezierCurveTo(2, -8, -4, -28, -3, -50);
+    ctx.fill();
+    // tip flame
+    ctx.fillStyle = p.hairTip;
+    ctx.shadowBlur = 12; ctx.shadowColor = p.hairTip;
+    ctx.beginPath();
+    ctx.ellipse(8, 18, 3, 6, 0, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.hairStyle === 'precise') {
+    // Scorch — sleeker, very tight pulled-back
+    ctx.fillStyle = p.hairBase;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 16, 11, 0, Math.PI, 2*Math.PI);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2, -50);
+    ctx.bezierCurveTo(-1, -25, 3, 0, 5, 22);
+    ctx.bezierCurveTo(1, 0, -3, -25, -2, -50);
+    ctx.fill();
+    // single rebellious flame at tip
+    ctx.fillStyle = p.hairTip;
+    ctx.shadowBlur = 14; ctx.shadowColor = p.hairTip;
+    ctx.beginPath();
+    ctx.ellipse(5, 24, 2.5, 5 + Math.sin(frameCount*0.1)*1, 0, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.hairStyle === 'forward') {
+    ctx.fillStyle = p.hairBase;
+    ctx.beginPath();
+    ctx.moveTo(-18, -55);
+    ctx.bezierCurveTo(-32, -28, -26, 6, -18, 20);
+    ctx.lineTo(-10, 16);
+    ctx.bezierCurveTo(-16, -10, -16, -45, -18, -55);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(18, -55);
+    ctx.bezierCurveTo(32, -28, 26, 6, 18, 20);
+    ctx.lineTo(10, 16);
+    ctx.bezierCurveTo(16, -10, 16, -45, 18, -55);
+    ctx.fill();
+  } else if (p.hairStyle === 'huge') {
+    // Flare — gigantic wild
+    ctx.fillStyle = p.hairBase;
+    for (let i = 0; i < 12; i++) {
+      const ang = -Math.PI - 0.3 + i * (Math.PI + 0.6)/11;
+      const len = 30 + (i%3)*6 + Math.sin(frameCount*0.05 + i)*3;
+      const bx = Math.cos(ang) * 14;
+      const by = -50 + Math.sin(ang) * 14;
+      const tx = Math.cos(ang) * len;
+      const ty = -50 + Math.sin(ang) * len;
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by);
+      ctx.quadraticCurveTo((bx+tx)/2, (by+ty)/2 - 6, tx, ty);
+      ctx.quadraticCurveTo((bx+tx)/2, (by+ty)/2 + 6, bx + 4, by);
+      ctx.fill();
+      ctx.fillStyle = p.hairTip;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = p.hairBase;
+    }
+    ctx.beginPath();
+    ctx.ellipse(0, -50, 18, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.hairStyle === 'floating') {
+    // Ash — weightless soft floating
+    ctx.fillStyle = p.hairBase;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 18, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      const ox = -14 + i * 7 + Math.sin(frameCount*0.03 + i)*3;
+      const oy = -64 + Math.cos(frameCount*0.04 + i)*5;
+      ctx.globalAlpha = 0.5 - i * 0.05;
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, 5, 9, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    // tips dissolve into smoke
+    for (let i = 0; i < 6; i++) {
+      const dx = -16 + i * 6;
+      const dy = 12 + Math.sin(frameCount*0.04 + i)*2;
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.ellipse(dx, dy, 3, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      ctx.ellipse(dx, dy + 6, 4, 4, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (p.hairStyle === 'water') {
+    // Marina — flowing water
+    ctx.fillStyle = p.hairBase;
+    for (let i = 0; i < 6; i++) {
+      const wob = Math.sin(frameCount * 0.06 + i)*5;
+      const bx = -16 + i * 6;
+      ctx.beginPath();
+      ctx.moveTo(bx, -50);
+      ctx.bezierCurveTo(bx + wob, -25, bx - wob, 0, bx + wob*0.5, 22);
+      ctx.bezierCurveTo(bx + wob*0.5 + 5, 0, bx + 5, -25, bx + 5, -50);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 17, 13, 0, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.hairStyle === 'lava') {
+    // Caldera — molten flowing
+    ctx.fillStyle = p.hairBase;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 18, 14, 0, 0, Math.PI*2);
+    ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const slow = Math.sin(frameCount * 0.012 + i)*4;
+      const bx = -15 + i * 6;
+      ctx.fillStyle = i % 2 ? p.hairTip : p.hairBase;
+      ctx.beginPath();
+      ctx.moveTo(bx, -50);
+      ctx.bezierCurveTo(bx + slow, -20, bx - slow, 5, bx + slow*0.5, 26);
+      ctx.bezierCurveTo(bx + 6, 5, bx + 6, -20, bx + 6, -50);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawHairFront(p) {
+  ctx.save();
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = p.hairGlow || p.hairBase;
+  ctx.fillStyle = p.hairBase;
+
+  if (p.hairStyle === 'wild' || p.hairStyle === 'huge') {
+    // forehead bangs in two large sweeps
+    ctx.beginPath();
+    ctx.moveTo(-17, -55);
+    ctx.bezierCurveTo(-13, -65, -2, -62, 0, -56);
+    ctx.bezierCurveTo(-4, -50, -16, -48, -17, -55);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(17, -55);
+    ctx.bezierCurveTo(13, -65, 2, -62, 0, -56);
+    ctx.bezierCurveTo(4, -50, 16, -48, 17, -55);
+    ctx.fill();
+    // strands framing cheeks
+    ctx.beginPath();
+    ctx.moveTo(-15, -50);
+    ctx.bezierCurveTo(-18, -35, -16, -22, -13, -18);
+    ctx.bezierCurveTo(-12, -34, -13, -45, -14, -50);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(15, -50);
+    ctx.bezierCurveTo(18, -35, 16, -22, 13, -18);
+    ctx.bezierCurveTo(12, -34, 13, -45, 14, -50);
+    ctx.fill();
+    // tip glow on cheek strands
+    ctx.fillStyle = p.hairTip;
+    ctx.beginPath(); ctx.arc(-13, -18, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(13, -18, 1.5, 0, Math.PI*2); ctx.fill();
+    // upward flame wisps
+    if (p.hairStyle === 'wild') {
+      for (let i = 0; i < 4; i++) {
+        const tx = -10 + i * 7 + Math.sin(frameCount*0.05 + i)*3;
+        const ty = -82 - Math.cos(frameCount*0.04+i)*3;
+        ctx.fillStyle = p.hairTip;
+        ctx.beginPath();
+        ctx.moveTo(tx - 2, -62);
+        ctx.quadraticCurveTo(tx, (ty+0)/2, tx, ty);
+        ctx.quadraticCurveTo(tx + 1, (ty+0)/2, tx + 2, -62);
+        ctx.fill();
+      }
+    }
+  } else if (p.hairStyle === 'sleek' || p.hairStyle === 'precise') {
+    ctx.beginPath();
+    ctx.moveTo(-16, -55);
+    ctx.quadraticCurveTo(0, -64, 16, -55);
+    ctx.lineTo(14, -50);
+    ctx.quadraticCurveTo(0, -56, -14, -50);
+    ctx.fill();
+  } else if (p.hairStyle === 'forward') {
+    // big curtain of forward hair across face
+    ctx.beginPath();
+    ctx.moveTo(-18, -55);
+    ctx.bezierCurveTo(-14, -66, 14, -66, 18, -55);
+    ctx.bezierCurveTo(14, -36, -14, -36, -18, -55);
+    ctx.fill();
+    // strands hanging forward over face
+    ctx.beginPath();
+    ctx.moveTo(-8, -55);
+    ctx.bezierCurveTo(-10, -42, -8, -32, -6, -28);
+    ctx.lineTo(-3, -28);
+    ctx.bezierCurveTo(-4, -38, -5, -50, -6, -55);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(8, -55);
+    ctx.bezierCurveTo(10, -42, 8, -32, 6, -28);
+    ctx.lineTo(3, -28);
+    ctx.bezierCurveTo(4, -38, 5, -50, 6, -55);
+    ctx.fill();
+  } else if (p.hairStyle === 'floating') {
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-16, -55);
+    ctx.quadraticCurveTo(0, -62, 16, -55);
+    ctx.lineTo(14, -50);
+    ctx.quadraticCurveTo(0, -54, -14, -50);
+    ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const ox = -12 + i * 8;
+      const oy = -68 - i*2 + Math.sin(frameCount*0.03+i)*3;
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, 3, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (p.hairStyle === 'water') {
+    ctx.beginPath();
+    ctx.moveTo(-16, -55);
+    ctx.quadraticCurveTo(-8, -60, 0, -54);
+    ctx.quadraticCurveTo(8, -60, 16, -55);
+    ctx.lineTo(14, -50);
+    ctx.quadraticCurveTo(0, -55, -14, -50);
+    ctx.fill();
+    // water droplet at fringe tips
+    ctx.fillStyle = '#aaddff';
+    ctx.shadowBlur = 6; ctx.shadowColor = '#aaddff';
+    ctx.beginPath(); ctx.arc(-12, -45, 1.2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(12, -45, 1.2, 0, Math.PI*2); ctx.fill();
+  } else if (p.hairStyle === 'lava') {
+    ctx.beginPath();
+    ctx.moveTo(-16, -55);
+    ctx.quadraticCurveTo(0, -64, 16, -55);
+    ctx.lineTo(14, -50);
+    ctx.quadraticCurveTo(0, -56, -14, -50);
+    ctx.fill();
+    ctx.fillStyle = p.hairTip;
+    ctx.beginPath();
+    ctx.moveTo(-14, -50);
+    ctx.quadraticCurveTo(0, -54, 14, -50);
+    ctx.lineTo(12, -48);
+    ctx.quadraticCurveTo(0, -52, -12, -48);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawHumanGirl(x, y, scale, p, expression='determined') {
+  ctx.save();
+  ctx.translate(x, y);
+  const s = scale / 80;
+  ctx.scale(s, s);
+  ctx.globalAlpha = p.alpha != null ? p.alpha : 1;
+
+  const sway = wave(0.025, p.swayPhase || 0) * (p.sway != null ? p.sway : 2);
+  ctx.translate(sway, 0);
+
+  // 1) outer + inner aura
+  drawFireAura(p.auraRgb, p.auraOp, p.auraSize || 1);
+
+  // 2) clothing shadow layer (skirt/legs)
+  ctx.fillStyle = '#070205';
+  ctx.beginPath();
+  ctx.moveTo(-22, 8);
+  ctx.lineTo(-26, 50);
+  ctx.lineTo(26, 50);
+  ctx.lineTo(22, 8);
+  ctx.closePath();
+  ctx.fill();
+  // boots
+  ctx.fillStyle = '#0a0500';
+  ctx.fillRect(-15, 50, 11, 22);
+  ctx.fillRect(4, 50, 11, 22);
+
+  // 3) body skin base — neck, hands
+  ctx.fillStyle = p.skinBase;
+  ctx.fillRect(-5, -22, 10, 8);
+  ctx.fillRect(-30, 4, 7, 12);
+  ctx.fillRect(23, 4, 7, 12);
+  // shoulder skin highlight (catches fire light)
+  ctx.fillStyle = p.skinHi;
+  ctx.globalAlpha = (p.alpha != null ? p.alpha : 1) * 0.7;
+  ctx.fillRect(-5, -20, 4, 6);
+  ctx.globalAlpha = (p.alpha != null ? p.alpha : 1);
+
+  // 6) hair BACK sections (behind the head)
+  drawHairBack(p);
+
+  // 7) clothing main jacket
+  ctx.fillStyle = p.jacketBase;
+  ctx.beginPath();
+  ctx.moveTo(-24, -18);
+  ctx.bezierCurveTo(-30, -10, -30, 0, -27, 14);
+  ctx.lineTo(27, 14);
+  ctx.bezierCurveTo(30, 0, 30, -10, 24, -18);
+  ctx.closePath();
+  ctx.fill();
+  // collar
+  ctx.fillStyle = '#050203';
+  ctx.beginPath();
+  ctx.moveTo(-12, -22);
+  ctx.lineTo(-18, -8);
+  ctx.lineTo(-3, -16);
+  ctx.lineTo(0, -10);
+  ctx.lineTo(3, -16);
+  ctx.lineTo(18, -8);
+  ctx.lineTo(12, -22);
+  ctx.closePath();
+  ctx.fill();
+  // jacket center seam
+  ctx.strokeStyle = p.jacketAccent;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -10); ctx.lineTo(0, 14);
+  ctx.stroke();
+  // small crest badge
+  ctx.fillStyle = '#cc6600';
+  ctx.shadowBlur = 6; ctx.shadowColor = '#ff8800';
+  ctx.beginPath(); ctx.arc(-8, -2, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // 9) edge light on left side of jacket (fire from below-left)
+  ctx.strokeStyle = p.edgeLight;
+  ctx.shadowBlur = 8; ctx.shadowColor = p.edgeLight;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-24, -18);
+  ctx.bezierCurveTo(-30, -10, -30, 0, -27, 14);
+  ctx.stroke();
+  // edge light on left arm
+  ctx.beginPath();
+  ctx.moveTo(-30, 4); ctx.lineTo(-30, 16);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // 7b) head skin base
+  ctx.fillStyle = p.skinBase;
+  ctx.beginPath();
+  ctx.ellipse(0, -42, 16, 21, 0, 0, Math.PI*2);
+  ctx.fill();
+  // shadow side (right)
+  ctx.fillStyle = p.skinShadow;
+  ctx.globalAlpha = (p.alpha != null ? p.alpha : 1) * 0.7;
+  ctx.beginPath();
+  ctx.ellipse(4, -42, 12, 19, 0, -Math.PI/2, Math.PI/2);
+  ctx.fill();
+  // highlight side (left, lit by fire)
+  ctx.fillStyle = p.skinHi;
+  ctx.beginPath();
+  ctx.ellipse(-5, -38, 8, 12, 0, Math.PI*0.6, Math.PI*1.8);
+  ctx.fill();
+  ctx.globalAlpha = (p.alpha != null ? p.alpha : 1);
+  // warm undertone wash
+  ctx.fillStyle = 'rgba(255,100,0,0.06)';
+  ctx.beginPath();
+  ctx.ellipse(0, -42, 16, 21, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // 10) Hair FRONT sections (in front of head)
+  drawHairFront(p);
+
+  // === FACE ===
+  // eyebrows
+  ctx.strokeStyle = p.browColor;
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
+  let browTilt = 0.2;
+  if (expression === 'struggling') browTilt = 0.6;
+  if (expression === 'excited' || expression === 'triumphant') browTilt = -0.1;
+  ctx.beginPath();
+  ctx.moveTo(-9.5, -49 + browTilt);
+  ctx.quadraticCurveTo(-6, -51.5, -2, -50 - browTilt*0.4);
+  ctx.moveTo(2, -50 - browTilt*0.4);
+  ctx.quadraticCurveTo(6, -51.5, 9.5, -49 + browTilt);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // === EYES ===
+  let eyeOpen = 4.2;
+  if (expression === 'excited' || expression === 'triumphant') eyeOpen = 4.8;
+  if (expression === 'struggling') eyeOpen = 5;
+
+  for (const ex of [-6, 6]) {
+    const eyeY = -44;
+    // light around eye (face glow from eye)
+    const fg = ctx.createRadialGradient(ex, eyeY, 0, ex, eyeY, 9);
+    fg.addColorStop(0, p.eyeGlowRgba);
+    fg.addColorStop(1, 'rgba(255,180,0,0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(ex-10, eyeY-10, 20, 20);
+    // eye white (warm dark)
+    ctx.fillStyle = '#1a0a05';
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeY, 4.5, eyeOpen, 0, 0, Math.PI*2);
+    ctx.fill();
+    // iris with strong glow
+    ctx.save();
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = p.eyeGlow;
+    const ig = ctx.createRadialGradient(ex, eyeY, 0, ex, eyeY, 4);
+    ig.addColorStop(0, '#ffffff');
+    ig.addColorStop(0.4, p.eyeBase);
+    ig.addColorStop(1, p.eyeGlow);
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.arc(ex, eyeY, 3.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // pupil
+    ctx.fillStyle = '#0a0200';
+    ctx.beginPath();
+    ctx.arc(ex, eyeY + 0.2, 1, 0, Math.PI*2);
+    ctx.fill();
+    // upper highlight (large oval)
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(ex - 1, eyeY - 1.2, 1.4, 1, 0, 0, Math.PI*2);
+    ctx.fill();
+    // lower opposite highlight (small dot)
+    ctx.beginPath();
+    ctx.arc(ex + 1.3, eyeY + 1.4, 0.5, 0, Math.PI*2);
+    ctx.fill();
+    // upper eyelid — thick with cat-eye flick
+    ctx.strokeStyle = p.eyelidColor || '#0a0200';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex - 5, eyeY - eyeOpen + 1.5);
+    ctx.quadraticCurveTo(ex, eyeY - eyeOpen - 0.3, ex + 4.5, eyeY - eyeOpen + 1);
+    ctx.lineTo(ex + 6.5, eyeY - eyeOpen - 1.2); // flick
+    ctx.stroke();
+    // lashes
+    ctx.lineWidth = 0.9;
+    for (let l = 0; l < 3; l++) {
+      const lx = ex - 3 + l * 3;
+      ctx.beginPath();
+      ctx.moveTo(lx, eyeY - eyeOpen - 0.5);
+      ctx.lineTo(lx + 0.5, eyeY - eyeOpen - 3);
+      ctx.stroke();
+    }
+    // lower lid thin curve
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(ex - 4, eyeY + eyeOpen - 0.5);
+    ctx.quadraticCurveTo(ex, eyeY + eyeOpen + 0.5, ex + 4, eyeY + eyeOpen - 0.5);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+
+  // nose (highlight + faint shadow)
+  ctx.fillStyle = p.skinHi;
+  ctx.globalAlpha = 0.6;
+  ctx.fillRect(-0.6, -38, 1.2, 4);
+  ctx.fillStyle = p.skinShadow;
+  ctx.globalAlpha = 0.5;
+  ctx.fillRect(0.6, -36, 0.8, 3);
+  ctx.globalAlpha = (p.alpha != null ? p.alpha : 1);
+
+  // lips
+  ctx.fillStyle = p.lipColor;
+  ctx.beginPath();
+  ctx.ellipse(0, -29, 4, 1.4, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,180,80,0.35)';
+  ctx.fillRect(-2, -28.4, 4, 0.6);
+  // expression line
+  ctx.strokeStyle = '#1a0500';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  if (expression === 'triumphant') {
+    ctx.arc(0, -29, 3, 0.1, Math.PI - 0.1);
+  } else if (expression === 'excited') {
+    ctx.arc(0, -29, 2.4, 0.2, Math.PI - 0.2);
+  } else if (expression === 'struggling') {
+    ctx.arc(0, -27, 2.4, Math.PI + 0.3, -0.3);
+  } else {
+    ctx.moveTo(-3, -29); ctx.lineTo(3, -29);
+  }
+  ctx.stroke();
+
+  ctx.restore();
+
+  // ember particles at perimeter (in world coords so they keep flying)
+  if (frameCount % 4 === 0) {
+    emberParticle(x + rand(-25, 25) * s, y - 50 * s, { color: p.particleColor, size: 1.4 });
+  }
+  if (frameCount % 8 === 0) {
+    emberParticle(x + rand(-30, 30) * s, y + 10 * s, { color: p.particleColor, size: 1, vy: -1 });
+  }
+}
+
+function novaPalette() {
+  const cust = save.novaCustomization;
+  const hair = HAIR_COLORS[cust.hairColor];
+  const eye = EYE_COLORS[cust.eyeColor];
+  // map hair color to RGB triple for the aura
+  const auraRgbByHair = ['180,30,0','180,0,30','200,120,0','120,20,140'];
+  return {
+    skinBase: '#3a1a08', skinHi: '#5a2e10', skinShadow: '#2a0e04',
+    hairBase: hair.base, hairTip: hair.hi, hairShade: hair.lo, hairGlow: hair.base,
+    hairStyle: 'wild',
+    eyeBase: eye.base, eyeGlow: eye.glow,
+    eyeGlowRgba: 'rgba(255,180,0,0.35)',
+    auraRgb: auraRgbByHair[cust.hairColor] || '180,30,0',
+    auraOp: 0.22, auraSize: 1.05,
+    jacketBase: '#0d0508', jacketAccent: 'rgba(255,80,0,0.5)',
+    edgeLight: 'rgba(255,120,0,0.85)',
+    lipColor: '#3a0810', browColor: '#1a0500',
+    particleColor: '#ffaa44',
+    sway: 2,
+  };
+}
+
+function drawNova(x, y, scale, expression='determined') {
+  const p = novaPalette();
+  // FEATURE 13: aura state modifies aura intensity & adds orbiting corona
+  const aura = getAuraState();
+  p.auraOp = 0.18 + aura.particles * 0.025;
+  p.auraSize = 1 + aura.rings * 0.1;
+  drawHumanGirl(x, y, scale, p, expression);
+  // mastered: orbiting corona of small flames
+  if (aura.rings >= 2) {
+    const s = scale / 80;
+    for (let i = 0; i < 6; i++) {
+      const ang = frameCount * 0.02 + (i / 6) * Math.PI * 2;
+      const r = 50 * s;
+      const fx = x + Math.cos(ang) * r;
+      const fy = y - 20 * s + Math.sin(ang) * r * 0.4;
+      ctx.save();
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ffaa00';
+      ctx.fillStyle = '#ffcc44';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 3, 6, ang, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  if (aura.rings >= 3) {
+    // warm gradient on the floor beneath
+    const grd = ctx.createRadialGradient(x, y + 60 * (scale/80), 0, x, y + 60 * (scale/80), 80 * (scale/80));
+    grd.addColorStop(0, 'rgba(255,200,80,0.25)');
+    grd.addColorStop(1, 'rgba(255,200,80,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x - 80, y, 160, 100);
+  }
+}
+
+// === FEATURE 15: ASH (Nova's daughter) ===
+function drawAshDaughter(x, y, scale, expression='determined') {
+  drawHumanGirl(x, y, scale, {
+    skinBase: '#3a1a08', skinHi: '#5a2e10', skinShadow: '#220a04',
+    hairBase: '#aa3300', hairTip: '#ffaa00', hairShade: '#330800',
+    hairGlow: '#ff6600',
+    hairStyle: 'wild',
+    eyeBase: '#cc8800', eyeGlow: '#ffaa00',
+    eyeGlowRgba: 'rgba(255,170,0,0.35)',
+    auraRgb: '180,80,40', auraOp: 0.22, auraSize: 1.05,
+    jacketBase: '#0a0510', jacketAccent: 'rgba(180,180,200,0.5)',
+    edgeLight: 'rgba(255,140,0,0.8)',
+    lipColor: '#3a0810', browColor: '#1a0500',
+    particleColor: '#ffcc66',
+    sway: 1.5,
+  }, expression);
+  // grey streak in front hair (drawn over)
+  ctx.save();
+  ctx.translate(x, y);
+  const s = scale/80;
+  ctx.scale(s, s);
+  ctx.fillStyle = '#888888';
+  ctx.shadowBlur = 6; ctx.shadowColor = '#aaaaaa';
+  ctx.beginPath();
+  ctx.moveTo(-3, -55);
+  ctx.bezierCurveTo(-4, -42, -3, -32, -1, -28);
+  ctx.lineTo(1, -28);
+  ctx.bezierCurveTo(0, -38, -1, -50, -2, -55);
+  ctx.fill();
+  ctx.restore();
+}
+
+const CHARACTER_PALETTES = {
+  ember: {
+    skinBase: '#3a1a08', skinHi: '#4a2410', skinShadow: '#220a04',
+    hairBase: '#3a0500', hairTip: '#aa3300', hairShade: '#250300',
+    hairGlow: '#660000',
+    hairStyle: 'forward',
+    eyeBase: '#aa0000', eyeGlow: '#cc2222',
+    eyeGlowRgba: 'rgba(180,40,0,0.3)',
+    auraRgb: '200,80,0', auraOp: 0.13, auraSize: 0.9,
+    jacketBase: '#0d0508', jacketAccent: 'rgba(150,40,0,0.4)',
+    edgeLight: 'rgba(255,90,0,0.6)',
+    lipColor: '#3a0808', browColor: '#1a0500',
+    particleColor: '#aa3300',
+    sway: 1, swayPhase: 1,
+  },
+  cinder: {
+    skinBase: '#3a1a08', skinHi: '#4a2810', skinShadow: '#220a04',
+    hairBase: '#ddddee', hairTip: '#aaccff', hairShade: '#9999aa',
+    hairGlow: '#aaccff',
+    hairStyle: 'sleek',
+    eyeBase: '#aaccff', eyeGlow: '#ccddff',
+    eyeGlowRgba: 'rgba(170,200,255,0.3)',
+    auraRgb: '100,150,255', auraOp: 0.16, auraSize: 0.85,
+    jacketBase: '#0a0510', jacketAccent: 'rgba(180,200,255,0.4)',
+    edgeLight: 'rgba(170,200,255,0.7)',
+    lipColor: '#2a0810', browColor: '#1a0500',
+    particleColor: '#aaccff',
+    sway: 0.8, swayPhase: 2,
+  },
+  flare: {
+    skinBase: '#3a1a08', skinHi: '#5e3010', skinShadow: '#2a0e04',
+    hairBase: '#ff9900', hairTip: '#ffee44', hairShade: '#cc6600',
+    hairGlow: '#ffaa00',
+    hairStyle: 'huge',
+    eyeBase: '#ff8800', eyeGlow: '#ffaa44',
+    eyeGlowRgba: 'rgba(255,180,0,0.4)',
+    auraRgb: '255,150,0', auraOp: 0.32, auraSize: 1.15,
+    jacketBase: '#0d0508', jacketAccent: 'rgba(255,150,0,0.5)',
+    edgeLight: 'rgba(255,180,0,0.9)',
+    lipColor: '#3a0810', browColor: '#1a0500',
+    particleColor: '#ffcc44',
+    sway: 3.5, swayPhase: 3,
+  },
+  ash: {
+    skinBase: '#2a2018', skinHi: '#3a2c20', skinShadow: '#1a120c',
+    hairBase: '#888880', hairTip: '#bbbbbb', hairShade: '#66665e',
+    hairGlow: '#aaaaaa',
+    hairStyle: 'floating',
+    eyeBase: '#bbbbbb', eyeGlow: '#dddddd',
+    eyeGlowRgba: 'rgba(200,200,210,0.3)',
+    auraRgb: '150,150,150', auraOp: 0.12, auraSize: 0.95,
+    jacketBase: '#0d0d10', jacketAccent: 'rgba(180,180,180,0.4)',
+    edgeLight: 'rgba(180,180,180,0.6)',
+    lipColor: '#2a1a14', browColor: '#1a1410',
+    particleColor: '#aaaaaa',
+    sway: 0.5, swayPhase: 4,
+  },
+  marina: {
+    skinBase: '#1a2a3a', skinHi: '#2a3e52', skinShadow: '#0e1a26',
+    hairBase: '#006688', hairTip: '#aaddff', hairShade: '#003344',
+    hairGlow: '#0099cc',
+    hairStyle: 'water',
+    eyeBase: '#006688', eyeGlow: '#aaddff',
+    eyeGlowRgba: 'rgba(100,200,255,0.3)',
+    auraRgb: '100,200,255', auraOp: 0.16, auraSize: 1,
+    jacketBase: '#0a1018', jacketAccent: 'rgba(100,200,255,0.4)',
+    edgeLight: 'rgba(150,220,255,0.7)',
+    lipColor: '#1a2030', browColor: '#0a1018',
+    particleColor: '#aaddff',
+    sway: 2.5, swayPhase: 5,
+  },
+  caldera: {
+    skinBase: '#3a1a08', skinHi: '#5a2e10', skinShadow: '#220a04',
+    hairBase: '#cc6600', hairTip: '#ffaa00', hairShade: '#882200',
+    hairGlow: '#ffaa00',
+    hairStyle: 'lava',
+    eyeBase: '#cc8800', eyeGlow: '#ffaa00',
+    eyeGlowRgba: 'rgba(255,170,0,0.35)',
+    auraRgb: '180,120,0', auraOp: 0.22, auraSize: 1.1,
+    jacketBase: '#080308', jacketAccent: 'rgba(255,150,0,0.5)',
+    edgeLight: 'rgba(255,150,0,0.85)',
+    lipColor: '#3a0810', browColor: '#1a0500',
+    particleColor: '#ffaa44',
+    sway: 0.3, swayPhase: 6,
+  },
+  scorch: {
+    skinBase: '#3a1a08', skinHi: '#4a2410', skinShadow: '#220a04',
+    hairBase: '#550000', hairTip: '#aa0000', hairShade: '#330000',
+    hairGlow: '#880000',
+    hairStyle: 'precise',
+    eyeBase: '#cc0000', eyeGlow: '#ff2222',
+    eyeGlowRgba: 'rgba(180,0,0,0.3)',
+    auraRgb: '150,0,0', auraOp: 0.15, auraSize: 0.85,
+    jacketBase: '#0a0408', jacketAccent: 'rgba(180,0,0,0.4)',
+    edgeLight: 'rgba(220,30,0,0.7)',
+    lipColor: '#3a0810', browColor: '#1a0500',
+    particleColor: '#aa0000',
+    sway: 0.5, swayPhase: 7,
+  },
+  vera: {
+    skinBase: '#4a2010', skinHi: '#5e3014', skinShadow: '#2a1408',
+    hairBase: '#cc8822', hairTip: '#ffcc44', hairShade: '#884410',
+    hairGlow: '#ffaa44',
+    hairStyle: 'sleek',
+    eyeBase: '#cc9922', eyeGlow: '#ffcc44',
+    eyeGlowRgba: 'rgba(255,180,80,0.3)',
+    auraRgb: '200,140,40', auraOp: 0.18, auraSize: 0.95,
+    jacketBase: '#0d0508', jacketAccent: 'rgba(255,170,80,0.4)',
+    edgeLight: 'rgba(255,170,80,0.8)',
+    lipColor: '#3a1010', browColor: '#1a0a04',
+    particleColor: '#ffcc66',
+    sway: 1.5, swayPhase: 8,
+  },
+  soleil: {
+    skinBase: '#4a3a30', skinHi: '#5a4a3c', skinShadow: '#2a221c',
+    hairBase: '#886644', hairTip: '#aa8855', hairShade: '#553322',
+    hairGlow: '#886644',
+    hairStyle: 'wild',
+    eyeBase: '#553322', eyeGlow: '#886644',
+    eyeGlowRgba: 'rgba(120,100,80,0.2)',
+    auraRgb: '140,140,160', auraOp: 0.18, auraSize: 1,
+    jacketBase: '#1a1820', jacketAccent: 'rgba(120,120,150,0.4)',
+    edgeLight: 'rgba(150,160,180,0.6)',
+    lipColor: '#3a2a24', browColor: '#1a1410',
+    particleColor: '#aaaacc',
+    alpha: 0.55,
+    sway: 1, swayPhase: 9,
+  },
+  pumice: {
+    skinBase: '#3a3028', skinHi: '#4a3e34', skinShadow: '#1e1812',
+    hairBase: '#2a221c', hairTip: '#5a4a40', hairShade: '#1a1410',
+    hairGlow: '#665544',
+    hairStyle: 'sleek',
+    eyeBase: '#ff8800', eyeGlow: '#ffaa00',
+    eyeGlowRgba: 'rgba(255,140,0,0.35)',
+    auraRgb: '120,80,40', auraOp: 0.12, auraSize: 0.85,
+    jacketBase: '#1a1410', jacketAccent: 'rgba(120,80,40,0.4)',
+    edgeLight: 'rgba(180,120,60,0.6)',
+    lipColor: '#2a1a14', browColor: '#1a1008',
+    particleColor: '#886644',
+    sway: 0.2, swayPhase: 10,
+  },
+};
+
+function drawClassmate(name, x, y, scale=60) {
+  const p = CHARACTER_PALETTES[name];
+  if (!p) return;
+  drawHumanGirl(x, y, scale, p, 'determined');
+}
+
+// === UI helpers ===
+function btn(x, y, w, h, label, hot) {
+  const over = mouseX >= x && mouseX <= x+w && mouseY >= y && mouseY <= y+h;
+  ctx.save();
+  ctx.fillStyle = over ? 'rgba(255,100,0,0.3)' : 'rgba(60,15,0,0.7)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = over ? '#ffaa44' : '#ff6600';
+  ctx.shadowBlur = over ? 14 : 6;
+  ctx.shadowColor = '#ff8800';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = over ? '#ffeecc' : '#ffaa44';
+  ctx.font = '10px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + w/2, y + h/2);
+  ctx.restore();
+  if (over && mouseClicked) { sfxClick(); return true; }
+  return false;
+}
+
+function drawText(text, x, y, size=10, color='#ffaa44', align='left') {
+  ctx.fillStyle = color;
+  ctx.font = `${size}px "Press Start 2P", monospace`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y);
+}
+
+function drawGlowText(text, x, y, size, color, align='center', blur=12) {
+  ctx.save();
+  ctx.shadowBlur = blur;
+  ctx.shadowColor = color;
+  ctx.fillStyle = color;
+  ctx.font = `${size}px "Press Start 2P", monospace`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+// === TITLE SCREEN ===
+function drawTitle() {
+  drawVolcanoNightBg();
+
+  // title
+  const pulse = 1 + Math.sin(frameCount * 0.02) * 0.015;
+  ctx.save();
+  ctx.translate(W/2, 80);
+  ctx.scale(pulse, pulse);
+  drawGlowText('VOLCANO', 0, 0, 38, '#ff6600', 'center', 22);
+  // crack overlay
+  ctx.strokeStyle = '#ffee00';
+  ctx.shadowBlur = 14; ctx.shadowColor = '#ffaa00';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-130, 18); ctx.lineTo(-50, 26); ctx.lineTo(50, 18); ctx.lineTo(130, 28);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(W/2, 130);
+  ctx.scale(pulse, pulse);
+  drawGlowText('ACADEMY', 0, 0, 28, '#ffaa00', 'center', 18);
+  ctx.restore();
+
+  drawGlowText('Different. Fierce. Unstoppable.', W/2, 180, 9, '#ffcc66', 'center', 8);
+
+  // Nova
+  drawNova(W/2, H - 130, 120, 'determined');
+
+  if (Math.floor(frameCount / 30) % 2 === 0) {
+    drawGlowText('PRESS SPACE TO BEGIN', W/2, H - 50, 11, '#ffdd55', 'center', 14);
+  }
+
+  drawText('a school for girls who burn brighter', 8, H - 14, 6, '#553322');
+
+  if (keysJustPressed[' ']) {
+    sfxBell();
+    if (save.chaptersCompleted.length === 0 && save.currentChapter === 1) {
+      gameState = 'character_create';
+    } else {
+      gameState = 'hub';
+    }
+  }
+}
+
+// === CHARACTER CREATE ===
+let createCategory = 0;
+function drawCharacterCreate() {
+  drawAcademyHallBg();
+  drawGlowText('CREATE NOVA', W/2, 16, 16, '#ffaa00', 'center', 14);
+
+  // preview
+  drawNova(180, 280, 130, 'determined');
+
+  // option panels
+  const cust = save.novaCustomization;
+  const labels = ['HAIR', 'CRACKS', 'EYES', 'JACKET'];
+  const arrays = [HAIR_COLORS, CRACK_COLORS, EYE_COLORS, JACKET_STYLES];
+  const keys = ['hairColor', 'crackColor', 'eyeColor', 'jacketStyle'];
+
+  for (let cat = 0; cat < 4; cat++) {
+    const py = 70 + cat * 80;
+    drawText(labels[cat], 360, py, 10, '#ffaa44');
+    for (let i = 0; i < 4; i++) {
+      const bx = 360 + i * 70, by = py + 18;
+      const sel = cust[keys[cat]] === i;
+      ctx.fillStyle = sel ? 'rgba(255,150,0,0.4)' : 'rgba(40,10,0,0.7)';
+      ctx.fillRect(bx, by, 60, 40);
+      ctx.strokeStyle = sel ? '#ffee44' : '#883300';
+      ctx.shadowBlur = sel ? 12 : 4;
+      ctx.shadowColor = '#ff8800';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, 60, 40);
+      ctx.shadowBlur = 0;
+      // swatch
+      if (cat === 0) ctx.fillStyle = HAIR_COLORS[i].base;
+      else if (cat === 1) ctx.fillStyle = CRACK_COLORS[i].base;
+      else if (cat === 2) ctx.fillStyle = EYE_COLORS[i].base;
+      else ctx.fillStyle = '#1a0a00';
+      ctx.fillRect(bx + 8, by + 8, 44, 14);
+      drawText(arrays[cat][i].name || arrays[cat][i], bx + 30, by + 26, 5, '#ffcc88', 'center');
+
+      const over = mouseX >= bx && mouseX <= bx+60 && mouseY >= by && mouseY <= by+40;
+      if (over && mouseClicked) {
+        cust[keys[cat]] = i;
+        sfxClick();
+      }
+    }
+  }
+
+  if (btn(W/2 - 160, H - 50, 320, 36, 'THIS IS NOVA — START ACADEMY')) {
+    sfxBell();
+    writeSave();
+    gameState = 'hub';
+  }
+}
+
+// === HUB ===
+function drawHub() {
+  drawAcademyHallBg();
+  // floating fire torches
+  for (const tx of [110, W - 110]) {
+    const ty = 120 + Math.sin(frameCount*0.05 + tx)*4;
+    const tg = ctx.createRadialGradient(tx, ty, 0, tx, ty, 18);
+    tg.addColorStop(0, '#ffee00');
+    tg.addColorStop(0.5, '#ff6600');
+    tg.addColorStop(1, 'rgba(255,80,0,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(tx-25, ty-25, 50, 50);
+    if (frameCount % 4 === 0) emberParticle(tx, ty, { color: '#ffaa00' });
+  }
+
+  // Nova (or Ash daughter post-game) in center
+  if (save.playingAsAsh) drawAshDaughter(W/2, H - 150, 80, 'determined');
+  else drawNova(W/2, H - 150, 80, 'determined');
+
+  // archways — primary row
+  const arches = [
+    { label:'CLASSES', icon:'📚', color:'#ff6600', state:'class_select' },
+    { label:'TRAINING', icon:'🔥', color:'#ffaa00', state:'training_select' },
+    { label:'OUTSIDE', icon:'🌋', color:'#ff4400', state:'adventure' },
+    { label:'DORM', icon:'🌙', color:'#cc6600', state:'dorm' },
+  ];
+  for (let i = 0; i < 4; i++) {
+    const x = 50 + i * 160, y = 200;
+    const a = arches[i];
+    const over = mouseX >= x && mouseX <= x+130 && mouseY >= y && mouseY <= y+90;
+    ctx.save();
+    // arch shape
+    ctx.fillStyle = over ? 'rgba(80,30,0,0.8)' : 'rgba(30,10,0,0.7)';
+    ctx.beginPath();
+    ctx.moveTo(x, y+90);
+    ctx.lineTo(x, y+30);
+    ctx.quadraticCurveTo(x+65, y-10, x+130, y+30);
+    ctx.lineTo(x+130, y+90);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = a.color;
+    ctx.shadowBlur = over ? 18 : 8;
+    ctx.shadowColor = a.color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    drawText(a.icon, x+65, y+30, 18, '#ffaa00', 'center');
+    drawText(a.label, x+65, y+62, 9, over ? '#ffee44' : '#ffaa44', 'center');
+
+    if (over && mouseClicked) {
+      sfxClick();
+      gameState = a.state;
+      resetSubstate();
+    }
+  }
+
+  // Secondary row — small feature buttons
+  const sb = [
+    { label:'LIBRARY', state:'library' },
+    { label:'COMBOS',  state:'combinations' },
+    { label:'EXAMS',   state:'exam_week' },
+    { label:'FESTIVAL',state:'festival' },
+  ];
+  for (let i = 0; i < sb.length; i++) {
+    const x = 60 + i * 150, y = 320;
+    if (btn(x, y, 130, 28, sb[i].label)) {
+      gameState = sb[i].state;
+      resetSubstate();
+    }
+  }
+  // Heat sense indicator + Ash post-game button
+  if (save.sixthPower.unlocked) {
+    drawText('[H] HEAT SENSE', W - 170, H - 50, 6, heatSense ? '#aaccff' : '#664433');
+  }
+  if (save.chaptersCompleted.includes(10) && !save.ashUnlocked) {
+    save.ashUnlocked = true; writeSave();
+  }
+  if (save.ashUnlocked) {
+    if (btn(W - 170, H - 32, 150, 22, save.playingAsAsh ? 'AS NOVA' : 'PLAY AS ASH')) {
+      if (save.playingAsAsh) { save.playingAsAsh = false; writeSave(); }
+      else { gameState = 'ash_intro'; resetSubstate(); }
+    }
+  }
+  if (save.chaptersCompleted.includes(10)) {
+    if (btn(20, H - 32, 150, 22, 'SCORCH STORY')) {
+      gameState = 'scorch_epilogue'; resetSubstate();
+    }
+  }
+
+  // HUD
+  drawHUD();
+
+  if (keysJustPressed['Escape']) gameState = 'title';
+}
+
+function drawHUD() {
+  // top bar bg
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, W, 50);
+  ctx.strokeStyle = '#ff6600';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 50); ctx.lineTo(W, 50);
+  ctx.stroke();
+
+  // portrait
+  ctx.save();
+  ctx.translate(30, 25);
+  ctx.scale(0.4, 0.4);
+  // simple bust of nova
+  const cust = save.novaCustomization;
+  const hair = HAIR_COLORS[cust.hairColor];
+  ctx.fillStyle = hair.base;
+  ctx.shadowBlur = 10; ctx.shadowColor = hair.base;
+  ctx.beginPath();
+  ctx.arc(0, -5, 28, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#1a0a00';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = EYE_COLORS[cust.eyeColor].base;
+  ctx.shadowBlur = 8; ctx.shadowColor = EYE_COLORS[cust.eyeColor].glow;
+  ctx.beginPath();
+  ctx.arc(-5, -2, 2, 0, Math.PI*2);
+  ctx.arc(5, -2, 2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  drawText('NOVA', 55, 18, 8, '#ffcc66');
+
+  // stat bars
+  function bar(label, val, x, color) {
+    drawText(label, x, 8, 6, '#ffaa44');
+    ctx.fillStyle = '#220500';
+    ctx.fillRect(x, 18, 100, 8);
+    ctx.fillStyle = color;
+    ctx.shadowBlur = 6; ctx.shadowColor = color;
+    ctx.fillRect(x, 18, Math.min(100, val), 8);
+    ctx.shadowBlur = 0;
+    drawText(`${Math.floor(val)}`, x + 105, 18, 6, '#ffcc88');
+  }
+  bar('CONTROL', save.stats.control, 180, '#ff6600');
+  bar('REPUTATION', save.stats.reputation, 320, '#ffaa00');
+  bar('BOND', save.stats.bond, 470, '#ff8844');
+
+  drawText('DAY ' + save.day, W - 110, 8, 7, '#ffcc66');
+  drawText('💎 ' + save.gems, W - 110, 22, 7, '#ffee88');
+  drawText('CH ' + save.currentChapter, W - 110, 36, 7, '#ffaa44');
+}
+
+// === SUBSTATE manager ===
+let sub = {};
+function resetSubstate() { sub = {}; }
+
+// === CLASS SELECT ===
+function drawClassSelect() {
+  drawAcademyHallBg();
+  drawGlowText('CHOOSE A CLASS', W/2, 70, 14, '#ffaa00', 'center', 14);
+
+  const classes = [
+    { id:'lava', label:'LAVA CONTROL', teacher:'Prof. Ignea', desc:'Guide the flow' },
+    { id:'blast', label:'FIRE BLAST', teacher:'Master Cinder', desc:'Hit your targets' },
+    { id:'theory', label:'VOLCANIC THEORY', teacher:'Elder Pumice', desc:'Knowledge challenge' },
+  ];
+  for (let i = 0; i < 3; i++) {
+    const x = 60 + i * 200, y = 130;
+    if (btn(x, y, 180, 110, '')) {
+      sub.classId = classes[i].id;
+      sub.score = 0;
+      gameState = 'class';
+      resetSubstateClass();
+    }
+    drawGlowText(classes[i].label, x + 90, y + 18, 10, '#ffaa00', 'center', 8);
+    drawText(classes[i].teacher, x + 90, y + 50, 7, '#ffcc88', 'center');
+    drawText(classes[i].desc, x + 90, y + 72, 6, '#cc8844', 'center');
+  }
+
+  if (btn(W/2 - 60, H - 60, 120, 30, 'BACK')) gameState = 'hub';
+  if (keysJustPressed['Escape']) gameState = 'hub';
+  drawHUD();
+}
+
+// === CLASS minigames ===
+function resetSubstateClass() {
+  if (sub.classId === 'lava') {
+    sub.lavaY = 100;
+    sub.lavaX = W/2;
+    sub.lavaVx = 0;
+    sub.channelOffset = 0;
+    sub.hits = 0;
+    sub.complete = false;
+  } else if (sub.classId === 'blast') {
+    sub.targets = [];
+    for (let i = 0; i < 8; i++) {
+      sub.targets.push({
+        x: rand(80, W-80), y: rand(120, H-120),
+        vx: rand(-1.5, 1.5), vy: rand(-1, 1),
+        hit: false, r: 24,
+      });
+    }
+    sub.hitsCount = 0;
+    sub.misses = 0;
+  } else if (sub.classId === 'theory') {
+    sub.qIdx = 0;
+    sub.correct = 0;
+    sub.showResult = false;
+    sub.questions = [
+      { q:'What must a volcanic girl learn first?', options:['Attack','Control','Escape','Show off'], answer:1, exp:'Power without control is destruction.' },
+      { q:'Why is the world freezing?', options:['Weather','Curse','Stolen fire','Rain'], answer:1, exp:'An ancient curse drains the heat.' },
+      { q:'How many girls saved the world long ago?', options:['Three','Four','Five','Seven'], answer:2, exp:'Five girls, one for each volcanic power.' },
+      { q:'What is the heart of the volcano?', options:['Lava lake','Core fire','Crystal','Throne'], answer:1, exp:'The world core fire keeps everything warm.' },
+      { q:'What does smoke power give the team?', options:['Cover','Vision','Healing','Speed'], answer:0, exp:'Smoke shields and conceals the others.' },
+    ];
+  }
+  sub.timer = 0;
+  sub.done = false;
+}
+
+function drawClassLava() {
+  drawAcademyHallBg();
+  drawGlowText('LAVA CONTROL', W/2, 8, 12, '#ff8800', 'center');
+
+  // channel boundaries scrolling
+  sub.lavaY += 2;
+  if (sub.lavaY > H - 60) {
+    sub.complete = true;
+  }
+  // channel walls — wavy
+  const channelW = 80;
+  for (let y = 60; y < H - 50; y += 8) {
+    const cx = W/2 + Math.sin(y * 0.02 + sub.channelOffset) * 80;
+    ctx.fillStyle = '#221000';
+    ctx.fillRect(0, y, cx - channelW/2, 8);
+    ctx.fillRect(cx + channelW/2, y, W - (cx + channelW/2), 8);
+    ctx.strokeStyle = '#ff6600';
+    ctx.shadowBlur = 6; ctx.shadowColor = '#ff8800';
+    ctx.beginPath();
+    ctx.moveTo(cx - channelW/2, y); ctx.lineTo(cx - channelW/2, y + 8);
+    ctx.moveTo(cx + channelW/2, y); ctx.lineTo(cx + channelW/2, y + 8);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  // current channel center at lava Y
+  const ccx = W/2 + Math.sin(sub.lavaY * 0.02 + sub.channelOffset) * 80;
+
+  // input
+  if (keys['ArrowLeft']) sub.lavaVx -= 0.3;
+  if (keys['ArrowRight']) sub.lavaVx += 0.3;
+  sub.lavaVx *= 0.9;
+  sub.lavaX += sub.lavaVx;
+
+  // check wall hit
+  if (Math.abs(sub.lavaX - ccx) > channelW/2 - 10) {
+    sub.hits++;
+    sub.lavaVx = -sub.lavaVx * 0.5;
+    sub.lavaX = clamp(sub.lavaX, ccx - channelW/2 + 12, ccx + channelW/2 - 12);
+  }
+
+  // draw lava blob
+  ctx.save();
+  ctx.shadowBlur = 18; ctx.shadowColor = '#ff8800';
+  const lg = ctx.createRadialGradient(sub.lavaX, sub.lavaY, 0, sub.lavaX, sub.lavaY, 18);
+  lg.addColorStop(0, '#ffee00');
+  lg.addColorStop(0.5, '#ff6600');
+  lg.addColorStop(1, '#cc2200');
+  ctx.fillStyle = lg;
+  ctx.beginPath();
+  ctx.arc(sub.lavaX, sub.lavaY, 14, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  if (frameCount % 3 === 0) emberParticle(sub.lavaX, sub.lavaY, { color: '#ffaa00' });
+
+  drawText('WALL HITS: ' + sub.hits, 10, 56, 8, '#ffaa44');
+  drawText('← →  GUIDE THE LAVA', W/2, 56, 8, '#ffcc88', 'center');
+
+  if (sub.complete && !sub.done) {
+    sub.done = true;
+    const perfect = sub.hits === 0;
+    save.stats.control += perfect ? 25 : 15;
+    if (perfect) save.gems += 10;
+    save.stats.control = clamp(save.stats.control, 0, 100);
+    save.day++;
+    sfxComplete();
+    writeSave();
+  }
+  if (sub.done) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.strokeStyle = '#ff8800'; ctx.shadowBlur = 14; ctx.shadowColor = '#ff8800';
+    ctx.strokeRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.shadowBlur = 0;
+    drawGlowText(sub.hits === 0 ? 'PERFECT!' : 'CLASS COMPLETE', W/2, H/2 - 40, 14, '#ffee44', 'center');
+    drawText('CONTROL +' + (sub.hits === 0 ? 25 : 15), W/2, H/2 - 10, 9, '#ffcc88', 'center');
+    if (btn(W/2 - 60, H/2 + 20, 120, 30, 'CONTINUE')) {
+      gameState = 'hub';
+    }
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+function drawClassBlast() {
+  drawAcademyHallBg();
+  drawGlowText('FIRE BLAST', W/2, 8, 12, '#ff8800', 'center');
+
+  // update targets
+  for (const t of sub.targets) {
+    if (t.hit) continue;
+    t.x += t.vx;
+    t.y += t.vy;
+    if (t.x < 60 || t.x > W - 60) t.vx *= -1;
+    if (t.y < 80 || t.y > H - 80) t.vy *= -1;
+  }
+  // draw targets
+  for (const t of sub.targets) {
+    if (t.hit) continue;
+    ctx.save();
+    ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+    ctx.strokeStyle = '#ff6600';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, t.r, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, t.r/2, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,100,0,0.3)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // click handling
+  if (mouseClicked) {
+    let hit = false;
+    for (const t of sub.targets) {
+      if (t.hit) continue;
+      const d = Math.hypot(mouseX - t.x, mouseY - t.y);
+      if (d < t.r) {
+        t.hit = true;
+        sub.hitsCount++;
+        sfxBlast();
+        for (let i = 0; i < 12; i++) emberParticle(t.x, t.y, { color: '#ff8800', vx: rand(-3,3), vy: rand(-3,3) });
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) sub.misses++;
+  }
+
+  drawText('HIT: ' + sub.hitsCount + '/8', 10, 56, 8, '#ffaa44');
+  drawText('MISS: ' + sub.misses, 120, 56, 8, '#cc4444');
+  drawText('CLICK TARGETS', W/2, 56, 8, '#ffcc88', 'center');
+
+  if (sub.hitsCount >= 8 && !sub.done) {
+    sub.done = true;
+    save.stats.reputation += 15 + (sub.misses === 0 ? 10 : 0);
+    save.stats.reputation = clamp(save.stats.reputation, 0, 100);
+    if (sub.misses === 0) save.gems += 8;
+    save.day++;
+    sfxComplete();
+    writeSave();
+  }
+  if (sub.done) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.strokeStyle = '#ff8800'; ctx.shadowBlur = 14; ctx.shadowColor = '#ff8800';
+    ctx.strokeRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.shadowBlur = 0;
+    drawGlowText('TARGETS DOWN', W/2, H/2 - 40, 14, '#ffee44', 'center');
+    drawText('REP +' + (15 + (sub.misses === 0 ? 10 : 0)), W/2, H/2 - 10, 9, '#ffcc88', 'center');
+    if (btn(W/2 - 60, H/2 + 20, 120, 30, 'CONTINUE')) gameState = 'hub';
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+function drawClassTheory() {
+  drawAcademyHallBg();
+  drawGlowText('VOLCANIC THEORY', W/2, 8, 12, '#ff8800', 'center');
+
+  if (sub.qIdx >= sub.questions.length) {
+    if (!sub.done) {
+      sub.done = true;
+      save.stats.reputation += sub.correct * 5;
+      save.stats.bond += sub.correct * 3;
+      save.stats.reputation = clamp(save.stats.reputation, 0, 100);
+      save.stats.bond = clamp(save.stats.bond, 0, 100);
+      if (sub.correct === 5) save.gems += 15;
+      save.day++;
+      sfxComplete();
+      writeSave();
+    }
+    drawGlowText('CLASS COMPLETE', W/2, H/2 - 40, 14, '#ffee44', 'center');
+    drawText('CORRECT: ' + sub.correct + '/5', W/2, H/2 - 10, 10, '#ffcc88', 'center');
+    if (btn(W/2 - 60, H/2 + 30, 120, 30, 'CONTINUE')) gameState = 'hub';
+    return;
+  }
+
+  const q = sub.questions[sub.qIdx];
+  drawText('QUESTION ' + (sub.qIdx+1) + '/5', W/2, 50, 8, '#ffcc88', 'center');
+
+  // wrap question
+  ctx.fillStyle = '#ffaa44';
+  ctx.font = '10px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  wrapText(q.q, W/2, 90, W - 80, 16);
+
+  if (sub.showResult) {
+    drawGlowText(sub.lastCorrect ? 'CORRECT!' : 'NOT QUITE', W/2, 170, 12, sub.lastCorrect ? '#88ff44' : '#ff4444', 'center');
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.fillStyle = '#ffcc88';
+    wrapText(q.exp, W/2, 200, W - 100, 14);
+    if (btn(W/2 - 60, H - 80, 120, 30, 'NEXT')) {
+      sub.qIdx++;
+      sub.showResult = false;
+    }
+    return;
+  }
+
+  for (let i = 0; i < 4; i++) {
+    if (btn(60 + (i%2)*300, 240 + Math.floor(i/2)*60, 280, 44, q.options[i])) {
+      sub.lastCorrect = i === q.answer;
+      if (sub.lastCorrect) sub.correct++;
+      sub.showResult = true;
+    }
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+function wrapText(text, x, y, maxW, lh) {
+  const words = text.split(' ');
+  let line = '';
+  let yy = y;
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > maxW) {
+      ctx.fillText(line, x, yy);
+      line = w + ' ';
+      yy += lh;
+    } else line = test;
+  }
+  ctx.fillText(line, x, yy);
+}
+
+// === TRAINING ===
+function drawTrainingSelect() {
+  drawAcademyHallBg();
+  drawGlowText('TRAINING GROUNDS', W/2, 70, 14, '#ffaa00', 'center', 14);
+
+  const trainings = [
+    { id:'surge', label:'LAVA SURGE', desc:'Charge & release' },
+    { id:'rapid', label:'FIRE BLAST RAPID', desc:'Speed targets' },
+    { id:'explode', label:'EXPLOSION CTRL', desc:'Pressure gauge' },
+  ];
+  for (let i = 0; i < 3; i++) {
+    const x = 60 + i * 200, y = 130;
+    if (btn(x, y, 180, 110, '')) {
+      sub.trainId = trainings[i].id;
+      gameState = 'training';
+      resetSubstateTraining();
+    }
+    drawGlowText(trainings[i].label, x + 90, y + 30, 10, '#ffaa00', 'center', 8);
+    drawText(trainings[i].desc, x + 90, y + 70, 7, '#ffcc88', 'center');
+  }
+  if (btn(W/2 - 60, H - 60, 120, 30, 'BACK')) gameState = 'hub';
+  if (keysJustPressed['Escape']) gameState = 'hub';
+  drawHUD();
+}
+
+function resetSubstateTraining() {
+  if (sub.trainId === 'surge') {
+    sub.charge = 0;
+    sub.charging = false;
+    sub.released = false;
+    sub.targetMin = 60;
+    sub.targetMax = 80;
+  } else if (sub.trainId === 'rapid') {
+    sub.target = null;
+    sub.spawnNext = 0;
+    sub.hits = 0;
+    sub.misses = 0;
+    sub.streak = 0;
+    sub.timer = 0;
+    sub.totalTime = 60 * 15;
+  } else if (sub.trainId === 'explode') {
+    sub.pressure = 0;
+    sub.releasing = false;
+    sub.exploded = false;
+    sub.explosionRing = 0;
+  }
+  sub.done = false;
+}
+
+function drawTraining() {
+  drawAcademyHallBg();
+  if (sub.trainId === 'surge') drawTrainSurge();
+  else if (sub.trainId === 'rapid') drawTrainRapid();
+  else if (sub.trainId === 'explode') drawTrainExplode();
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+function drawTrainSurge() {
+  drawGlowText('LAVA SURGE', W/2, 8, 12, '#ff8800', 'center');
+  drawNova(W/2, H - 130, 90, sub.charging ? 'excited' : 'determined');
+
+  // distance markers
+  const trackX = 100, trackY = H - 200, trackW = W - 200;
+  ctx.fillStyle = '#220500';
+  ctx.fillRect(trackX, trackY, trackW, 8);
+  // sweet spot
+  ctx.fillStyle = '#44aa44';
+  ctx.fillRect(trackX + sub.targetMin/100*trackW, trackY, (sub.targetMax - sub.targetMin)/100*trackW, 8);
+
+  if (keys[' '] && !sub.released) {
+    sub.charging = true;
+    sub.charge += 1;
+    if (sub.charge > 100) sub.charge = 100;
+    if (frameCount % 4 === 0) sfxCharge();
+    // glow at hands
+    for (let k = 0; k < 2; k++) emberParticle(W/2 + rand(-30,30), H - 110, { color:'#ffee00', vy: -2 });
+  } else if (sub.charging && !sub.released) {
+    sub.released = true;
+    sub.done = true;
+    const inSweet = sub.charge >= sub.targetMin && sub.charge <= sub.targetMax;
+    if (inSweet) {
+      save.stats.control += 20;
+      save.gems += 5;
+      sfxComplete();
+    } else if (sub.charge > sub.targetMax) {
+      sub.overload = true;
+      save.stats.control += 5;
+      sfxBlast();
+    } else {
+      save.stats.control += 5;
+    }
+    save.stats.control = clamp(save.stats.control, 0, 100);
+    save.day++;
+    writeSave();
+  }
+
+  // charge indicator
+  ctx.fillStyle = '#ff6600';
+  ctx.shadowBlur = 10; ctx.shadowColor = '#ff8800';
+  ctx.fillRect(trackX, trackY - 20, sub.charge/100 * trackW, 12);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffaa44';
+  ctx.strokeRect(trackX, trackY - 20, trackW, 12);
+
+  drawText('HOLD SPACE TO CHARGE', W/2, 60, 9, '#ffcc88', 'center');
+  drawText('CHARGE: ' + sub.charge, 10, 56, 8, '#ffaa44');
+
+  if (sub.done) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, 150, 400, 120);
+    ctx.strokeStyle = '#ff8800'; ctx.strokeRect(W/2 - 200, 150, 400, 120);
+    drawGlowText(
+      sub.charge >= sub.targetMin && sub.charge <= sub.targetMax ? 'PERFECT SURGE!' :
+      sub.overload ? 'OVERLOAD!' : 'UNDERPOWERED',
+      W/2, 170, 13, '#ffee44', 'center'
+    );
+    drawText('CONTROL +' + (sub.charge >= sub.targetMin && sub.charge <= sub.targetMax ? 20 : 5), W/2, 200, 8, '#ffcc88', 'center');
+    if (btn(W/2 - 60, 220, 120, 30, 'CONTINUE')) gameState = 'hub';
+  }
+}
+
+function drawTrainRapid() {
+  drawGlowText('RAPID BLAST', W/2, 8, 12, '#ff8800', 'center');
+  sub.timer++;
+  if (sub.timer < sub.totalTime && !sub.done) {
+    if (!sub.target || sub.target.life <= 0) {
+      if (sub.target && sub.target.life <= 0) { sub.misses++; sub.streak = 0; }
+      sub.target = { x: rand(80, W-80), y: rand(120, H-120), life: 50, r: 28 };
+    } else {
+      sub.target.life--;
+      ctx.save();
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+      ctx.strokeStyle = '#ff6600';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(sub.target.x, sub.target.y, sub.target.r, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255,100,0,${sub.target.life/50*0.4})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (mouseClicked && sub.target) {
+      const d = Math.hypot(mouseX - sub.target.x, mouseY - sub.target.y);
+      if (d < sub.target.r) {
+        sub.hits++; sub.streak++;
+        sub.target = null;
+        sfxBlast();
+      } else {
+        sub.misses++; sub.streak = 0;
+      }
+    }
+  } else if (!sub.done) {
+    sub.done = true;
+    save.stats.control += sub.hits;
+    save.stats.control = clamp(save.stats.control, 0, 100);
+    save.gems += Math.floor(sub.hits / 2);
+    save.day++;
+    sfxComplete();
+    writeSave();
+  }
+
+  drawText('HITS ' + sub.hits, 10, 56, 8, '#ffaa44');
+  drawText('STREAK ' + sub.streak, 120, 56, 8, '#ffcc44');
+  drawText('TIME ' + Math.max(0, Math.ceil((sub.totalTime - sub.timer)/60)), W - 100, 56, 8, '#ffcc88');
+
+  if (sub.done) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.strokeStyle = '#ff8800'; ctx.strokeRect(W/2 - 200, H/2 - 60, 400, 120);
+    drawGlowText('TIME UP', W/2, H/2 - 40, 14, '#ffee44', 'center');
+    drawText('SCORE: ' + sub.hits, W/2, H/2 - 10, 9, '#ffcc88', 'center');
+    if (btn(W/2 - 60, H/2 + 20, 120, 30, 'CONTINUE')) gameState = 'hub';
+  }
+}
+
+function drawTrainExplode() {
+  drawGlowText('EXPLOSION CONTROL', W/2, 8, 12, '#ff8800', 'center');
+  drawNova(W/2, H - 130, 90, sub.exploded ? 'struggling' : 'determined');
+
+  const sweet = { min: 70, max: 80 };
+
+  if (!sub.releasing && !sub.done) {
+    sub.pressure += 1;
+    if (sub.pressure >= 100) {
+      // overshoot — auto release
+      sub.releasing = true;
+      sub.exploded = true;
+    }
+    if (mouseClicked || keysJustPressed[' ']) {
+      sub.releasing = true;
+      sub.done = true;
+      const inSweet = sub.pressure >= sweet.min && sub.pressure <= sweet.max;
+      if (inSweet) {
+        save.stats.control += 25;
+        save.gems += 12;
+        sfxComplete();
+      } else {
+        save.stats.control += 5;
+        sfxBlast();
+        sub.exploded = sub.pressure > sweet.max;
+      }
+      save.stats.control = clamp(save.stats.control, 0, 100);
+      save.day++;
+      writeSave();
+    }
+  }
+
+  // gauge
+  const gx = W/2 - 120, gy = 80, gw = 240, gh = 24;
+  ctx.fillStyle = '#220500';
+  ctx.fillRect(gx, gy, gw, gh);
+  // sweet spot
+  ctx.fillStyle = '#44aa44';
+  ctx.fillRect(gx + sweet.min/100 * gw, gy, (sweet.max - sweet.min)/100 * gw, gh);
+  // current
+  ctx.fillStyle = '#ff6600';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+  ctx.fillRect(gx, gy, sub.pressure/100 * gw, gh);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffaa44';
+  ctx.strokeRect(gx, gy, gw, gh);
+  drawText('PRESSURE', W/2, 56, 8, '#ffcc88', 'center');
+  drawText('SPACE OR CLICK TO RELEASE', W/2, 120, 7, '#ffcc88', 'center');
+
+  // explosion animation
+  if (sub.exploded || sub.done) {
+    sub.explosionRing = (sub.explosionRing || 0) + 6;
+    ctx.save();
+    ctx.strokeStyle = '#ff6600';
+    ctx.shadowBlur = 16; ctx.shadowColor = '#ff8800';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = Math.max(0, 1 - sub.explosionRing/200) * (1 - i*0.3);
+      ctx.beginPath();
+      ctx.arc(W/2, H - 130, sub.explosionRing - i * 20, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (frameCount % 2 === 0) {
+      for (let i = 0; i < 4; i++) {
+        emberParticle(W/2 + rand(-40,40), H - 130 + rand(-40,40), { color:'#ffcc00', vx: rand(-3,3), vy: rand(-3,3) });
+      }
+    }
+  }
+
+  if (sub.done && sub.explosionRing > 100) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, 150, 400, 120);
+    ctx.strokeStyle = '#ff8800'; ctx.strokeRect(W/2 - 200, 150, 400, 120);
+    const inSweet = sub.pressure >= sweet.min && sub.pressure <= sweet.max;
+    drawGlowText(inSweet ? 'CONTROLLED!' : 'OVERLOAD!', W/2, 170, 13, '#ffee44', 'center');
+    drawText('CONTROL +' + (inSweet ? 25 : 5), W/2, 200, 8, '#ffcc88', 'center');
+    if (btn(W/2 - 60, 220, 120, 30, 'CONTINUE')) gameState = 'hub';
+  }
+}
+
+// === ADVENTURE MAP ===
+function drawAdventureMap() {
+  drawVolcanoNightBg();
+  drawGlowText('THE VOLCANIC WORLD', W/2, 16, 14, '#ffaa00', 'center', 14);
+
+  const locs = [
+    { x: 150, y: 180, name:'CALDERA', chap:1 },
+    { x: 320, y: 140, name:'OBSIDIAN FOREST', chap:3 },
+    { x: 500, y: 200, name:'MAGMA SEA', chap:5 },
+    { x: 280, y: 320, name:'FROST SCAR', chap:7 },
+    { x: 540, y: 360, name:'HEART', chap:10 },
+  ];
+  // connecting lines
+  ctx.strokeStyle = 'rgba(255,120,0,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < locs.length - 1; i++) {
+    ctx.moveTo(locs[i].x, locs[i].y);
+    ctx.lineTo(locs[i+1].x, locs[i+1].y);
+  }
+  ctx.stroke();
+
+  for (const loc of locs) {
+    const unlocked = save.currentChapter >= loc.chap;
+    ctx.save();
+    ctx.shadowBlur = unlocked ? 14 : 4;
+    ctx.shadowColor = unlocked ? '#ff8800' : '#444444';
+    ctx.fillStyle = unlocked ? '#ff6600' : '#553322';
+    ctx.beginPath();
+    ctx.arc(loc.x, loc.y, 14, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    drawText(loc.name, loc.x, loc.y + 20, 6, unlocked ? '#ffcc88' : '#664433', 'center');
+    drawText('CH' + loc.chap, loc.x, loc.y + 30, 5, '#aa6633', 'center');
+
+    const over = Math.hypot(mouseX - loc.x, mouseY - loc.y) < 18;
+    if (over && unlocked && mouseClicked) {
+      sub.chapterPlay = loc.chap;
+      gameState = 'story';
+      resetSubstateStory();
+    }
+  }
+
+  if (btn(W/2 - 80, H - 60, 160, 30, 'STORY: CH ' + save.currentChapter)) {
+    sub.chapterPlay = save.currentChapter;
+    gameState = 'story';
+    resetSubstateStory();
+  }
+  if (btn(20, H - 60, 100, 30, 'BACK')) gameState = 'hub';
+  if (keysJustPressed['Escape']) gameState = 'hub';
+  drawHUD();
+}
+
+// === STORY ===
+const storyChapters = {
+  1: [
+    {speaker:'narrator', text:'Nova arrives at Volcano Academy. She is nervous but will not show it.'},
+    {speaker:'Director Caldera', text:'Nova. You are here because your powers are unusual. Stronger than most.'},
+    {speaker:'Director Caldera', text:'Also more dangerous than most. The question is not whether you can burn.'},
+    {speaker:'Director Caldera', text:'Everything here can burn. The question is whether you can also protect.'},
+    {speaker:'Nova', text:'...I will learn to do both.'},
+    {speaker:'narrator', text:'First class. Nova partially fails. Her cracks glow with embarrassment.'},
+    {speaker:'narrator', text:'A girl in the back makes one note in her notebook. SCORCH. Top student. She does not laugh.'},
+    {speaker:'Scorch', text:'(observing)'},
+  ],
+  2: [
+    {speaker:'narrator', text:'Nova notices the other students.'},
+    {speaker:'Flare', text:'You are the new one!! Your hair is AMAZING!! Mine just goes like THIS *ignites desk* ...that happens.'},
+    {speaker:'Nova', text:'(...maybe she is okay.)'},
+    {speaker:'narrator', text:'After class. SCORCH approaches Nova in the corridor.'},
+    {speaker:'Scorch', text:'Your left-side control is weak. You compensate by pushing harder which makes it worse.'},
+    {speaker:'Scorch', text:'Fix the technique not the power level.'},
+    {speaker:'narrator', text:'She walks away before Nova can answer. Bond with Flare +20.'},
+  ],
+  3: [
+    {speaker:'narrator', text:'During training Nova finds a cold patch. In a place where everything is warm — this is wrong.'},
+    {speaker:'Nova', text:'Why is it cold here? This should not be possible.'},
+    {speaker:'Director Caldera', text:'No. It should not. You are the third student to find one this week. They are growing.'},
+    {speaker:'narrator', text:'That night the dorm is colder than it should be. A girl is sitting at the desk. Glowing faintly.'},
+    {speaker:'Soleil', text:'I was real. A long time ago.'},
+    {speaker:'Nova', text:'What are you doing in my room?'},
+    {speaker:'Soleil', text:'It was my room first. I died here. I am sorry. I cannot seem to leave.'},
+    {speaker:'narrator', text:"Diary: It happened again. The surge. Same loss of control as before. I will not let it happen again."},
+  ],
+  4: [
+    {speaker:'narrator', text:'Nova finally talks to Ember.'},
+    {speaker:'Ember', text:'I cannot stop smoldering. I came here to learn to STOP burning.'},
+    {speaker:'Ember', text:'Sometimes I am afraid I will hurt someone.'},
+    {speaker:'Nova', text:'...yeah. I understand that.'},
+    {speaker:'Ember', text:'Did you—'},
+    {speaker:'Nova', text:'Yes.'},
+    {speaker:'narrator', text:'One word. Ember does not push. From this moment their friendship is real. Bond +30.'},
+    {speaker:'narrator', text:'Later, midnight in the training grounds. Nova catches SCORCH practicing alone.'},
+    {speaker:'narrator', text:'The same drill, over and over. SCORCH does not look disciplined. She looks desperate.'},
+  ],
+  5: [
+    {speaker:'narrator', text:'The Frost Scar grows. The lava flows are slowing.'},
+    {speaker:'Cinder', text:'You have been investigating. I have also been investigating. We should compare notes.'},
+    {speaker:'Nova', text:'...yeah. Okay.'},
+    {speaker:'narrator', text:'A girl walks into the hub. The temperature drops 3 degrees. Every fire flickers toward her.'},
+    {speaker:'Marina', text:'I was told this school might understand. My academy does not know what to do with me.'},
+    {speaker:'Marina', text:'I cannot control water. I keep freezing it. My powers are wrong.'},
+    {speaker:'Nova', text:'...wrong powers in the right direction. You would fit in here.'},
+    {speaker:'Marina', text:'The cold patches. I know where they are coming from. They originate underwater.'},
+    {speaker:'narrator', text:'Nova suddenly stops. Looks south-east. Feels something missing.'},
+    {speaker:'Nova', text:"There's something cold. South-east. About 400 meters. I can feel where the heat ISN'T."},
+    {speaker:'narrator', text:'The Sixth Power awakens. Heartfinder gift unlocked.'},
+  ],
+  6: [
+    {speaker:'narrator', text:'The girls research together. Elder Pumice opens the restricted texts.'},
+    {speaker:'Elder Pumice', text:'Ten thousand years ago — five girls. Lava. Blast. Explosion. Smoke. Magma.'},
+    {speaker:'Cinder', text:'We are four. The fifth power is missing from our group.'},
+    {speaker:'narrator', text:'Nova finds Professor Vera\u2019s private notes. They go back to day one.'},
+    {speaker:'Vera (notes)', text:'Day 1. Nova. Lava went wrong direction. She did not panic. She did not apologize.'},
+    {speaker:'Vera (notes)', text:'She just looked at where it went and calculated what she did wrong. That is rare. Watch her.'},
+    {speaker:'Nova', text:'...why didn\u2019t you just tell me?'},
+    {speaker:'Vera', text:'Because you needed to believe it yourself first. Now you have evidence. THAT you can trust.'},
+    {speaker:'Nova', text:'...thank you.'},
+    {speaker:'Vera', text:'You were going to get here anyway. I just cleared some of the path.'},
+    {speaker:'narrator', text:'Trust +50. Scorch joins the investigation uninvited.'},
+    {speaker:'Scorch', text:'You need someone who knows how to plan. You clearly do not. I am coming.'},
+  ],
+  7: [
+    {speaker:'narrator', text:'Nova realizes the headmistress assistant Ash has been hiding her smoke power.'},
+    {speaker:'Ash', text:'Smoke does not seem like much. Compared to lava. Compared to fire.'},
+    {speaker:'Nova', text:'The ancient five needed smoke. Without it they would have failed.'},
+    {speaker:'narrator', text:'Later, Nova notices Scorch\u2019s collar shift. A small locket.'},
+    {speaker:'Nova', text:'Who is in the locket?'},
+    {speaker:'Scorch', text:'...My sister. She got too close to a cold patch three months ago.'},
+    {speaker:'Scorch', text:'She is frozen. In the Frost Scar. If we fail she stays that way.'},
+    {speaker:'narrator', text:'The five are complete. Now Nova knows why Scorch never relaxes.'},
+  ],
+  8: [
+    {speaker:'narrator', text:'They train. It goes terribly and wonderfully.'},
+    {speaker:'narrator', text:'For three seconds the five powers connect perfectly. The cold recedes.'},
+    {speaker:'Director Caldera', text:'...three seconds. Train harder.'},
+    {speaker:'Nova', text:'You were one of them. The original five. You were there.'},
+    {speaker:'Director Caldera', text:'Yes.'},
+    {speaker:'Nova', text:'How are you still here? That was ten thousand years ago.'},
+    {speaker:'Director Caldera', text:'I gave every year of my natural life into the fire. To make sure it would hold.'},
+    {speaker:'Director Caldera', text:'Instead the fire kept me. I have been waiting a very long time. Waiting for the next five. You.'},
+    {speaker:'Nova', text:'Do you want to still be here?'},
+    {speaker:'Director Caldera', text:'I want to see this through. After that I will decide.'},
+  ],
+  9: [
+    {speaker:'narrator', text:'Into the Frost Scar. Beautiful and horrifying — grey wasteland in a world of fire.'},
+    {speaker:'narrator', text:'A Guardian of the Frost rises. The boss battle begins.'},
+    {speaker:'narrator', text:'Mid-fight: Scorch takes a hit meant for Nova. She gets up immediately. Says nothing.'},
+  ],
+  10: [
+    {speaker:'narrator', text:'The five reach the Heart of the Volcano. The core fire is barely an ember.'},
+    {speaker:'narrator', text:'Nova uses Heat Sense to find the exact weak point. She guides each girl to her position.'},
+    {speaker:'Director Caldera', text:'The original five had a guide. We thought the Heartfinder gift was gone.'},
+    {speaker:'Nova', text:'It isn\u2019t gone.'},
+    {speaker:'narrator', text:'They channel their powers. Together. The core reignites.'},
+    {speaker:'narrator', text:'The world heats back. Cold patches dissolve. The Frost Scar heals.'},
+    {speaker:'Director Caldera', text:'Oh. The fire kept me to see this done. It is done now.'},
+    {speaker:'Director Caldera', text:'The academy is yours now. All of you. Teach the ones who come after you.'},
+    {speaker:'narrator', text:'She fades. Warmly. Her portrait on the wall glows once and goes still.'},
+    {speaker:'Scorch', text:'Your left-side control is much better.'},
+    {speaker:'Nova', text:'...I came here to learn control. I learned that too.'},
+    {speaker:'Flare', text:'*sets a rock on fire* ...that one was on purpose.'},
+    {speaker:'narrator', text:'Diary: I am sure enough now. I learned to control it. All of it. You can visit. I want to show you.'},
+  ],
+};
+
+// Library entries unlocked through play
+const libraryEntries = [
+  { id:'origin', title:'THE ORIGINAL FIVE', section:'HISTORY',
+    body:'Ten thousand years ago, five girls saved the volcanic world. Lava. Blast. Explosion. Smoke. Magma. Each gave something. Most gave power and years. One gave more.' },
+  { id:'frost', title:'THE FROST SCAR', section:'HISTORY',
+    body:'A counter-spell, ancient. It feeds on isolated power. Single girls fighting it alone make it stronger. Only unified power can break it.' },
+  { id:'caldera', title:'WHO CALDERA REALLY IS', section:'HISTORY',
+    body:'Director Caldera was the fifth of the original five. She gave every year of her natural life into the core fire. The fire kept her. She has been waiting ever since.' },
+  { id:'soleil', title:'SOLEIL — STUDENT FILE', section:'STUDENT FILES',
+    body:'200 years ago. The best student Elder Pumice ever taught. Failed lava control three times. Investigated a returning cold patch alone. Did not return.' },
+  { id:'sixth', title:'THE HEARTFINDER GIFT', section:'POWER RESEARCH',
+    body:'A sixth power. The ability to sense where heat is missing. The original five had a guide who carried it. It was thought lost. It was waiting.' },
+  { id:'vera', title:"PROF. VERA'S NOTES", section:"VERA'S NOTES",
+    body:"Day 1: Nova. Lava went wrong direction. She did not panic. Day 21: Moved her to caldera-side training. Day 49: She found the cold patch before any faculty. She will be important." },
+  { id:'combos', title:'COMBINATION POWERS', section:'POWER RESEARCH',
+    body:'When two volcanic girls trust each other, their powers can merge. Supernova. Core Pulse. Obsidian Strike. Volcanic Smoke. Tidal Lava. Each unique. Each spectacular.' },
+  { id:'obsidian', title:'OBSIDIAN', section:'POWER RESEARCH',
+    body:'Lava plus cold water equals obsidian. Strongest material in the world. Nova and Marina are the first volcanic-water pair to discover it together.' },
+  { id:'overload', title:'POWER OVERLOAD', section:'POWER RESEARCH',
+    body:'When power exceeds containment, the body releases. Embarrassing. Spectacular. Not harmful when contained well. The mark of a still-growing girl.' },
+];
+
+// Combination definitions
+const COMBINATIONS = {
+  supernova:      { partner:'flare',  req:60, name:'SUPERNOVA',       color:'#ffee44', desc:"Nova's lava + Flare's fire — massive expanding nova burst" },
+  corePulse:      { partner:'ember',  req:60, name:'CORE PULSE',      color:'#ff6622', desc:'Three deep rhythmic pulses of fire — heals frozen things' },
+  obsidianStrike: { partner:'cinder', req:60, name:'OBSIDIAN STRIKE', color:'#aaccff', desc:'Focused obsidian spike that pierces ice barriers' },
+  volcanicSmoke:  { partner:'ash',    req:60, name:'VOLCANIC SMOKE',  color:'#aaaaaa', desc:'Superheated volcanic gas — cover and beauty' },
+  tidalLava:      { partner:'marina', req:60, name:'TIDAL LAVA',      color:'#aaddff', desc:'Lava + cold water = instant obsidian shaped to need' },
+};
+
+// Festival options
+const FESTIVAL_CHOICES = [
+  { id:'sculpture', label:'LAVA SCULPTURE', rep:20, desc:'Precision and artistry. Cinder approves.' },
+  { id:'blast',     label:'BLAST DISPLAY',  rep:25, desc:'Crowd-pleasing accuracy. Flare goes wild.' },
+  { id:'explosion', label:'CONTROLLED BOOM',rep:40, desc:'Risky. May overload. Crowd loves it either way.' },
+  { id:'sixth',     label:'SIXTH POWER',    rep:30, desc:'Show Heat Sense publicly. Caldera watches carefully.' },
+];
+
+// Backstory fragments — collected as Nova progresses
+const BACKSTORY_FRAGMENTS = [
+  '"It happened again. The surge. Same loss of control as before. I will not let it happen again."',
+  '"Yes." (one word, to Ember)',
+  '"Before I came here. Someone I cared about was near me when I lost control."',
+  '"I think I am almost ready to tell you. Almost."',
+  '"I am sure enough now. I learned to control it. All of it. You can visit."',
+];
+
+// === FEATURE 13: AURA STATE ===
+function getAuraState() {
+  const s = save.stats;
+  const avg = (s.control + s.reputation + s.bond) / 3;
+  if (avg < 20) return { name:'unstable',   color:'rgba(255,80,0,0.10)',  rings:0, particles:1 };
+  if (avg < 40) return { name:'awakening',  color:'rgba(255,120,0,0.12)', rings:0, particles:2 };
+  if (avg < 60) return { name:'developing', color:'rgba(255,160,0,0.14)', rings:1, particles:3 };
+  if (avg < 80) return { name:'controlled', color:'rgba(255,200,0,0.16)', rings:2, particles:4 };
+  return            { name:'mastered',   color:'rgba(255,230,150,0.20)',rings:3, particles:6 };
+}
+
+// === FEATURE 6: POWER OVERLOAD ===
+let overload = { active:false, phase:0, timer:0, fill:0, lastDir:0, presses:0, success:false };
+function canTriggerOverload() {
+  const ok = ['training','adventure','dorm','hub'];
+  return ok.includes(gameState) && !overload.active && !save.playingAsAsh;
+}
+function overloadChance() {
+  const c = save.stats.control;
+  if (c < 30) return 0.003;
+  if (c < 60) return 0.0015;
+  if (c < 90) return 0.0005;
+  return 0.0001;
+}
+function checkOverload() {
+  if (canTriggerOverload() && Math.random() < overloadChance()) {
+    overload = { active:true, phase:1, timer:0, fill:0, lastDir:0, presses:0, success:false };
+    save.overloads.total++;
+  }
+}
+function drawOverload() {
+  if (!overload.active) return;
+  overload.timer++;
+  if (overload.phase === 1) {
+    // warning
+    ctx.fillStyle = `rgba(255,80,0,${0.1 + Math.sin(frameCount*0.4)*0.08})`;
+    ctx.fillRect(0,0,W,H);
+    drawGlowText('POWER SURGE!! CONTAIN IT!!', W/2, H/2 - 40, 14, '#ffee44', 'center', 18);
+    if (overload.timer > 60) { overload.phase = 2; overload.timer = 0; }
+  } else if (overload.phase === 2) {
+    // containment challenge
+    overload.fill += 0.7;
+    const cx = W/2, cy = H/2;
+    ctx.save();
+    ctx.strokeStyle = '#ff6600';
+    ctx.shadowBlur = 14; ctx.shadowColor = '#ff8800';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 70, -Math.PI/2, -Math.PI/2 + (overload.fill/100)*Math.PI*2);
+    ctx.stroke();
+    // outer threshold ring
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#ff2222';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 78, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+    drawGlowText('LEFT  RIGHT  LEFT  RIGHT', W/2, cy - 110, 11, '#ffee44', 'center', 12);
+    drawText('alternate to release pressure', W/2, cy + 90, 7, '#ffcc88', 'center');
+
+    if (keysJustPressed['ArrowLeft'] || keysJustPressed['ArrowRight']) {
+      const dir = keysJustPressed['ArrowLeft'] ? -1 : 1;
+      if (dir !== overload.lastDir) {
+        overload.fill = Math.max(0, overload.fill - 12);
+        overload.presses++;
+        overload.lastDir = dir;
+        sfxBlast();
+      } else {
+        overload.fill += 6;
+      }
+    }
+    if (overload.fill >= 100) {
+      overload.phase = 3;
+      overload.timer = 0;
+      overload.success = false;
+      save.overloads.failed++;
+      save.stats.control = clamp(save.stats.control - 5, 0, 100);
+    } else if (overload.presses >= 8) {
+      overload.phase = 3;
+      overload.timer = 0;
+      overload.success = true;
+      save.overloads.contained++;
+      save.stats.control = clamp(save.stats.control + 20, 0, 100);
+      sfxComplete();
+    }
+  } else if (overload.phase === 3) {
+    // resolution
+    const a = Math.max(0, 1 - overload.timer / 80);
+    if (overload.success) {
+      const r = overload.timer * 6;
+      ctx.save();
+      ctx.strokeStyle = '#ffee44';
+      ctx.shadowBlur = 16; ctx.shadowColor = '#ffaa00';
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(W/2, H/2, r, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+      drawGlowText('CONTAINED.', W/2, H/2 - 100, 14, '#ffee44', 'center', 16);
+    } else {
+      // messy
+      const shake = (Math.random() - 0.5) * 6;
+      ctx.translate(shake, shake);
+      for (let i = 0; i < 3; i++) {
+        emberParticle(W/2 + rand(-50,50), H/2 + rand(-50,50), { color:'#ff6600', vx:rand(-3,3), vy:rand(-3,3) });
+      }
+      drawGlowText('OVERLOAD!', W/2, H/2 - 100, 14, '#ff4444', 'center', 16);
+      drawText('"Again. I will do it again."', W/2, H/2 + 100, 8, '#ffcc88', 'center');
+    }
+    if (overload.timer > 80) {
+      overload.active = false;
+      writeSave();
+    }
+  }
+}
+
+// === FEATURE 8: SIXTH POWER / HEAT SENSE ===
+let heatSense = false;
+function toggleHeatSense() {
+  if (!save.sixthPower.unlocked) return;
+  heatSense = !heatSense;
+  sfxClick();
+}
+function drawHeatSenseOverlay() {
+  if (!heatSense) return;
+  // tint overlay
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, 'rgba(0,40,80,0.5)');
+  g.addColorStop(1, 'rgba(255,140,0,0.4)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  // a few cold spots
+  for (let i = 0; i < 3; i++) {
+    const x = 100 + i * 200 + Math.sin(frameCount*0.02 + i)*10;
+    const y = 200 + Math.cos(frameCount*0.03 + i)*15;
+    const grd = ctx.createRadialGradient(x,y,0,x,y,40);
+    grd.addColorStop(0, 'rgba(0,30,80,0.7)');
+    grd.addColorStop(1, 'rgba(0,30,80,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x-40,y-40,80,80);
+  }
+  drawGlowText('HEAT SENSE', 10, 60, 8, '#aaccff', 'left', 8);
+}
+
+// === LIBRARY UNLOCK NOTIFIER ===
+let libraryToast = { text:'', timer:0 };
+function unlockLibraryEntry(id) {
+  if (!save.library.entries.includes(id)) {
+    save.library.entries.push(id);
+    const e = libraryEntries.find(x => x.id === id);
+    if (e) {
+      libraryToast.text = 'NEW LIBRARY ENTRY: ' + e.title;
+      libraryToast.timer = 240;
+    }
+  }
+}
+function drawLibraryToast() {
+  if (libraryToast.timer <= 0) return;
+  libraryToast.timer--;
+  const a = Math.min(1, libraryToast.timer / 60);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(W/2 - 200, 60, 400, 30);
+  ctx.strokeStyle = '#ffaa44';
+  ctx.shadowBlur = 10; ctx.shadowColor = '#ff8800';
+  ctx.strokeRect(W/2 - 200, 60, 400, 30);
+  ctx.fillStyle = '#ffee44';
+  ctx.font = '7px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(libraryToast.text, W/2, 78);
+  ctx.restore();
+}
+
+// === COMBINATION UNLOCK CHECK ===
+function checkCombinationUnlocks() {
+  for (const k in COMBINATIONS) {
+    const c = COMBINATIONS[k];
+    if (!save.combinations[k] && (save.friendships[c.partner] || 0) >= c.req) {
+      save.combinations[k] = true;
+    }
+  }
+}
+
+// === FEATURE 11: DETENTION CHECK ===
+function recordClassResult(passed) {
+  if (passed) save.consecutiveClassFailures = 0;
+  else save.consecutiveClassFailures++;
+  if (save.consecutiveClassFailures >= 3) {
+    save.consecutiveClassFailures = 0;
+    setTimeout(() => { gameState = 'detention'; resetSubstate(); }, 0);
+  }
+}
+
+function resetSubstateStory() {
+  sub.lineIdx = 0;
+  sub.charIdx = 0;
+  sub.chapter = sub.chapterPlay || save.currentChapter;
+  sub.lines = storyChapters[sub.chapter] || [{speaker:'narrator', text:'(no story here)'}];
+}
+
+function drawStory() {
+  drawAcademyHallBg();
+  drawGlowText('CHAPTER ' + sub.chapter, W/2, 16, 12, '#ffaa00', 'center');
+
+  // characters
+  drawNova(W/2 - 200, H - 180, 100);
+  // pick relevant other character
+  const line = sub.lines[sub.lineIdx];
+  const rawSpeaker = line ? line.speaker.toLowerCase() : '';
+  // map full speaker labels to a known palette
+  let speaker = '';
+  if (rawSpeaker.includes('flare')) speaker = 'flare';
+  else if (rawSpeaker.includes('ember')) speaker = 'ember';
+  else if (rawSpeaker.includes('cinder')) speaker = 'cinder';
+  else if (rawSpeaker === 'ash') speaker = 'ash';
+  else if (rawSpeaker.includes('marina')) speaker = 'marina';
+  else if (rawSpeaker.includes('caldera')) speaker = 'caldera';
+  else if (rawSpeaker.includes('scorch')) speaker = 'scorch';
+  else if (rawSpeaker.includes('vera')) speaker = 'vera';
+  else if (rawSpeaker.includes('soleil')) speaker = 'soleil';
+  else if (rawSpeaker.includes('pumice')) speaker = 'pumice';
+  if (speaker && CHARACTER_PALETTES[speaker]) {
+    drawClassmate(speaker, W/2 + 200, H - 180, 100);
+  }
+
+  // text box
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(40, H - 170, W - 80, 110);
+  ctx.strokeStyle = '#ff6600';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, H - 170, W - 80, 110);
+  ctx.shadowBlur = 0;
+
+  if (line) {
+    if (line.speaker !== 'narrator') {
+      drawText(line.speaker.toUpperCase(), 56, H - 162, 8, '#ffee44');
+    }
+    sub.charIdx = Math.min(sub.charIdx + 0.7, line.text.length);
+    const shown = line.text.substring(0, Math.floor(sub.charIdx));
+    ctx.fillStyle = line.speaker === 'narrator' ? '#ccaa88' : '#ffcc88';
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    wrapText(shown, 56, H - 145, W - 120, 13);
+  }
+
+  drawText('SPACE: NEXT', W - 100, H - 78, 6, '#aa8855');
+
+  if (keysJustPressed[' '] || mouseClicked) {
+    if (sub.charIdx < line.text.length) {
+      sub.charIdx = line.text.length;
+    } else {
+      sub.lineIdx++;
+      sub.charIdx = 0;
+      if (sub.lineIdx >= sub.lines.length) {
+        // chapter complete
+        if (!save.chaptersCompleted.includes(sub.chapter)) {
+          save.chaptersCompleted.push(sub.chapter);
+          save.gems += 20;
+          if (sub.chapter === save.currentChapter && save.currentChapter < 10) {
+            save.currentChapter++;
+          }
+          // Feature integrations: unlock library entries and feature flags by chapter
+          if (sub.chapter === 1) { unlockLibraryEntry('origin'); save.novaBackstory.fragmentsFound = 1; }
+          if (sub.chapter === 3) { save.soleil.met = true; unlockLibraryEntry('soleil'); save.novaBackstory.fragmentsFound = 2; }
+          if (sub.chapter === 4) { save.friendships.ember = Math.max(60, save.friendships.ember || 0); save.novaBackstory.fragmentsFound = 3; }
+          if (sub.chapter === 5) {
+            save.marina.arrived = true;
+            save.sixthPower.unlocked = true;
+            save.friendships.marina = Math.max(60, save.friendships.marina || 0);
+            unlockLibraryEntry('sixth');
+          }
+          if (sub.chapter === 6) {
+            save.vera.notesFound = true; save.vera.revelationComplete = true;
+            save.stats.trust = (save.stats.trust || 0) + 50;
+            save.friendships.scorch = Math.max(40, save.friendships.scorch || 0);
+            unlockLibraryEntry('vera'); unlockLibraryEntry('frost');
+            save.novaBackstory.fragmentsFound = 4;
+          }
+          if (sub.chapter === 7) {
+            save.scorch.locketSeen = true;
+            save.friendships.scorch = Math.max(60, save.friendships.scorch || 0);
+            save.friendships.ash = Math.max(60, save.friendships.ash || 0);
+            save.friendships.cinder = Math.max(60, save.friendships.cinder || 0);
+            save.friendships.flare = Math.max(60, save.friendships.flare || 0);
+          }
+          if (sub.chapter === 8) {
+            save.calderaSecret.revealed = true;
+            unlockLibraryEntry('caldera'); unlockLibraryEntry('combos');
+          }
+          if (sub.chapter === 9) { save.scorch.sisterFound = true; }
+          if (sub.chapter === 10) {
+            save.calderaSecret.finalSceneWitnessed = true;
+            save.soleil.released = true;
+            save.scorch.finalChapterBond = true;
+            save.novaBackstory.fragmentsFound = 5;
+            save.novaBackstory.fullyRevealed = true;
+            save.ashUnlocked = true;
+            unlockLibraryEntry('obsidian'); unlockLibraryEntry('overload');
+          }
+          checkCombinationUnlocks();
+        }
+        if (sub.chapter === 9) {
+          gameState = 'boss';
+          resetSubstateBoss();
+          return;
+        }
+        if (sub.chapter === 10) {
+          gameState = 'ending';
+          sub.endTimer = 0;
+          return;
+        }
+        writeSave();
+        gameState = 'adventure';
+      }
+    }
+  }
+  if (keysJustPressed['Escape']) gameState = 'adventure';
+}
+
+// === BOSS ===
+function resetSubstateBoss() {
+  sub.bossHP = 100;
+  sub.phase = 0;
+  sub.sequence = [];
+  sub.seqIdx = 0;
+  sub.flashKey = -1;
+  sub.flashTimer = 0;
+  sub.holding = 0;
+  sub.bossDone = false;
+  sub.lit = -1;
+  sub.litTime = 0;
+  sub.expecting = -1;
+  sub.bossMessage = '';
+}
+
+function drawBoss() {
+  // dark cold background
+  ctx.fillStyle = '#080a18';
+  ctx.fillRect(0,0,W,H);
+  // ice particles
+  if (frameCount % 4 === 0) {
+    bgEmbers.length && (() => {})();
+  }
+  // guardian
+  ctx.save();
+  ctx.translate(W/2, 180);
+  ctx.fillStyle = '#223344';
+  ctx.shadowBlur = 20; ctx.shadowColor = '#88aaff';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 100, 80, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#aaccff';
+  ctx.beginPath();
+  ctx.arc(-25, -10, 8, 0, Math.PI*2);
+  ctx.arc(25, -10, 8, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  drawGlowText('GUARDIAN OF THE FROST', W/2, 40, 12, '#aaccff', 'center', 14);
+
+  // HP bar
+  ctx.fillStyle = '#220500';
+  ctx.fillRect(W/2 - 150, 18, 300, 12);
+  ctx.fillStyle = '#88aaff';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#aaccff';
+  ctx.fillRect(W/2 - 150, 18, 300 * sub.bossHP/100, 12);
+  ctx.shadowBlur = 0;
+
+  // 5 power channels
+  const channelKeys = ['1','2','3','4','5'];
+  const channelColors = ['#ff6600','#ffaa00','#ff4400','#cc6600','#888888'];
+  const channelLabels = ['LAVA','BLAST','EXPLODE','MAGMA','SMOKE'];
+  for (let i = 0; i < 5; i++) {
+    const cx = 80 + i * 130;
+    const cy = H - 130;
+    const isExpected = sub.expecting === i;
+    ctx.save();
+    ctx.fillStyle = isExpected ? channelColors[i] : '#222222';
+    ctx.shadowBlur = isExpected ? 18 : 4;
+    ctx.shadowColor = channelColors[i];
+    ctx.beginPath();
+    ctx.arc(cx, cy, 36, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    drawText(channelKeys[i], cx, cy - 5, 14, '#ffffff', 'center');
+    drawText(channelLabels[i], cx, cy + 45, 6, '#ffcc88', 'center');
+  }
+
+  // game logic
+  if (!sub.bossDone) {
+    if (sub.phase < 3) {
+      // pattern phase
+      if (sub.expecting < 0 && sub.litTime <= 0) {
+        sub.expecting = Math.floor(rand(0,5));
+        sub.litTime = 90;
+      }
+      if (sub.litTime > 0) sub.litTime--;
+      for (let i = 0; i < 5; i++) {
+        if (keysJustPressed[String(i+1)]) {
+          if (i === sub.expecting) {
+            sub.bossHP -= 8;
+            sub.expecting = -1;
+            sub.litTime = 0;
+            sub.bossMessage = 'HIT!';
+            sfxBlast();
+          } else {
+            sub.bossHP += 4;
+            sub.expecting = -1;
+            sub.litTime = 0;
+            sub.bossMessage = 'WRONG!';
+          }
+        }
+      }
+      if (sub.litTime === 0 && sub.expecting >= 0) {
+        sub.expecting = -1;
+        sub.bossMessage = 'TOO SLOW';
+      }
+      if (sub.bossHP <= 30) sub.phase = 3;
+    } else {
+      // final hold phase
+      drawGlowText('HOLD SPACE TO CHANNEL ALL POWERS', W/2, 80, 9, '#ffee44', 'center');
+      if (keys[' ']) {
+        sub.holding++;
+        sub.bossHP -= 0.5;
+        if (frameCount % 3 === 0) {
+          for (let i = 0; i < 5; i++) {
+            const cx = 80 + i * 130;
+            emberParticle(cx, H-130, { color: channelColors[i], vy: -3 });
+          }
+        }
+      } else {
+        sub.holding = Math.max(0, sub.holding - 2);
+      }
+      // hold bar
+      ctx.fillStyle = '#220500';
+      ctx.fillRect(W/2 - 100, 100, 200, 10);
+      ctx.fillStyle = '#ffee44';
+      ctx.shadowBlur = 10; ctx.shadowColor = '#ffaa00';
+      ctx.fillRect(W/2 - 100, 100, sub.holding/300 * 200, 10);
+      ctx.shadowBlur = 0;
+      if (sub.bossHP <= 0) sub.bossDone = true;
+    }
+  }
+
+  drawText(sub.bossMessage, W/2, H - 60, 9, '#ffee44', 'center');
+
+  if (sub.bossDone) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.strokeStyle = '#ffee44'; ctx.shadowBlur = 14; ctx.shadowColor = '#ffaa00';
+    ctx.strokeRect(W/2 - 200, H/2 - 60, 400, 120);
+    ctx.shadowBlur = 0;
+    drawGlowText('GUARDIAN DEFEATED', W/2, H/2 - 40, 13, '#ffee44', 'center');
+    if (btn(W/2 - 60, H/2 + 10, 120, 30, 'CONTINUE')) {
+      if (!save.chaptersCompleted.includes(9)) save.chaptersCompleted.push(9);
+      if (save.currentChapter === 9) save.currentChapter = 10;
+      save.gems += 50;
+      writeSave();
+      gameState = 'adventure';
+    }
+  }
+  if (keysJustPressed['Escape']) gameState = 'adventure';
+}
+
+// === ENDING ===
+function drawEnding() {
+  drawVolcanoNightBg();
+  sub.endTimer = (sub.endTimer || 0) + 1;
+  drawGlowText('THE WORLD HEATS BACK', W/2, 60, 14, '#ffaa00', 'center', 16);
+  // five silhouettes
+  const names = ['nova','ember','cinder','flare','ash'];
+  for (let i = 0; i < 5; i++) {
+    const x = 100 + i * 120;
+    if (i === 0) drawNova(x, H - 130, 80);
+    else drawClassmate(names[i], x, H - 130, 80);
+  }
+  if (sub.endTimer > 180) {
+    drawGlowText('"I came here to learn control."', W/2, 200, 9, '#ffcc88', 'center');
+    drawGlowText('"I learned that too."', W/2, 220, 9, '#ffcc88', 'center');
+  }
+  if (sub.endTimer > 300) {
+    drawGlowText('— THE END —', W/2, 260, 12, '#ffee44', 'center');
+    if (btn(W/2 - 80, H - 50, 160, 30, 'BACK TO TITLE')) {
+      gameState = 'title';
+    }
+  }
+}
+
+// === DORM ===
+function drawDorm() {
+  // walls
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, '#0d0508');
+  g.addColorStop(1, '#1a0a00');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+  // wall cracks
+  ctx.strokeStyle = `rgba(255,120,0,${0.4 + Math.sin(frameCount*0.04)*0.2})`;
+  ctx.shadowBlur = 8; ctx.shadowColor = '#ff8800';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 60 + i * 40);
+    for (let x = 0; x < W; x += 40) {
+      ctx.lineTo(x, 60 + i * 40 + Math.sin(x*0.02 + i)*5);
+    }
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // floor (obsidian)
+  ctx.fillStyle = '#0a0500';
+  ctx.fillRect(0, H - 80, W, 80);
+
+  // window
+  ctx.fillStyle = '#220000';
+  ctx.fillRect(40, 60, 120, 100);
+  ctx.strokeStyle = '#553322';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 60, 120, 100);
+  // lava view through window
+  const wg = ctx.createLinearGradient(40, 60, 40, 160);
+  wg.addColorStop(0, '#220000');
+  wg.addColorStop(0.6, '#661100');
+  wg.addColorStop(1, '#cc4400');
+  ctx.fillStyle = wg;
+  ctx.fillRect(45, 65, 110, 90);
+
+  // lava lamp
+  ctx.fillStyle = '#220500';
+  ctx.fillRect(200, 100, 36, 110);
+  ctx.fillStyle = 'rgba(255,150,0,0.5)';
+  ctx.fillRect(204, 104, 28, 102);
+  for (let i = 0; i < 3; i++) {
+    const by = 200 + Math.sin(frameCount*0.02 + i*2) * 60;
+    ctx.fillStyle = '#ff6600';
+    ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+    ctx.beginPath();
+    ctx.arc(218, by, 8, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // bed
+  ctx.fillStyle = '#0a0500';
+  ctx.fillRect(280, 320, 200, 80);
+  ctx.fillStyle = '#440000';
+  ctx.fillRect(290, 290, 180, 40);
+  ctx.fillStyle = '#220000';
+  ctx.fillRect(290, 280, 50, 30);
+  // ember nightlight
+  ctx.fillStyle = '#ffaa00';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+  ctx.beginPath();
+  ctx.arc(490, 310, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // desk
+  ctx.fillStyle = '#1a0a00';
+  ctx.fillRect(540, 280, 120, 60);
+  ctx.fillRect(545, 340, 8, 60);
+  ctx.fillRect(652, 340, 8, 60);
+  // jar fire
+  ctx.fillStyle = 'rgba(255,200,0,0.6)';
+  ctx.shadowBlur = 14; ctx.shadowColor = '#ff8800';
+  ctx.beginPath();
+  ctx.arc(620, 268, 8, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // corkboard
+  ctx.fillStyle = '#221008';
+  ctx.fillRect(540, 80, 130, 90);
+  ctx.strokeStyle = '#553322';
+  ctx.strokeRect(540, 80, 130, 90);
+  drawText('FRIENDS', 605, 88, 6, '#ffcc88', 'center');
+  const friends = ['EMBER','CINDER','FLARE','ASH'];
+  const friendKeys = ['ember','cinder','flare','ash'];
+  for (let i = 0; i < 4; i++) {
+    drawText(friends[i] + ' ' + (save.friendships[friendKeys[i]] || 0), 605, 105 + i * 14, 5, '#ffaa44', 'center');
+  }
+
+  // bookshelf
+  ctx.fillStyle = '#0a0500';
+  ctx.fillRect(200, 240, 80, 60);
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = ['#ff6600','#cc2200','#ffaa00','#660088','#cc6600'][i];
+    ctx.shadowBlur = 4; ctx.shadowColor = '#ff6600';
+    ctx.fillRect(206 + i * 14, 246, 10, 50);
+  }
+  ctx.shadowBlur = 0;
+
+  // boots near door
+  ctx.fillStyle = '#0a0300';
+  ctx.fillRect(120, H - 60, 20, 30);
+  ctx.fillRect(150, H - 55, 20, 28);
+
+  // Nova standing
+  drawNova(420, H - 110, 80);
+
+  drawGlowText("NOVA'S DORM", W/2, 14, 12, '#ffaa00', 'center', 12);
+
+  // interactions
+  if (mouseClicked) {
+    if (mouseX > 280 && mouseX < 480 && mouseY > 290 && mouseY < 400) {
+      // bed
+      save.stats.control = clamp(save.stats.control + 5, 0, 100);
+      save.stats.bond = clamp(save.stats.bond + 2, 0, 100);
+      sub.dialog = '"Resting helps. The cracks calm down when I sleep."';
+      writeSave();
+    } else if (mouseX > 540 && mouseX < 660 && mouseY > 280 && mouseY < 340) {
+      sub.dialog = '"My class notes. Lava control. Theory. So much to learn."';
+    } else if (mouseX > 40 && mouseX < 160 && mouseY > 60 && mouseY < 160) {
+      sub.dialog = '"The lava flows are quieter than yesterday. That worries me."';
+    } else if (mouseX > 540 && mouseX < 670 && mouseY > 80 && mouseY < 170) {
+      sub.dialog = '"My friends. We are going to save this world. Together."';
+    }
+  }
+
+  if (sub.dialog) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(40, H - 70, W - 80, 50);
+    ctx.strokeStyle = '#ff6600';
+    ctx.strokeRect(40, H - 70, W - 80, 50);
+    ctx.fillStyle = '#ffcc88';
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    wrapText(sub.dialog, 56, H - 56, W - 120, 12);
+  }
+
+  if (btn(W - 120, 20, 100, 30, 'BACK')) gameState = 'hub';
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+// === FEATURE 9: LIBRARY ===
+function drawLibrary() {
+  drawAcademyHallBg();
+  drawGlowText('THE LIBRARY', W/2, 16, 14, '#ffaa00', 'center', 14);
+
+  if (sub.entryIdx == null) sub.entryIdx = -1;
+
+  // list view
+  if (sub.entryIdx === -1) {
+    drawText('UNLOCKED ENTRIES', W/2, 50, 9, '#ffcc88', 'center');
+    const unlocked = libraryEntries.filter(e => save.library.entries.includes(e.id));
+    if (unlocked.length === 0) {
+      drawText('(none yet — play through the story to unlock entries)', W/2, 200, 7, '#cc8844', 'center');
+    } else {
+      for (let i = 0; i < unlocked.length; i++) {
+        const e = unlocked[i];
+        const x = 50 + (i % 2) * 310, y = 90 + Math.floor(i / 2) * 60;
+        if (btn(x, y, 290, 50, '')) { sub.entryIdx = i; sub.charProg = 0; }
+        drawText(e.section, x + 10, y + 8, 5, '#aa6633');
+        drawGlowText(e.title, x + 10, y + 22, 8, '#ffaa44', 'left', 6);
+      }
+    }
+  } else {
+    const unlocked = libraryEntries.filter(e => save.library.entries.includes(e.id));
+    const e = unlocked[sub.entryIdx];
+    if (e) {
+      // illustrated header
+      ctx.fillStyle = 'rgba(60,15,0,0.6)';
+      ctx.fillRect(40, 60, W-80, 60);
+      ctx.strokeStyle = '#ff6600';
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(40, 60, W-80, 60);
+      ctx.shadowBlur = 0;
+      drawGlowText(e.title, W/2, 78, 13, '#ffee44', 'center', 12);
+      drawText(e.section, W/2, 102, 6, '#ffcc88', 'center');
+      // body — typewriter
+      sub.charProg = Math.min((sub.charProg||0) + 0.8, e.body.length);
+      const shown = e.body.substring(0, Math.floor(sub.charProg));
+      ctx.fillStyle = '#ffcc88';
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.textAlign = 'left';
+      wrapText(shown, 60, 150, W - 120, 14);
+    }
+    if (btn(W/2 - 80, H - 60, 160, 30, 'BACK TO LIST')) { sub.entryIdx = -1; }
+  }
+
+  if (sub.entryIdx === -1 && btn(20, H - 60, 100, 30, 'EXIT')) gameState = 'hub';
+  if (keysJustPressed['Escape']) {
+    if (sub.entryIdx >= 0) sub.entryIdx = -1;
+    else gameState = 'hub';
+  }
+}
+
+// === FEATURE 7: COMBINATIONS UI ===
+function drawCombinations() {
+  drawAcademyHallBg();
+  drawGlowText('POWER COMBINATIONS', W/2, 16, 12, '#ffaa00', 'center', 14);
+  checkCombinationUnlocks();
+  let i = 0;
+  for (const k in COMBINATIONS) {
+    const c = COMBINATIONS[k];
+    const unlocked = save.combinations[k];
+    const fr = save.friendships[c.partner] || 0;
+    const x = 30 + (i % 2) * 340, y = 60 + Math.floor(i/2) * 95;
+    ctx.save();
+    ctx.fillStyle = unlocked ? 'rgba(60,30,0,0.8)' : 'rgba(20,10,5,0.7)';
+    ctx.fillRect(x, y, 320, 85);
+    ctx.strokeStyle = unlocked ? c.color : '#553322';
+    ctx.shadowBlur = unlocked ? 12 : 4;
+    ctx.shadowColor = c.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, 320, 85);
+    ctx.restore();
+    drawGlowText(c.name, x + 10, y + 10, 9, unlocked ? c.color : '#664433', 'left', unlocked ? 8 : 0);
+    drawText('+ ' + c.partner.toUpperCase(), x + 10, y + 28, 6, '#ffcc88');
+    ctx.fillStyle = unlocked ? '#ffcc88' : '#664433';
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'left';
+    wrapText(c.desc, x + 10, y + 42, 300, 10);
+    if (!unlocked) {
+      drawText('FRIENDSHIP ' + fr + '/' + c.req, x + 200, y + 70, 5, '#aa6633');
+    } else {
+      drawText('UNLOCKED', x + 250, y + 70, 6, '#ffee44');
+    }
+    i++;
+  }
+  if (btn(20, H - 50, 120, 30, 'BACK')) gameState = 'hub';
+  if (keysJustPressed['Escape']) gameState = 'hub';
+  // boost friendships button (use bond stat)
+  drawText('Bond with classmates rises through stories.', W/2, H - 40, 6, '#cc8844', 'center');
+}
+
+// === FEATURE 10: FESTIVAL ===
+function drawFestival() {
+  if (sub.choiceMade == null) sub.choiceMade = save.festival.choiceMade;
+  drawAcademyHallBg();
+  // floating lanterns
+  for (let i = 0; i < 12; i++) {
+    const lx = 50 + i * 50;
+    const ly = 80 + Math.sin(frameCount*0.03 + i)*10;
+    ctx.save();
+    ctx.shadowBlur = 14; ctx.shadowColor = '#ffaa00';
+    ctx.fillStyle = ['#ff6600','#ffaa00','#ff4400'][i%3];
+    ctx.beginPath();
+    ctx.arc(lx, ly, 6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  drawGlowText('THE ACADEMY FESTIVAL', W/2, 16, 12, '#ffaa00', 'center', 14);
+
+  if (!sub.choiceMade) {
+    drawText('Plan your demonstration:', W/2, 130, 8, '#ffcc88', 'center');
+    for (let i = 0; i < FESTIVAL_CHOICES.length; i++) {
+      const ch = FESTIVAL_CHOICES[i];
+      const x = 60 + (i%2)*310, y = 160 + Math.floor(i/2)*80;
+      if (btn(x, y, 280, 65, '')) {
+        sub.choiceMade = ch.id;
+        save.stats.reputation = clamp(save.stats.reputation + ch.rep, 0, 100);
+        save.festival.completed = true;
+        save.festival.choiceMade = ch.id;
+        if (ch.id === 'sixth') {
+          save.sixthPower.unlocked = true;
+          unlockLibraryEntry('sixth');
+        }
+        sfxComplete();
+        writeSave();
+      }
+      drawGlowText(ch.label, x + 140, y + 10, 9, '#ffaa00', 'center', 8);
+      ctx.font = '6px "Press Start 2P", monospace';
+      ctx.fillStyle = '#ffcc88';
+      ctx.textAlign = 'center';
+      wrapText(ch.desc, x + 140, y + 30, 260, 10);
+      drawText('REP +' + ch.rep, x + 140, y + 52, 6, '#ffee44', 'center');
+    }
+  } else {
+    drawGlowText('A peaceful night.', W/2, 130, 12, '#ffee44', 'center', 14);
+    ctx.fillStyle = '#ffcc88';
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    wrapText('Five girls and SCORCH end up on the academy roof watching the last lanterns drift away. "...this is nice." — Flare. Nobody disagrees.', W/2, 170, W - 120, 14);
+    drawText('REPUTATION + ' + (FESTIVAL_CHOICES.find(c=>c.id===sub.choiceMade).rep), W/2, 280, 8, '#ffee44', 'center');
+    if (btn(W/2 - 80, H - 80, 160, 32, 'BACK TO HUB')) gameState = 'hub';
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+// === FEATURE 11: DETENTION ===
+function drawDetention() {
+  drawAcademyHallBg();
+  drawGlowText('DETENTION WITH ELDER PUMICE', W/2, 16, 11, '#ffaa00', 'center', 12);
+  drawClassmate('pumice', W/2 - 150, H - 180, 100);
+  drawNova(W/2 + 150, H - 180, 80);
+
+  if (!sub.detLines) {
+    sub.detLines = [
+      {speaker:'Elder Pumice', text:'You keep failing the same way. Do you know what that means?'},
+      {speaker:'Nova', text:'...that I am bad at it?'},
+      {speaker:'Elder Pumice', text:'No. It means you have decided how it should work and you are forcing the power.'},
+      {speaker:'Elder Pumice', text:'The power has its own nature. You are fighting it.'},
+      {speaker:'Elder Pumice', text:'Your control protects others. That is not a punishment. That is a calling.'},
+      {speaker:'narrator', text:'CONTROL +30. Trust +5. Detention turns out to be the best lesson.'},
+    ];
+    sub.detIdx = 0;
+    sub.detChar = 0;
+  }
+  const line = sub.detLines[sub.detIdx];
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(40, H - 110, W - 80, 70);
+  ctx.strokeStyle = '#ff6600';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff8800';
+  ctx.strokeRect(40, H - 110, W - 80, 70);
+  ctx.shadowBlur = 0;
+  drawText(line.speaker.toUpperCase(), 56, H - 102, 7, '#ffee44');
+  sub.detChar = Math.min(sub.detChar + 0.7, line.text.length);
+  ctx.fillStyle = '#ffcc88';
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'left';
+  wrapText(line.text.substring(0, Math.floor(sub.detChar)), 56, H - 88, W - 120, 12);
+
+  if (mouseClicked || keysJustPressed[' ']) {
+    if (sub.detChar < line.text.length) sub.detChar = line.text.length;
+    else {
+      sub.detIdx++;
+      sub.detChar = 0;
+      if (sub.detIdx >= sub.detLines.length) {
+        save.stats.control = clamp(save.stats.control + 30, 0, 100);
+        save.stats.trust = (save.stats.trust || 0) + 5;
+        save.detention.timesAttended++;
+        writeSave();
+        gameState = 'hub';
+      }
+    }
+  }
+}
+
+// === FEATURE 12: EXAM WEEK ===
+function drawExamWeek() {
+  drawAcademyHallBg();
+  drawGlowText('EXAM WEEK', W/2, 16, 14, '#ffaa00', 'center', 14);
+
+  if (!sub.examPhase) sub.examPhase = 'intro';
+
+  if (sub.examPhase === 'intro') {
+    drawText('Three days. Three challenges.', W/2, 100, 9, '#ffcc88', 'center');
+    drawText('Day 1 — Practical', W/2, 140, 8, '#ffaa44', 'center');
+    drawText('Day 2 — Combination', W/2, 168, 8, '#ffaa44', 'center');
+    drawText('Day 3 — Final', W/2, 196, 8, '#ffaa44', 'center');
+    drawText('Your stats determine difficulty.', W/2, 240, 7, '#ffcc88', 'center');
+    if (btn(W/2 - 100, 280, 200, 40, 'BEGIN EXAMS')) {
+      sub.examPhase = 'taking';
+      sub.examScore = 0;
+    }
+  } else if (sub.examPhase === 'taking') {
+    drawText('Computing results from your stats...', W/2, 180, 8, '#ffcc88', 'center');
+    sub.examTimer = (sub.examTimer || 0) + 1;
+    if (sub.examTimer > 60) {
+      const s = save.stats;
+      const score = Math.floor((s.control + s.reputation + s.bond) / 3 + rand(-5, 15));
+      sub.examScore = clamp(score, 0, 100);
+      sub.examPhase = 'results';
+    }
+  } else if (sub.examPhase === 'results') {
+    let grade = 'PASS';
+    let rep = 10;
+    if (sub.examScore >= 90) { grade = 'DISTINCTION'; rep = 40; }
+    else if (sub.examScore >= 70) { grade = 'PASS WITH MERIT'; rep = 25; }
+    else if (sub.examScore < 50) { grade = 'SUPPLEMENTARY'; rep = 0; }
+    drawGlowText(grade, W/2, 130, 18, '#ffee44', 'center', 18);
+    drawText('SCORE: ' + sub.examScore, W/2, 180, 12, '#ffcc88', 'center');
+    drawText('REPUTATION + ' + rep, W/2, 220, 9, '#ffaa44', 'center');
+    // beat scorch?
+    if (sub.examScore >= 90) {
+      drawText("SCORCH gives Nova a single nod.", W/2, 260, 7, '#ffcc88', 'center');
+      save.examWeeks.beatScorch = true;
+    }
+    if (!sub.examLogged) {
+      sub.examLogged = true;
+      save.stats.reputation = clamp(save.stats.reputation + rep, 0, 100);
+      save.examWeeks.completed++;
+      if (sub.examScore > save.examWeeks.highestScore) save.examWeeks.highestScore = sub.examScore;
+      writeSave();
+    }
+    if (btn(W/2 - 80, H - 80, 160, 32, 'CONTINUE')) gameState = 'hub';
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+// === FEATURE 1: SCORCH EPILOGUE ===
+function drawScorchEpilogue() {
+  drawAcademyHallBg();
+  drawGlowText('SCORCH', W/2, 16, 14, '#cc0000', 'center', 14);
+  drawClassmate('scorch', W/2 - 120, H - 170, 100);
+  // sister silhouette
+  ctx.save();
+  ctx.translate(W/2 + 120, H - 170);
+  ctx.fillStyle = '#3a1a08';
+  ctx.beginPath(); ctx.ellipse(0, -42, 16, 21, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#cc6600';
+  ctx.fillRect(-20, -22, 40, 40);
+  ctx.shadowBlur = 8; ctx.shadowColor = '#ffaa00';
+  ctx.fillStyle = '#ffaa00';
+  ctx.beginPath(); ctx.arc(-5, -42, 1.5, 0, Math.PI*2); ctx.arc(5, -42, 1.5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  if (!sub.epLines) {
+    sub.epLines = [
+      {speaker:'narrator', text:'After the world is saved. Scorch visits her sister, now unfrozen.'},
+      {speaker:'Sister', text:'You look tired.'},
+      {speaker:'Scorch', text:'...yes.'},
+      {speaker:'Sister', text:'Did you make any friends?'},
+      {speaker:'Scorch', text:'...I think so. Maybe. Possibly. It is unclear.'},
+      {speaker:'narrator', text:'The locket closes. Scorch almost smiles.'},
+    ];
+    sub.epIdx = 0; sub.epChar = 0;
+  }
+  const line = sub.epLines[sub.epIdx];
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(40, H - 110, W - 80, 70);
+  ctx.strokeStyle = '#cc0000';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ff2222';
+  ctx.strokeRect(40, H - 110, W - 80, 70);
+  ctx.shadowBlur = 0;
+  drawText(line.speaker.toUpperCase(), 56, H - 102, 7, '#ffaaaa');
+  sub.epChar = Math.min(sub.epChar + 0.7, line.text.length);
+  ctx.fillStyle = '#ffcc88';
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'left';
+  wrapText(line.text.substring(0, Math.floor(sub.epChar)), 56, H - 88, W - 120, 12);
+
+  if (mouseClicked || keysJustPressed[' ']) {
+    if (sub.epChar < line.text.length) sub.epChar = line.text.length;
+    else {
+      sub.epIdx++;
+      sub.epChar = 0;
+      if (sub.epIdx >= sub.epLines.length) gameState = 'hub';
+    }
+  }
+}
+
+// === FEATURE 15: ASH INTRO (post-game) ===
+function drawAshIntro() {
+  drawAcademyHallBg();
+  drawGlowText('TWENTY YEARS LATER', W/2, 30, 12, '#ffaa00', 'center', 12);
+  drawAshDaughter(W/2, H - 140, 100);
+
+  if (!sub.ashLines) {
+    sub.ashLines = [
+      {speaker:'narrator', text:'A girl walks through the academy entrance for the first time.'},
+      {speaker:'Ash', text:"I'm not here to be my mother. I'm here to be me."},
+      {speaker:'Nova (older)', text:"I'm sending you to school to learn. The curse can wait."},
+      {speaker:'Ash', text:'Can it though.'},
+      {speaker:'Nova (older)', text:'...no. But learn first anyway.'},
+      {speaker:'narrator', text:'Ash carries two crack colors — orange-gold and silver-blue. Inherited from two mothers.'},
+      {speaker:'narrator', text:"Nova said: pay attention to what only YOU know. That is what will matter."},
+      {speaker:'Ash', text:'First day. Everyone keeps looking at my cracks. Mom said: let them wonder.'},
+    ];
+    sub.ashIdx = 0; sub.ashChar = 0;
+  }
+  const line = sub.ashLines[sub.ashIdx];
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(40, H - 110, W - 80, 70);
+  ctx.strokeStyle = '#ffaa44';
+  ctx.shadowBlur = 12; ctx.shadowColor = '#ffaa00';
+  ctx.strokeRect(40, H - 110, W - 80, 70);
+  ctx.shadowBlur = 0;
+  drawText(line.speaker.toUpperCase(), 56, H - 102, 7, '#ffee88');
+  sub.ashChar = Math.min(sub.ashChar + 0.7, line.text.length);
+  ctx.fillStyle = '#ffcc88';
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'left';
+  wrapText(line.text.substring(0, Math.floor(sub.ashChar)), 56, H - 88, W - 120, 12);
+
+  if (mouseClicked || keysJustPressed[' ']) {
+    if (sub.ashChar < line.text.length) sub.ashChar = line.text.length;
+    else {
+      sub.ashIdx++;
+      sub.ashChar = 0;
+      if (sub.ashIdx >= sub.ashLines.length) {
+        save.playingAsAsh = true;
+        writeSave();
+        gameState = 'hub';
+      }
+    }
+  }
+  if (keysJustPressed['Escape']) gameState = 'hub';
+}
+
+// === GAME LOOP ===
+function loop() {
+  ctx.fillStyle = '#0a0005';
+  ctx.fillRect(0, 0, W, H);
+
+  if (gameState === 'title') drawTitle();
+  else if (gameState === 'character_create') drawCharacterCreate();
+  else if (gameState === 'hub') drawHub();
+  else if (gameState === 'class_select') drawClassSelect();
+  else if (gameState === 'class') {
+    if (sub.classId === 'lava') drawClassLava();
+    else if (sub.classId === 'blast') drawClassBlast();
+    else if (sub.classId === 'theory') drawClassTheory();
+  }
+  else if (gameState === 'training_select') drawTrainingSelect();
+  else if (gameState === 'training') drawTraining();
+  else if (gameState === 'adventure') drawAdventureMap();
+  else if (gameState === 'story') drawStory();
+  else if (gameState === 'boss') drawBoss();
+  else if (gameState === 'ending') drawEnding();
+  else if (gameState === 'dorm') drawDorm();
+  else if (gameState === 'library') drawLibrary();
+  else if (gameState === 'combinations') drawCombinations();
+  else if (gameState === 'festival') drawFestival();
+  else if (gameState === 'detention') drawDetention();
+  else if (gameState === 'exam_week') drawExamWeek();
+  else if (gameState === 'scorch_epilogue') drawScorchEpilogue();
+  else if (gameState === 'ash_intro') drawAshIntro();
+
+  // FEATURE 8: Heat Sense overlay
+  drawHeatSenseOverlay();
+  if (keysJustPressed['h'] || keysJustPressed['H']) toggleHeatSense();
+
+  // FEATURE 6: Power Overload — random check then draw if active
+  checkOverload();
+  drawOverload();
+
+  // Library toast
+  drawLibraryToast();
+
+  updateParticles();
+  drawParticles();
+
+  mouseClicked = false;
+  keysJustPressed = {};
+  frameCount++;
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

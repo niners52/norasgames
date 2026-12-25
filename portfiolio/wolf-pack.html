@@ -1,0 +1,1945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Wolf Pack 🐺 — Made by Nora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040a06;
+    --ink:#e8f0ff;
+    --silver:#c8d8f0;
+    --moon:#fffbe8;
+    --forest:#0a1408;
+    --deep:#1a3a1a;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;overflow-x:hidden;}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 10px;background:radial-gradient(ellipse at top,#0a1a12 0%,#040a06 60%);}
+  h1{font-family:'Press Start 2P',monospace;font-size:18px;margin:4px 0 10px;color:#e8f0ff;text-shadow:0 0 18px rgba(200,220,255,0.4);letter-spacing:2px;}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  canvas{background:#020408;border:2px solid #1a3a1a;border-radius:10px;box-shadow:0 0 40px rgba(80,140,100,0.25),inset 0 0 60px rgba(0,0,0,0.5);image-rendering:auto;}
+  .ctrl{font-family:'Press Start 2P',monospace;font-size:9px;color:#8899aa;text-align:center;max-width:700px;line-height:1.8;}
+  .top{font-family:'Press Start 2P',monospace;font-size:10px;color:#c8d8f0;text-align:center;}
+  a.back{color:#8ab;text-decoration:none;font-family:'Press Start 2P',monospace;font-size:9px;}
+  a.back:hover{color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">🌙 WOLF PACK 🌙</div>
+  <canvas id="game" width="700" height="520"></canvas>
+  <div class="ctrl">SPACE = action/select &nbsp; ARROWS = move &nbsp; T = transform (when unlocked) &nbsp; ESC = back to hub</div>
+  <a class="back" href="noras-studio.html">← back to studio</a>
+</div>
+<script>
+(() => {
+'use strict';
+// =========================================================================
+// === CONSTANTS + SAVE / LOAD =============================================
+// =========================================================================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = 700, H = 520;
+const SAVE_KEY = 'wolfPack';
+
+const DEFAULT_SAVE = {
+  fangName: 'Fang',
+  stats: { packTrust: 10, wolfSense: 10, territory: 10 },
+  bones: 50,
+  currentChapter: 1,
+  chaptersCompleted: [],
+  packRelationships: { grey: 0, ivory: 0, shadow: 0, rust: 0, moon: 0 },
+  currentForm: 'human',
+  transformationsCount: 0,
+  cluesFound: [],
+  territoriesMarked: [],
+  huntHighScores: {},
+  moonPhase: 0,
+  diaryEntries: [],
+  frostSpiritsReasoned: 0,
+};
+
+let save = loadSave();
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return Object.assign({}, DEFAULT_SAVE, JSON.parse(raw));
+  } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+}
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){}
+}
+
+// === MOON PHASE ===
+function getMoonPhase() {
+  const now = new Date();
+  const days = (now - new Date('2000-01-06')) / 86400000 % 29.53;
+  return days / 29.53; // 0 new, 0.5 full
+}
+const moonPhase = getMoonPhase();
+const isFullMoon = moonPhase > 0.45 && moonPhase < 0.55;
+const isNewMoon  = moonPhase < 0.05 || moonPhase > 0.95;
+save.moonPhase = moonPhase;
+
+// === GAME STATE ===
+let gameState = 'title';
+// 'title' | 'hub' | 'explore' | 'pack' | 'hunt' |
+// 'investigate' | 'territory' | 'story' | 'battle' | 'result' | 'den' | 'scent' | 'meditation' | 'stealth'
+let frameCount = 0;
+let transitionIn = 1; // fade
+let storyChapter = save.currentChapter;
+let storyLine = 0;
+
+// === AUDIO (Web Audio, lazy) ===
+let audioCtx = null;
+function ac() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+  return audioCtx;
+}
+function beep(freq, dur=0.2, type='sine', vol=0.1) {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = 0.0001;
+  o.connect(g); g.connect(a.destination);
+  const t = a.currentTime;
+  g.gain.exponentialRampToValueAtTime(vol, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function howlSound() {
+  beep(220, 0.6, 'sine', 0.15);
+  setTimeout(()=>beep(330, 0.8, 'sine', 0.12), 200);
+  setTimeout(()=>beep(440, 0.6, 'sine', 0.08), 500);
+}
+function shimmerSound() {
+  for (let i=0;i<6;i++) setTimeout(()=>beep(600+i*180,0.15,'triangle',0.06),i*60);
+}
+function thudSound(){ beep(80,0.25,'sine',0.2); }
+function chordSound(){ beep(523,0.5,'sine',0.1); beep(659,0.5,'sine',0.08); beep(784,0.5,'sine',0.06); }
+function eerieSound(){ beep(1200,0.3,'sine',0.05); }
+function bellSound(){ beep(110,1.2,'sine',0.15); beep(220,1.2,'sine',0.08); }
+
+// === INPUT ===
+const keys = {};
+let keyJustPressed = {};
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if (!keys[e.key]) keyJustPressed[e.key] = true;
+  keys[e.key] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+canvas.addEventListener('click', () => { ac(); canvas.focus(); });
+canvas.tabIndex = 0;
+
+// === HELPERS ===
+function wave(a, b) { return Math.sin(frameCount * a + b); }
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function lerp(a,b,t){return a+(b-a)*t;}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function outline(color='#1a0a06', w=1.5) { ctx.strokeStyle = color; ctx.lineWidth = w; }
+
+// =========================================================================
+// === FOREST BACKGROUND (6 LAYERS) ========================================
+// =========================================================================
+// pre-generate stars, trees, fireflies, etc
+const stars = [];
+for (let i=0;i<80;i++) stars.push({x:Math.random()*W,y:Math.random()*180,s:Math.random()*1.2+0.3,ph:Math.random()*Math.PI*2});
+const brightStars = [];
+for (let i=0;i<8;i++) brightStars.push({x:Math.random()*W,y:Math.random()*160,ph:Math.random()*Math.PI*2});
+const distantTrees = [];
+for (let i=0;i<25;i++) distantTrees.push({x:i*30+Math.random()*12,h:60+Math.random()*60,w:40+Math.random()*30});
+const midTrees = [];
+for (let i=0;i<8;i++) midTrees.push({x:i*95+Math.random()*30,y:160+Math.random()*40,h:180+Math.random()*60,w:18+Math.random()*10, hasMoss:Math.random()<0.5});
+const ferns = [];
+for (let i=0;i<9;i++) ferns.push({x:50+i*75+Math.random()*20,y:380+Math.random()*40,s:0.8+Math.random()*0.5,ph:i*0.6});
+const mushrooms = [];
+for (let i=0;i<12;i++) mushrooms.push({x:Math.random()*W,y:400+Math.random()*90,glow:Math.random()<0.5,s:0.7+Math.random()*0.6,c:['#c88','#fc8','#8cf'][Math.floor(Math.random()*3)]});
+const wildflowers=[];
+for (let i=0;i<18;i++) wildflowers.push({x:Math.random()*W,y:420+Math.random()*80,glow:Math.random()<0.5,c:['#ccf','#c8f','#fcf','#88f'][Math.floor(Math.random()*4)]});
+const fireflies = [];
+for (let i=0;i<30;i++) fireflies.push({x:Math.random()*W,y:Math.random()*H*0.8,ph:Math.random()*6,sp:0.3+Math.random()*0.4});
+const wisps = [];
+for (let i=0;i<8;i++) wisps.push({x:Math.random()*W,y:100+Math.random()*300,ph:Math.random()*6,sp:0.15+Math.random()*0.1});
+const fallingLeaves = [];
+for (let i=0;i<12;i++) fallingLeaves.push({x:Math.random()*W,y:Math.random()*H,vy:0.3+Math.random()*0.5,rot:Math.random()*6,vr:0.02});
+let shootingStarT = -1, shootingStarX=0, shootingStarY=0;
+
+function drawMoon(mx, my, r, phaseAdj=moonPhase) {
+  // glow layers
+  const g1 = ctx.createRadialGradient(mx,my,r*0.6, mx,my, r*2.2);
+  g1.addColorStop(0,'rgba(255,250,220,0.35)');
+  g1.addColorStop(0.5,'rgba(255,240,180,0.1)');
+  g1.addColorStop(1,'rgba(255,240,180,0)');
+  ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(mx,my,r*2.2,0,Math.PI*2); ctx.fill();
+  // moon body
+  ctx.fillStyle = '#fffbe8';
+  ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2); ctx.fill();
+  // craters
+  ctx.fillStyle = 'rgba(200,190,150,0.3)';
+  ctx.beginPath(); ctx.arc(mx-r*0.3,my-r*0.2,r*0.18,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx+r*0.2,my+r*0.25,r*0.12,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx+r*0.35,my-r*0.3,r*0.08,0,Math.PI*2); ctx.fill();
+  // phase shadow
+  if (phaseAdj < 0.5) {
+    const off = (0.5 - phaseAdj) * r * 2.1;
+    ctx.fillStyle = '#040a06';
+    ctx.beginPath(); ctx.arc(mx-off,my,r+1,0,Math.PI*2); ctx.fill();
+  } else if (phaseAdj > 0.55) {
+    const off = (phaseAdj - 0.5) * r * 2.1;
+    ctx.fillStyle = '#040a06';
+    ctx.beginPath(); ctx.arc(mx+off,my,r+1,0,Math.PI*2); ctx.fill();
+  }
+  // core highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath(); ctx.arc(mx-r*0.2,my-r*0.3,r*0.15,0,Math.PI*2); ctx.fill();
+}
+
+function drawForestBg(variant='normal') {
+  // Layer 1 — sky
+  const sky = ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#020408');
+  sky.addColorStop(0.55,'#061510');
+  sky.addColorStop(0.8,'#0a1a0a');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+
+  // moonbeams diagonal
+  ctx.save();
+  ctx.globalAlpha = 0.04;
+  ctx.fillStyle = '#fff5c8';
+  for (let i=0;i<3;i++) {
+    ctx.beginPath();
+    ctx.moveTo(400+i*80,0);
+    ctx.lineTo(500+i*80,0);
+    ctx.lineTo(200+i*80,H);
+    ctx.lineTo(100+i*80,H);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // stars
+  stars.forEach(s => {
+    const tw = 0.4 + Math.abs(Math.sin(frameCount*0.03+s.ph))*0.6;
+    ctx.fillStyle = `rgba(230,240,255,${tw})`;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.s,0,Math.PI*2); ctx.fill();
+  });
+  brightStars.forEach(s => {
+    const tw = 0.6 + Math.abs(Math.sin(frameCount*0.02+s.ph))*0.4;
+    ctx.save();
+    ctx.translate(s.x,s.y);
+    ctx.fillStyle = `rgba(255,255,240,${tw})`;
+    ctx.beginPath();
+    for (let a=0;a<4;a++){
+      ctx.rotate(Math.PI/2);
+      ctx.moveTo(0,0); ctx.lineTo(0.5,2.5); ctx.lineTo(0,6); ctx.lineTo(-0.5,2.5); ctx.closePath();
+    }
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // shooting star
+  if (shootingStarT >= 0) {
+    shootingStarT++;
+    const p = shootingStarT/40;
+    if (p>=1) shootingStarT = -1;
+    else {
+      ctx.strokeStyle = `rgba(255,255,220,${1-p})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(shootingStarX+p*120, shootingStarY+p*60);
+      ctx.lineTo(shootingStarX+p*120+40, shootingStarY+p*60+20);
+      ctx.stroke();
+    }
+  } else if (frameCount%400===0) {
+    shootingStarT = 0;
+    shootingStarX = Math.random()*W*0.6;
+    shootingStarY = Math.random()*100;
+  }
+
+  // MOON — full moon prominent
+  const mr = 50;
+  drawMoon(W-120, 80, mr);
+
+  // Layer 2 — distant silhouette
+  ctx.fillStyle = '#040a06';
+  ctx.beginPath();
+  ctx.moveTo(0,H);
+  for (let i=0;i<=distantTrees.length;i++){
+    const t = distantTrees[i%distantTrees.length];
+    const x = i*30;
+    const y = 200 - t.h*0.4 + Math.sin(i*0.7)*6;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(20,40,20,0.3)';
+  ctx.fillRect(0,195,W,18);
+
+  // Layer 3 — mid trees
+  midTrees.forEach((t,i) => {
+    // trunk
+    ctx.fillStyle = '#0a1408';
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+    // highlight moon-facing side
+    ctx.fillStyle = '#1a2a18';
+    ctx.fillRect(t.x+t.w-3, t.y, 3, t.h);
+    // bark
+    ctx.strokeStyle = 'rgba(30,50,30,0.5)';
+    ctx.lineWidth = 1;
+    for (let b=0;b<6;b++) {
+      ctx.beginPath();
+      ctx.moveTo(t.x+2+b*2, t.y+10);
+      ctx.lineTo(t.x+2+b*2+1, t.y+t.h-20);
+      ctx.stroke();
+    }
+    // leaf clusters
+    ctx.fillStyle = '#0a2010';
+    ctx.beginPath(); ctx.ellipse(t.x+t.w/2, t.y-10, 40, 28, 0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1a3020';
+    ctx.beginPath(); ctx.ellipse(t.x+t.w/2-5, t.y-14, 30, 20, 0,0,Math.PI*2); ctx.fill();
+    // glowing moss
+    if (t.hasMoss) {
+      ctx.fillStyle = 'rgba(50,200,100,0.3)';
+      ctx.beginPath(); ctx.ellipse(t.x+t.w/2, t.y+t.h*0.5, 8, 14, 0,0,Math.PI*2); ctx.fill();
+    }
+  });
+
+  // Layer 4 — ground
+  ctx.fillStyle = '#0a0e06';
+  ctx.fillRect(0, 380, W, H-380);
+  // roots
+  ctx.strokeStyle = '#0f180a';
+  ctx.lineWidth = 6;
+  for (let i=0;i<5;i++){
+    ctx.beginPath();
+    ctx.moveTo(i*150, 395);
+    ctx.quadraticCurveTo(i*150+60, 385, i*150+120, 400);
+    ctx.stroke();
+  }
+  // ferns
+  ferns.forEach((f,i)=>{
+    const sway = Math.sin(frameCount*0.02 + f.ph)*0.07;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(sway);
+    ctx.scale(f.s, f.s);
+    ctx.strokeStyle = '#0a2010';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-30); ctx.stroke();
+    ctx.fillStyle = '#1a3a18';
+    for (let k=0;k<8;k++){
+      const ly = -4 - k*3.5;
+      const side = k%2===0?1:-1;
+      ctx.save();
+      ctx.translate(0,ly); ctx.rotate(side*0.7);
+      ctx.beginPath(); ctx.ellipse(side*6,0,8,3,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  });
+  // mushrooms
+  mushrooms.forEach(m => {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.scale(m.s, m.s);
+    if (m.glow) { ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(150,200,255,0.7)'; }
+    ctx.fillStyle = '#f0f0e0';
+    ctx.fillRect(-2,-4,4,8);
+    ctx.fillStyle = m.glow?'#aaccff':m.c;
+    ctx.beginPath(); ctx.ellipse(0,-4,7,4,0,0,Math.PI); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-2,-5,0.8,0,Math.PI*2); ctx.arc(2,-4,0.6,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // Layer 5 — foreground plants
+  ctx.strokeStyle = '#0a2010';
+  ctx.lineWidth = 1.5;
+  for (let g=0;g<50;g++){
+    const gx = g*14+Math.sin(g)*8;
+    const gh = 10+Math.sin(g*1.3)*5;
+    ctx.beginPath(); ctx.moveTo(gx, H); ctx.lineTo(gx+Math.sin(frameCount*0.02+g)*1, H-gh); ctx.stroke();
+  }
+  wildflowers.forEach(f => {
+    if (f.glow) { ctx.shadowBlur = 6; ctx.shadowColor = f.c; }
+    ctx.fillStyle = f.c;
+    ctx.beginPath(); ctx.arc(f.x, f.y, 2, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // Layer 6 — atmosphere: fireflies, wisps, leaves, mist
+  fireflies.forEach((f,i) => {
+    f.x += Math.sin(frameCount*0.02+i)*0.3 * f.sp;
+    f.y += Math.cos(frameCount*0.03+i)*0.2 * f.sp;
+    if (f.x<0) f.x=W; if (f.x>W) f.x=0;
+    if (f.y<0) f.y=H*0.8; if (f.y>H*0.8) f.y=0;
+    const on = Math.sin(frameCount*0.06+i*2.3) > 0 ? 0.9 : 0.1;
+    ctx.shadowBlur = 6; ctx.shadowColor = 'rgba(255,230,120,0.9)';
+    ctx.fillStyle = `rgba(255,240,150,${on})`;
+    ctx.beginPath(); ctx.arc(f.x,f.y,1.5,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  wisps.forEach((w,i) => {
+    w.x += Math.sin(frameCount*0.01+i)*0.2 * w.sp;
+    w.y += Math.cos(frameCount*0.012+i)*0.15 * w.sp;
+    if (w.x<0) w.x=W; if (w.x>W) w.x=0;
+    ctx.shadowBlur = 15; ctx.shadowColor = 'rgba(180,220,255,0.5)';
+    ctx.fillStyle = 'rgba(180,220,255,0.25)';
+    ctx.beginPath(); ctx.ellipse(w.x,w.y,9,6,0,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+  fallingLeaves.forEach(l => {
+    l.y += l.vy; l.x += Math.sin(l.y*0.02)*0.5; l.rot += l.vr;
+    if (l.y > H) { l.y = -10; l.x = Math.random()*W; }
+    ctx.save();
+    ctx.translate(l.x,l.y); ctx.rotate(l.rot);
+    ctx.fillStyle = '#3a5020';
+    ctx.beginPath(); ctx.ellipse(0,0,3,1.5,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+  // mist
+  ctx.fillStyle = 'rgba(180,200,220,0.08)';
+  for (let m=0;m<6;m++) {
+    const mx = (m*120 + frameCount*0.3) % (W+200) - 100;
+    ctx.beginPath(); ctx.ellipse(mx, 470, 120, 18, 0,0,Math.PI*2); ctx.fill();
+  }
+
+  if (variant === 'cold') {
+    ctx.fillStyle = 'rgba(150,200,255,0.15)';
+    ctx.fillRect(0,0,W,H);
+  }
+}
+
+// =========================================================================
+// === FANG HUMAN FORM ====================================================
+// =========================================================================
+function drawFangHuman(x, y, flip=false) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (flip) ctx.scale(-1,1);
+  const sway = wave(0.025,0)*2.5;
+  ctx.translate(sway,0);
+  const h = 72;
+  // LEGS
+  ctx.fillStyle = '#1a1a2a';
+  ctx.fillRect(-6,10,5,22);
+  ctx.fillRect(1,10,5,22);
+  // boots
+  ctx.fillStyle = '#0a0a1a';
+  ctx.fillRect(-8,30,8,6);
+  ctx.fillRect(0,30,8,6);
+  ctx.strokeStyle = '#c8d8f0'; ctx.lineWidth = 0.8;
+  ctx.strokeRect(-8,30,8,6); ctx.strokeRect(0,30,8,6);
+
+  // TUNIC
+  ctx.fillStyle = '#2a3a2a';
+  ctx.beginPath();
+  ctx.moveTo(-10,-8); ctx.lineTo(10,-8);
+  ctx.lineTo(12,12); ctx.lineTo(-12,12); ctx.closePath(); ctx.fill();
+  // belt
+  ctx.fillStyle = '#1a2a1a';
+  ctx.fillRect(-12,8,24,4);
+  ctx.fillStyle = '#c8d8f0'; ctx.fillRect(-1,8,3,4);
+
+  // CLOAK over shoulder
+  ctx.fillStyle = '#c8d8f0';
+  ctx.beginPath();
+  ctx.moveTo(-14,-10); ctx.lineTo(-18,-6); ctx.lineTo(-16,14); ctx.lineTo(-10,12); ctx.lineTo(-8,-8);
+  ctx.closePath(); ctx.fill();
+  // wolf fur collar
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath(); ctx.ellipse(-10,-12,8,3,0,0,Math.PI*2); ctx.fill();
+  for(let i=0;i<6;i++){
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.moveTo(-15+i*2,-12); ctx.lineTo(-14+i*2,-14); ctx.stroke();
+  }
+
+  // TAIL (wolf, fluffy, curls up)
+  ctx.save();
+  const ts = wave(0.03,0)*0.26;
+  ctx.translate(12,10); ctx.rotate(-0.6 + ts);
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.quadraticCurveTo(6,-8, 12,-4);
+  ctx.quadraticCurveTo(14,0, 10,4);
+  ctx.quadraticCurveTo(6,2, 0,2);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#8899bb'; ctx.lineWidth = 0.6;
+  for (let f=0;f<4;f++) { ctx.beginPath(); ctx.moveTo(2+f*2.5,-3); ctx.lineTo(3+f*2.5,-5); ctx.stroke(); }
+  ctx.restore();
+
+  // NECK + pendant
+  ctx.fillStyle = '#e8f0ff'; ctx.fillRect(-3,-12,6,5);
+  const pendP = 0.7+0.3*Math.sin(frameCount*0.035);
+  ctx.shadowBlur = 8*pendP; ctx.shadowColor = 'rgba(255,255,200,0.9)';
+  ctx.fillStyle = '#fffbe8';
+  ctx.beginPath(); ctx.arc(0,-6,1.6,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // HEAD
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath(); ctx.ellipse(0,-22,10,12,0,0,Math.PI*2); ctx.fill();
+  // face shadow
+  ctx.fillStyle = '#b8c8dd';
+  ctx.beginPath(); ctx.ellipse(3,-20,5,8,0,0,Math.PI*2); ctx.fill();
+  // highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath(); ctx.ellipse(-3,-26,3,5,0,0,Math.PI*2); ctx.fill();
+
+  // WOLF EARS
+  const earTwitch = (frameCount%120<6)?0.3:0;
+  ctx.fillStyle = '#e8f0ff';
+  ctx.save(); ctx.translate(-7,-32); ctx.rotate(-0.4+earTwitch);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-2,-10); ctx.lineTo(4,-4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#e8c8d8';
+  ctx.beginPath(); ctx.moveTo(0,-2); ctx.lineTo(-1,-7); ctx.lineTo(2,-4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#e8f0ff';
+  ctx.save(); ctx.translate(7,-32); ctx.rotate(0.4-earTwitch);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(2,-10); ctx.lineTo(-4,-4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#e8c8d8';
+  ctx.beginPath(); ctx.moveTo(0,-2); ctx.lineTo(1,-7); ctx.lineTo(-2,-4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // EYES
+  const blink = (frameCount%180)<6;
+  if (!blink) {
+    ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(150,200,255,0.9)';
+    // left
+    const eg = ctx.createRadialGradient(-4,-22,0,-4,-22,3);
+    eg.addColorStop(0,'#ccddff'); eg.addColorStop(1,'#6688aa');
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.ellipse(-4,-22,3,2.5,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(4,-22,3,2.5,0,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    // vertical slit pupils (wolf eyes!)
+    ctx.fillStyle = '#1a2233';
+    ctx.fillRect(-4.5,-23,0.8,2.5);
+    ctx.fillRect(3.5,-23,0.8,2.5);
+    // highlights
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-3,-23,0.5,0,Math.PI*2); ctx.arc(5,-23,0.5,0,Math.PI*2); ctx.fill();
+    // cat-eye upper lid
+    ctx.strokeStyle='#1a0a06'; ctx.lineWidth=0.9;
+    ctx.beginPath(); ctx.moveTo(-7,-24); ctx.quadraticCurveTo(-4,-25,-1,-24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1,-24); ctx.quadraticCurveTo(4,-25,7,-24); ctx.stroke();
+  } else {
+    ctx.strokeStyle='#1a0a06'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(-6,-22); ctx.lineTo(-2,-22); ctx.moveTo(2,-22); ctx.lineTo(6,-22); ctx.stroke();
+  }
+  // lips
+  ctx.fillStyle = '#c8b8cc';
+  ctx.beginPath(); ctx.ellipse(0,-17,2,0.8,0,0,Math.PI*2); ctx.fill();
+
+  // HAIR — long flowing
+  ctx.fillStyle = '#c8d8f0';
+  ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(232,240,255,0.5)';
+  for (let s=0;s<6;s++){
+    const flow = Math.sin(frameCount*0.02 + s*0.5)*3;
+    ctx.beginPath();
+    ctx.moveTo(-10+s*4, -32);
+    ctx.quadraticCurveTo(-12+s*4+flow,-10, -14+s*4+flow, 8);
+    ctx.quadraticCurveTo(-10+s*4+flow*1.4, 4, -6+s*4, -30);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  // highlights
+  ctx.fillStyle = '#ffffff';
+  for (let s=0;s<4;s++){
+    ctx.fillRect(-8+s*5, -28+Math.sin(s)*2, 1, 18);
+  }
+  ctx.restore();
+}
+
+// =========================================================================
+// === FANG WOLF FORM =====================================================
+// =========================================================================
+function drawFangWolf(x, y, flip=false, action='idle') {
+  ctx.save();
+  ctx.translate(x,y);
+  if (flip) ctx.scale(-1,1);
+  const breath = wave(0.025,0)*2;
+  // BODY
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath();
+  ctx.ellipse(0, 0+breath, 45, 16, 0, 0, Math.PI*2); ctx.fill();
+  // back darker
+  ctx.fillStyle = '#c8d0e8';
+  ctx.beginPath(); ctx.ellipse(0,-6+breath,42,8,0,0,Math.PI*2); ctx.fill();
+  // underside
+  ctx.fillStyle = '#f8f8ff';
+  ctx.beginPath(); ctx.ellipse(0,8,36,6,0,0,Math.PI*2); ctx.fill();
+  // fur lines
+  ctx.strokeStyle = '#a8b8cc'; ctx.lineWidth = 0.6;
+  for (let i=0;i<40;i++){
+    const fx = -40+i*2;
+    ctx.beginPath(); ctx.moveTo(fx,-10+Math.sin(i)*2); ctx.lineTo(fx+0.5,-6+Math.sin(i)*2); ctx.stroke();
+  }
+  // legs
+  ctx.fillStyle = '#c8d0e8';
+  ctx.fillRect(-32,10,6,14);
+  ctx.fillRect(-20,10,6,14);
+  ctx.fillRect(14,10,6,14);
+  ctx.fillRect(26,10,6,14);
+  // paws
+  ctx.fillStyle = '#a8b8cc';
+  ctx.fillRect(-33,22,8,4); ctx.fillRect(-21,22,8,4);
+  ctx.fillRect(13,22,8,4); ctx.fillRect(25,22,8,4);
+
+  // TAIL
+  ctx.save();
+  const ts = wave(0.04,0)*0.35;
+  ctx.translate(-40,-2); ctx.rotate(-0.4 + ts);
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.quadraticCurveTo(-15,-6,-22,-12); ctx.quadraticCurveTo(-18,-2,-14,2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#8899bb'; ctx.lineWidth=0.5;
+  for(let f=0;f<6;f++){ ctx.beginPath(); ctx.moveTo(-4-f*3,-2); ctx.lineTo(-5-f*3,-5); ctx.stroke(); }
+  ctx.restore();
+
+  // HEAD
+  ctx.save();
+  ctx.translate(35, -4);
+  if (action==='howl') ctx.rotate(-0.6);
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath(); ctx.ellipse(0,0,14,11,0,0,Math.PI*2); ctx.fill();
+  // muzzle
+  ctx.beginPath(); ctx.ellipse(12,2,10,6,0,0,Math.PI*2); ctx.fill();
+  // underside chin
+  ctx.fillStyle = '#f8f8ff';
+  ctx.beginPath(); ctx.ellipse(12,4,8,3,0,0,Math.PI*2); ctx.fill();
+  // ears
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath(); ctx.moveTo(-6,-8); ctx.lineTo(-8,-18); ctx.lineTo(-2,-12); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(4,-9); ctx.lineTo(6,-18); ctx.lineTo(10,-11); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8c8d8';
+  ctx.beginPath(); ctx.moveTo(-6,-10); ctx.lineTo(-7,-15); ctx.lineTo(-3,-12); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(5,-11); ctx.lineTo(6,-15); ctx.lineTo(9,-12); ctx.closePath(); ctx.fill();
+  // nose
+  ctx.fillStyle = '#1a1a2a';
+  ctx.beginPath(); ctx.arc(20,0,1.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(19.5,-0.5,0.5,0,Math.PI*2); ctx.fill();
+  // eye
+  ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(150,200,255,0.9)';
+  const eg2 = ctx.createRadialGradient(2,-2,0,2,-2,3);
+  eg2.addColorStop(0,'#ccddff'); eg2.addColorStop(1,'#6688aa');
+  ctx.fillStyle = eg2;
+  ctx.beginPath(); ctx.ellipse(2,-2,3,2.3,0,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle='#1a2233'; ctx.fillRect(1.5,-3,0.7,2.3);
+  // mouth if howling
+  if (action==='howl') {
+    ctx.fillStyle = '#2a1018';
+    ctx.beginPath(); ctx.ellipse(21,3,3,4,0,0,Math.PI*2); ctx.fill();
+    // sound waves
+    ctx.strokeStyle='rgba(200,220,255,0.6)'; ctx.lineWidth=1;
+    for(let w=0;w<3;w++){
+      ctx.beginPath(); ctx.arc(24,3,6+w*5+Math.sin(frameCount*0.1)*1,-0.8,0.8); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+// =========================================================================
+// === TRANSFORMATION ======================================================
+// =========================================================================
+let transformState = null; // {frame, from, to, x, y}
+function startTransform(to) {
+  transformState = { frame: 0, from: save.currentForm, to, x:W/2, y:350 };
+  shimmerSound();
+  save.transformationsCount++;
+}
+function drawTransform() {
+  if (!transformState) return;
+  const t = transformState;
+  const p = t.frame / 30;
+  // particles
+  for (let i=0;i<20;i++){
+    const ang = i/20*Math.PI*2 + t.frame*0.1;
+    const r = 40 - t.frame*0.8 + Math.sin(i)*8;
+    ctx.shadowBlur = 10; ctx.shadowColor = '#e8f0ff';
+    ctx.fillStyle = 'rgba(232,240,255,0.9)';
+    ctx.beginPath(); ctx.arc(t.x+Math.cos(ang)*r, t.y+Math.sin(ang)*r*0.6, 2, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  ctx.save();
+  ctx.globalAlpha = 0.7 * (1-Math.abs(p-0.5)*1.2);
+  const s = 1 + Math.sin(p*Math.PI)*0.2;
+  ctx.translate(t.x, t.y); ctx.scale(s,s);
+  if (p<0.5) {
+    if (t.from==='human') drawFangHuman(0,0);
+    else drawFangWolf(0,0);
+  } else {
+    if (t.to==='human') drawFangHuman(0,0);
+    else drawFangWolf(0,0);
+  }
+  ctx.restore();
+  // moon pendant spin
+  ctx.fillStyle = '#fffbe8';
+  ctx.shadowBlur = 15; ctx.shadowColor='#fffbe8';
+  const pa = t.frame*0.3;
+  ctx.beginPath(); ctx.arc(t.x+Math.cos(pa)*20, t.y+Math.sin(pa)*20, 3, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  t.frame++;
+  if (t.frame>30) {
+    save.currentForm = t.to;
+    transformState = null;
+    persist();
+  }
+}
+
+// =========================================================================
+// === THE PACK CHARACTERS ================================================
+// =========================================================================
+function drawWolf(x, y, color, light, eyeColor, scale=1, opts={}) {
+  ctx.save();
+  ctx.translate(x,y); ctx.scale(scale,scale);
+  const b = wave(0.025,opts.phase||0)*2;
+  // body
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(0,b,40,15,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = light;
+  ctx.beginPath(); ctx.ellipse(0,8,33,5,0,0,Math.PI*2); ctx.fill();
+  // legs
+  ctx.fillStyle = color;
+  ctx.fillRect(-28,10,5,12); ctx.fillRect(-16,10,5,12);
+  ctx.fillRect(12,10,5,12); ctx.fillRect(24,10,5,12);
+  // tail
+  ctx.save();
+  ctx.translate(-36,-2); ctx.rotate(-0.4+wave(0.04,opts.phase||0)*0.3);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.quadraticCurveTo(-14,-4,-20,-10); ctx.quadraticCurveTo(-16,0,-12,2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // head
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(32,-2,13,10,0,0,Math.PI*2); ctx.fill();
+  // muzzle
+  ctx.beginPath(); ctx.ellipse(42,3,9,5,0,0,Math.PI*2); ctx.fill();
+  // ears
+  ctx.beginPath(); ctx.moveTo(24,-8); ctx.lineTo(22,-16); ctx.lineTo(28,-10); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(34,-9); ctx.lineTo(36,-17); ctx.lineTo(40,-11); ctx.closePath(); ctx.fill();
+  // eye
+  ctx.shadowBlur = 8; ctx.shadowColor = eyeColor;
+  ctx.fillStyle = eyeColor;
+  ctx.beginPath(); ctx.arc(31,-2,1.8,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  // nose
+  ctx.fillStyle = '#1a1a2a';
+  ctx.beginPath(); ctx.arc(49,2,1.4,0,Math.PI*2); ctx.fill();
+  // scars
+  if (opts.scars) {
+    ctx.strokeStyle = '#2a1a1a'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-10,-10); ctx.lineTo(-6,-2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4,-12); ctx.lineTo(0,-4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2,-10); ctx.lineTo(6,-2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawGrey(x,y){ drawWolf(x,y,'#3a3a4a','#5a5a6a','#cc8822',1.2,{scars:true,phase:0}); }
+function drawIvory(x,y){ drawWolf(x,y,'#f0e8d8','#fff8e8','#9999aa',1.0,{phase:1}); }
+function drawShadow(x,y){
+  ctx.save(); ctx.globalAlpha = 0.55;
+  drawWolf(x,y,'#1a1a2a','#0a0a12','#ccccdd',1.0,{phase:2});
+  ctx.restore();
+  // just the eyes visible
+  ctx.shadowBlur = 10; ctx.shadowColor = '#ccccdd';
+  ctx.fillStyle = '#ccccdd';
+  ctx.beginPath(); ctx.arc(x+31,y-2,1.6,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+}
+function drawRust(x,y){ drawWolf(x,y,'#8a4a22','#aa6633','#aa8833',1.0,{phase:3}); }
+function drawMoonPup(x,y){
+  drawWolf(x,y,'#c8d0e8','#e0e8f8','#6699ff',0.5,{phase:4});
+  // extra: giant tail wagging
+  ctx.save(); ctx.translate(x-18,y-1);
+  ctx.rotate(-0.3 + wave(0.06,0)*0.45);
+  ctx.fillStyle = '#c8d0e8';
+  ctx.beginPath(); ctx.ellipse(-6,-4,6,3,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// =========================================================================
+// === FROST SPIRITS =======================================================
+// =========================================================================
+function drawFrostSpirit(x, y, ph=0) {
+  ctx.save();
+  ctx.translate(x, y+Math.sin(frameCount*0.03+ph)*6);
+  ctx.shadowBlur = 20; ctx.shadowColor = 'rgba(180,220,255,0.9)';
+  // ghost body
+  ctx.fillStyle = 'rgba(200,230,255,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(-14,-18);
+  ctx.quadraticCurveTo(-20,0,-16,18);
+  ctx.quadraticCurveTo(-10,12,-6,18);
+  ctx.quadraticCurveTo(0,12,6,18);
+  ctx.quadraticCurveTo(10,12,16,18);
+  ctx.quadraticCurveTo(20,0,14,-18);
+  ctx.quadraticCurveTo(0,-28,-14,-18);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.beginPath(); ctx.ellipse(-4,-10,6,10,0,0,Math.PI*2); ctx.fill();
+  // eyes
+  ctx.shadowBlur = 8; ctx.shadowColor = '#88ccff';
+  ctx.fillStyle = '#e8f8ff';
+  ctx.beginPath(); ctx.arc(-5,-8,2,0,Math.PI*2); ctx.arc(5,-8,2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#224466';
+  ctx.beginPath(); ctx.arc(-5,-8,0.8,0,Math.PI*2); ctx.arc(5,-8,0.8,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// =========================================================================
+// === HUD =================================================================
+// =========================================================================
+function drawHud() {
+  // backdrop
+  ctx.fillStyle = 'rgba(10,20,14,0.7)';
+  ctx.fillRect(0,0,W,36);
+  ctx.strokeStyle = 'rgba(120,180,150,0.3)';
+  ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0,36); ctx.lineTo(W,36); ctx.stroke();
+
+  // portrait
+  ctx.save(); ctx.translate(22,18);
+  ctx.scale(0.25,0.25);
+  // miniature wolf head
+  ctx.fillStyle = '#e8f0ff';
+  ctx.beginPath(); ctx.ellipse(0,0,22,18,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(14,6,14,10,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1a2233'; ctx.beginPath(); ctx.arc(20,6,2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#99bbdd'; ctx.beginPath(); ctx.arc(2,-2,3,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.fillStyle = '#e8f0ff';
+  ctx.fillText('FANG', 36, 22);
+
+  // stats center
+  const bars = [
+    {label:'PACK', val:save.stats.packTrust, color:'#aaccee'},
+    {label:'SENSE', val:save.stats.wolfSense, color:'#ffe8a0'},
+    {label:'TERR.', val:save.stats.territory, color:'#88cc88'},
+  ];
+  bars.forEach((b,i) => {
+    const x = 170 + i*130;
+    ctx.fillStyle = '#e8f0ff'; ctx.font = '7px "Press Start 2P", monospace';
+    ctx.fillText(b.label, x, 12);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(x,16,100,8);
+    ctx.fillStyle = b.color;
+    ctx.fillRect(x,16,clamp(b.val,0,100),8);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth=1;
+    ctx.strokeRect(x,16,100,8);
+  });
+
+  // right side — moon + bones
+  drawMoon(W-28, 16, 10, moonPhase);
+  ctx.fillStyle = '#e8f0ff'; ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('🦴 '+save.bones, W-50, 22);
+  ctx.textAlign = 'left';
+}
+
+// =========================================================================
+// === TITLE SCREEN ========================================================
+// =========================================================================
+let titleHowl = 0;
+function drawTitle() {
+  drawForestBg();
+  // mossy rock
+  ctx.fillStyle = '#1a2a1a';
+  ctx.beginPath(); ctx.ellipse(W/2, 380, 70, 20, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2a4a2a';
+  ctx.beginPath(); ctx.ellipse(W/2, 375, 60, 12, 0, 0, Math.PI*2); ctx.fill();
+  // Fang howling — simple wolf centered
+  ctx.save();
+  ctx.translate(W/2, 360);
+  if (titleHowl < 90) titleHowl++;
+  const tilt = Math.min(titleHowl/30, 1) * -0.6;
+  ctx.rotate(0);
+  drawFangWolf(0, 0, false, titleHowl>20 ? 'howl' : 'idle');
+  ctx.restore();
+
+  // title letters
+  const title = 'WOLF PACK';
+  const pulse = 1 + Math.sin(frameCount*0.02)*0.01;
+  ctx.save();
+  ctx.translate(W/2, 150);
+  ctx.scale(pulse, pulse);
+  ctx.shadowBlur = 20; ctx.shadowColor = 'rgba(200,220,255,0.6)';
+  ctx.font = '48px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0a1408';
+  ctx.fillText(title, 0, 0);
+  ctx.fillStyle = '#c8d8f0';
+  ctx.fillText(title, 0, -2);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  ctx.font = '10px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#88aacc';
+  ctx.fillText('Find your pack. Earn your place. Protect your home.', W/2, 200);
+
+  const alpha = 0.5 + 0.5*Math.sin(frameCount*0.05);
+  ctx.fillStyle = `rgba(232,240,255,${alpha})`;
+  ctx.font = '12px "Press Start 2P", monospace';
+  ctx.fillText('PRESS SPACE TO BEGIN 🌙', W/2, 460);
+
+  if (keyJustPressed[' ']) {
+    howlSound();
+    setTimeout(()=>{ gameState = 'hub'; transitionIn = 1; }, 300);
+  }
+  ctx.textAlign = 'left';
+}
+
+// =========================================================================
+// === HUB ================================================================
+// =========================================================================
+const hubNav = [
+  {id:'pack',    label:'PACK',         icon:'🐺', x:120, y:280, color:'#7788bb'},
+  {id:'hunt',    label:'HUNT',         icon:'🏃', x:250, y:350, color:'#bb8866'},
+  {id:'investigate', label:'INVESTIGATE', icon:'🔍', x:W-260, y:340, color:'#88aadd'},
+  {id:'territory', label:'TERRITORY',  icon:'🗺️', x:W-120, y:280, color:'#77aa77'},
+  {id:'den',     label:'DEN',          icon:'🌙', x:W/2, y:420, color:'#aa88cc'},
+];
+let hubSelect = 0;
+let hubMsg = '';
+let hubMsgT = 0;
+
+function drawHub() {
+  drawForestBg();
+
+  // Pack Tree — massive
+  ctx.fillStyle = '#0a1408';
+  ctx.fillRect(W/2-42, 150, 84, 300);
+  // root spread
+  ctx.strokeStyle = '#0a1408'; ctx.lineWidth = 18;
+  ctx.beginPath(); ctx.moveTo(W/2-40,430); ctx.quadraticCurveTo(W/2-110,440,W/2-160,455); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2+40,430); ctx.quadraticCurveTo(W/2+110,440,W/2+160,455); ctx.stroke();
+  // claw marks
+  ctx.strokeStyle = '#1a2a12'; ctx.lineWidth = 2;
+  for (let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(W/2-20+i*12,220); ctx.lineTo(W/2-14+i*12,260); ctx.stroke(); }
+  // glowing symbol
+  const sg = 0.6 + 0.4*Math.sin(frameCount*0.03);
+  ctx.shadowBlur = 10*sg; ctx.shadowColor = '#c8d8f0';
+  ctx.fillStyle = '#c8d8f0';
+  ctx.font = '22px serif'; ctx.textAlign = 'center';
+  ctx.fillText('☽', W/2, 280);
+  ctx.shadowBlur = 0;
+  // canopy
+  ctx.fillStyle = '#0a2010';
+  ctx.beginPath(); ctx.ellipse(W/2-50,130,80,40,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W/2+50,130,80,40,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W/2,100,100,45,0,0,Math.PI*2); ctx.fill();
+  // owl
+  ctx.fillStyle = '#2a1f14';
+  ctx.beginPath(); ctx.ellipse(W/2+60,125,7,9,0,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=6; ctx.shadowColor='#ffdd66';
+  ctx.fillStyle='#ffdd66';
+  ctx.beginPath(); ctx.arc(W/2+58,123,1,0,Math.PI*2); ctx.arc(W/2+62,123,1,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+
+  // Alpha stone + Grey
+  ctx.fillStyle = '#2a2a32';
+  ctx.beginPath(); ctx.ellipse(160,390,40,10,0,0,Math.PI*2); ctx.fill();
+  drawGrey(160, 375);
+  // Ivory
+  drawIvory(W-160, 385);
+  // Shadow at tree edge
+  drawShadow(W/2-70, 330);
+  // Moon the pup wagging near Fang
+  drawMoonPup(W/2+60, 420);
+
+  // Fang in human form in center clearing
+  drawFangHuman(W/2, 410);
+
+  // nav beacons
+  hubNav.forEach((n,i)=>{
+    const sel = i===hubSelect;
+    ctx.save();
+    ctx.translate(n.x, n.y);
+    const p = 0.7+0.3*Math.sin(frameCount*0.05+i);
+    if (sel) { ctx.shadowBlur = 18*p; ctx.shadowColor = n.color; }
+    ctx.fillStyle = `rgba(10,20,14,${sel?0.9:0.7})`;
+    roundRect(-55,-20,110,42,8); ctx.fill();
+    ctx.strokeStyle = sel?n.color:'rgba(200,220,200,0.4)'; ctx.lineWidth = sel?2:1;
+    roundRect(-55,-20,110,42,8); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#e8f0ff';
+    ctx.font = '18px serif'; ctx.textAlign='center';
+    ctx.fillText(n.icon, -30, 6);
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.fillText(n.label, 15, 4);
+    ctx.restore();
+  });
+
+  drawHud();
+
+  // chapter indicator
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  roundRect(10, 45, 200, 20, 4); ctx.fill();
+  ctx.fillStyle = '#e8f0ff';
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.fillText('CHAPTER '+save.currentChapter, 20, 59);
+
+  // full moon event
+  if (isFullMoon) {
+    ctx.fillStyle = 'rgba(255,250,220,0.1)';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#ffeebb';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.textAlign='center';
+    ctx.fillText('🌕 FULL MOON — Your powers are at their peak', W/2, 495);
+    ctx.textAlign='left';
+  }
+
+  // hint
+  ctx.fillStyle = 'rgba(200,220,255,0.7)';
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('◀ ▶ select    SPACE enter    S = story', W/2, 80);
+  ctx.textAlign = 'left';
+
+  if (hubMsgT>0) {
+    hubMsgT--;
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    roundRect(W/2-180, H-60, 360, 40, 6); ctx.fill();
+    ctx.fillStyle = '#ffeebb';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.textAlign='center';
+    ctx.fillText(hubMsg, W/2, H-35);
+    ctx.textAlign='left';
+  }
+
+  // input
+  if (keyJustPressed['ArrowLeft'])  hubSelect = (hubSelect-1+hubNav.length)%hubNav.length;
+  if (keyJustPressed['ArrowRight']) hubSelect = (hubSelect+1)%hubNav.length;
+  if (keyJustPressed[' ']) {
+    const sel = hubNav[hubSelect];
+    enterArea(sel.id);
+  }
+  if (keyJustPressed['s']||keyJustPressed['S']) { gameState='story'; storyLine=0; }
+  if (keyJustPressed['t']||keyJustPressed['T']) {
+    if (save.currentChapter>=5) startTransform(save.currentForm==='human'?'wolf':'human');
+  }
+}
+
+function enterArea(id) {
+  if (id==='pack') { gameState='pack'; packIdx=0; }
+  else if (id==='hunt') { gameState='hunt'; initHunt(); }
+  else if (id==='territory') { gameState='territory'; initTerritory(); }
+  else if (id==='investigate') {
+    if (save.currentChapter>=6) { gameState='stealth'; initStealth(); }
+    else if (save.currentChapter>=3) { gameState='battle'; initBattle(); }
+    else { gameState='scent'; initScent(); }
+  }
+  else if (id==='den') { gameState='den'; }
+}
+
+// =========================================================================
+// === PACK VIEW ===========================================================
+// =========================================================================
+const packMembers = [
+  { id:'grey',  name:'GREY',  role:'THE ALPHA',
+    quote:'"The territory is what matters. Can you protect it?"',
+    desc:'Weathered and imposing. His eyes evaluate everything.',
+    draw:(x,y)=>drawGrey(x,y) },
+  { id:'ivory', name:'IVORY', role:'THE ELDER',
+    quote:'"The forest chose you. That is enough for me."',
+    desc:'Pure white, one clouded eye, deliberate grace.',
+    draw:(x,y)=>drawIvory(x,y) },
+  { id:'shadow',name:'SHADOW',role:'THE MYSTERIOUS',
+    quote:'"I know where Rust is."',
+    desc:'Dark grey-black, always at the edge of sight.',
+    draw:(x,y)=>drawShadow(x,y) },
+  { id:'rust',  name:'RUST',  role:'THE MISSING',
+    quote:'"Race you to the ridge!"',
+    desc:'Warm rusty brown. Young and enthusiastic. Currently missing.',
+    draw:(x,y)=>save.currentChapter>=8?drawRust(x,y):null },
+  { id:'moon',  name:'MOON',  role:'THE PUP',
+    quote:'"*tail wags forever*"',
+    desc:'Tiny silver pup. Adopted Fang on day one.',
+    draw:(x,y)=>drawMoonPup(x,y) },
+];
+let packIdx = 0;
+function drawPack() {
+  drawForestBg();
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(40,60,W-80,H-100);
+  ctx.strokeStyle = '#88aacc'; ctx.lineWidth = 2;
+  ctx.strokeRect(40,60,W-80,H-100);
+
+  const m = packMembers[packIdx];
+  ctx.save(); ctx.translate(W/2, 240);
+  ctx.scale(1.6,1.6);
+  if (m.draw(0,0)===null) {
+    ctx.fillStyle = '#444'; ctx.font = '20px serif'; ctx.textAlign='center';
+    ctx.fillText('?', 0, 0);
+    ctx.textAlign='left';
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#e8f0ff';
+  ctx.font = '16px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(m.name, W/2, 90);
+  ctx.font = '9px "Press Start 2P", monospace';
+  ctx.fillStyle = '#aabbcc';
+  ctx.fillText(m.role, W/2, 110);
+
+  ctx.font = '11px Nunito, sans-serif';
+  ctx.fillStyle = '#d8e0f0';
+  const desc = (m.id==='rust' && save.currentChapter<8) ? 'Missing in the eastern forest three weeks ago. Fang must find him.' : m.desc;
+  ctx.fillText(desc, W/2, 340);
+  ctx.fillStyle = '#ffeebb';
+  ctx.font = 'italic 12px Nunito, sans-serif';
+  ctx.fillText(m.quote, W/2, 370);
+
+  // trust
+  const trust = save.packRelationships[m.id]||0;
+  ctx.fillStyle='#e8f0ff'; ctx.font='8px "Press Start 2P", monospace';
+  ctx.fillText('TRUST: '+trust+'/100', W/2, 400);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W/2-80,410,160,8);
+  ctx.fillStyle='#88ccaa'; ctx.fillRect(W/2-80,410,clamp(trust,0,100)*1.6,8);
+
+  ctx.fillStyle='#88aacc';
+  ctx.fillText('◀ ▶ switch    ESC back', W/2, 450);
+  ctx.textAlign='left';
+  drawHud();
+
+  if (keyJustPressed['ArrowLeft'])  packIdx = (packIdx-1+packMembers.length)%packMembers.length;
+  if (keyJustPressed['ArrowRight']) packIdx = (packIdx+1)%packMembers.length;
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+
+// =========================================================================
+// === SCENT TRACKING MINIGAME =============================================
+// =========================================================================
+let scentPrints=[], scentScore=0, scentTimer=0;
+function initScent() {
+  scentPrints=[]; scentScore=0; scentTimer=900;
+  const colors=['#ffcc88','#ccddff','#88ff99','#ff88cc'];
+  for (let i=0;i<12;i++){
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    scentPrints.push({
+      x: 80+Math.random()*(W-160),
+      y: 150+Math.random()*280,
+      life: 250+Math.random()*150,
+      clicked: false,
+      color: c,
+    });
+  }
+}
+function drawScent() {
+  drawForestBg();
+  ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,36,W,H-36);
+  scentPrints.forEach(p => {
+    if (p.clicked) return;
+    p.life--;
+    if (p.life<0) return;
+    const a = clamp(p.life/300, 0.1, 0.9);
+    ctx.shadowBlur = 10*a; ctx.shadowColor = p.color;
+    ctx.fillStyle = p.color.replace(')',`,${a})`).replace('#',`rgba(`);
+    // simplified: use fillStyle with alpha via globalAlpha
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    for (let k=0;k<4;k++){
+      const ox = (k%2===0?-2:2);
+      const oy = (k<2?-2:2);
+      ctx.beginPath(); ctx.arc(p.x+ox,p.y+oy,2,0,Math.PI*2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.ellipse(p.x,p.y+1,5,4,0,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
+  ctx.fillStyle='#e8f0ff'; ctx.font='9px "Press Start 2P", monospace';
+  ctx.fillText('SCENT TRACKING — move with ARROWS, SPACE to catch', 20, 60);
+  ctx.fillText('CAUGHT: '+scentScore+'/12', 20, 78);
+  ctx.fillText('TIME: '+Math.ceil(scentTimer/60), W-140, 60);
+
+  // player cursor (wolf sniff)
+  drawFangWolf(scentX, scentY, false, 'idle');
+
+  if (keys['ArrowLeft']) scentX -= 3;
+  if (keys['ArrowRight']) scentX += 3;
+  if (keys['ArrowUp']) scentY -= 3;
+  if (keys['ArrowDown']) scentY += 3;
+  scentX = clamp(scentX,40,W-40); scentY = clamp(scentY,80,H-20);
+  if (keyJustPressed[' ']) {
+    scentPrints.forEach(p => {
+      if (!p.clicked && p.life>0) {
+        const d = Math.hypot(p.x-scentX, p.y-scentY);
+        if (d < 30) { p.clicked = true; scentScore++; beep(700,0.1,'triangle',0.08); }
+      }
+    });
+  }
+  scentTimer--;
+  drawHud();
+
+  if (scentScore>=10 || scentTimer<=0) {
+    const win = scentScore>=7;
+    showResult(win?'SCENT TRACKED!':'TRAILS FADED', win?'Wolf Sense +15':'Try again', ()=>{
+      if (win) { save.stats.wolfSense = clamp(save.stats.wolfSense+15,0,100); save.bones += 10; }
+      advanceChapter();
+      persist();
+      gameState='hub';
+    });
+  }
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+let scentX = W/2, scentY = H/2;
+
+// =========================================================================
+// === HUNT CHALLENGE ======================================================
+// =========================================================================
+let hunt = null;
+function initHunt() {
+  hunt = { x:80, y:380, vy:0, onGround:true, dist:0, target: 800, score:0, obs:[], frame:0, over:false };
+  for (let i=0;i<10;i++) hunt.obs.push({ x: 400+i*150+Math.random()*80, type: Math.random()<0.5?'log':'rock' });
+}
+function drawHunt() {
+  drawForestBg();
+  // parallax ground
+  ctx.fillStyle = '#0a1408';
+  ctx.fillRect(0,420,W,100);
+  // obstacles
+  hunt.obs.forEach(o=>{
+    o.x -= 4;
+    if (o.type==='log') {
+      ctx.fillStyle='#3a2a1a';
+      ctx.fillRect(o.x,405,50,15);
+      ctx.strokeStyle='#1a0a04'; ctx.strokeRect(o.x,405,50,15);
+    } else {
+      ctx.fillStyle='#4a4a5a';
+      ctx.beginPath(); ctx.ellipse(o.x+20,412,22,12,0,0,Math.PI*2); ctx.fill();
+    }
+    if (Math.abs(o.x-hunt.x)<30 && hunt.y>380 && !o.hit) {
+      o.hit = true;
+      hunt.score = Math.max(0,hunt.score-5);
+      beep(150,0.2,'square',0.1);
+    }
+  });
+  // target creature far ahead (deer shape)
+  const tx = W - 80 - (hunt.dist/hunt.target)*0;
+  ctx.fillStyle = '#8a5a2a';
+  ctx.beginPath(); ctx.ellipse(tx,390,20,10,0,0,Math.PI*2); ctx.fill();
+  ctx.fillRect(tx-4,395,2,10); ctx.fillRect(tx+2,395,2,10);
+  ctx.fillStyle='#6a4020'; ctx.beginPath(); ctx.arc(tx+18,382,5,0,Math.PI*2); ctx.fill();
+
+  // Fang
+  hunt.vy += 0.6;
+  hunt.y += hunt.vy;
+  if (hunt.y>=380) { hunt.y=380; hunt.vy=0; hunt.onGround=true; }
+  if (keyJustPressed[' '] && hunt.onGround) { hunt.vy = -11; hunt.onGround=false; beep(500,0.1,'triangle',0.08); }
+  if (keys['ArrowLeft']) hunt.x = clamp(hunt.x-3,40,W-40);
+  if (keys['ArrowRight']) hunt.x = clamp(hunt.x+3,40,W-40);
+
+  drawFangWolf(hunt.x, hunt.y);
+
+  hunt.dist += 3;
+  hunt.frame++;
+  hunt.score = hunt.dist;
+
+  // HUD
+  ctx.fillStyle='rgba(0,0,0,0.6)';
+  ctx.fillRect(20,50,W-40,16);
+  ctx.fillStyle='#ffaa66';
+  ctx.fillRect(20,50,(hunt.dist/hunt.target)*(W-40),16);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.strokeRect(20,50,W-40,16);
+  ctx.fillStyle='#e8f0ff'; ctx.font='8px "Press Start 2P", monospace';
+  ctx.fillText('HUNT: catch the deer! SPACE = leap', 24, 45);
+
+  drawHud();
+  if (hunt.dist>=hunt.target && !hunt.over) {
+    hunt.over = true;
+    showResult('CAUGHT!','Bones +20, Territory +5', ()=>{
+      save.bones+=20; save.stats.territory=clamp(save.stats.territory+5,0,100);
+      advanceChapter(); persist();
+      gameState='hub';
+    });
+  }
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+
+// =========================================================================
+// === TERRITORY MARKING ===================================================
+// =========================================================================
+let territory=null;
+function initTerritory() {
+  territory = { px:W/2, py:H/2, marks:[], rivals:[], time:1200 };
+  for (let i=0;i<6;i++) territory.rivals.push({x:Math.random()*W,y:80+Math.random()*400});
+}
+function drawTerritoryMini() {
+  // top-down map
+  ctx.fillStyle = '#0a1408';
+  ctx.fillRect(0,36,W,H-36);
+  // grid
+  ctx.strokeStyle='rgba(80,120,80,0.2)';
+  for (let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,36); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=36;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  territory.marks.forEach(m => {
+    m.life = (m.life||600)-1;
+    if (m.life<=0) return;
+    ctx.fillStyle = 'rgba(150,220,180,0.5)';
+    ctx.beginPath(); ctx.arc(m.x,m.y,18,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#aaddbb'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(m.x,m.y,18,0,Math.PI*2); ctx.stroke();
+  });
+  territory.marks = territory.marks.filter(m=>m.life>0);
+
+  territory.rivals.forEach(r=>{
+    r.x += Math.sin(frameCount*0.03+r.y)*0.6;
+    r.y += Math.cos(frameCount*0.02+r.x)*0.6;
+    r.x = clamp(r.x,20,W-20); r.y=clamp(r.y,50,H-20);
+    ctx.fillStyle='#aa4444';
+    ctx.beginPath(); ctx.arc(r.x,r.y,6,0,Math.PI*2); ctx.fill();
+    // rivals erase marks
+    territory.marks.forEach(m=>{
+      if (Math.hypot(m.x-r.x,m.y-r.y)<20) m.life-=2;
+    });
+  });
+
+  // Fang
+  if (keys['ArrowLeft']) territory.px -= 3;
+  if (keys['ArrowRight']) territory.px += 3;
+  if (keys['ArrowUp']) territory.py -= 3;
+  if (keys['ArrowDown']) territory.py += 3;
+  territory.px = clamp(territory.px,20,W-20); territory.py=clamp(territory.py,50,H-20);
+  if (keyJustPressed[' ']) {
+    territory.marks.push({x:territory.px,y:territory.py,life:600});
+    thudSound();
+  }
+  drawFangWolf(territory.px, territory.py);
+
+  territory.time--;
+  const cov = territory.marks.length*5;
+  ctx.fillStyle = '#e8f0ff'; ctx.font='9px "Press Start 2P", monospace';
+  ctx.fillText('MARKS: '+territory.marks.length+'    TIME: '+Math.ceil(territory.time/60), 20, 55);
+
+  drawHud();
+  if (territory.time<=0) {
+    const win = territory.marks.length >= 6;
+    showResult(win?'TERRITORY MARKED!':'NOT ENOUGH', win?'Territory +15':'Try again', ()=>{
+      if (win) { save.stats.territory=clamp(save.stats.territory+15,0,100); save.bones+=12; }
+      advanceChapter(); persist(); gameState='hub';
+    });
+  }
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+
+// =========================================================================
+// === FROST SPIRIT BATTLE =================================================
+// =========================================================================
+let battle=null;
+function initBattle() {
+  battle = {
+    spirit: { hp:80, hostility:50, curiosity:20 },
+    fang: { hp:100 },
+    log: ['A Frost Spirit drifts out of the mist...'],
+    turn:'player', selected:0, timer:180,
+    options: getBattleOptions(), done:false
+  };
+}
+function getBattleOptions() {
+  if (save.currentForm==='wolf')  return ['BITE','DODGE','HOWL'];
+  return ['CHARM','REASON','FLEE'];
+}
+function drawBattle() {
+  drawForestBg('cold');
+  ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(0,36,W,H-36);
+  // spirit
+  drawFrostSpirit(W/2, 200);
+  // Fang
+  if (save.currentForm==='wolf') drawFangWolf(150, 400);
+  else drawFangHuman(150, 400);
+
+  // bars
+  ctx.fillStyle='#e8f0ff'; ctx.font='8px "Press Start 2P", monospace';
+  ctx.fillText('SPIRIT HP', W/2-40, 255);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W/2-60,260,120,8);
+  ctx.fillStyle='#88ccff'; ctx.fillRect(W/2-60,260,battle.spirit.hp*1.5,8);
+  ctx.fillStyle='#e8f0ff';
+  ctx.fillText('HOSTILITY', W/2-40, 285);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W/2-60,290,120,6);
+  ctx.fillStyle='#ff6666'; ctx.fillRect(W/2-60,290,battle.spirit.hostility*1.2,6);
+  ctx.fillStyle='#e8f0ff';
+  ctx.fillText('CURIOSITY', W/2-40, 308);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W/2-60,313,120,6);
+  ctx.fillStyle='#ffff88'; ctx.fillRect(W/2-60,313,battle.spirit.curiosity*1.2,6);
+
+  ctx.fillText('FANG HP', 20, 430);
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(20,435,150,8);
+  ctx.fillStyle='#88ff88'; ctx.fillRect(20,435,battle.fang.hp*1.5,8);
+
+  // log
+  ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(20,450,W-40,26);
+  ctx.fillStyle='#ffeebb'; ctx.font='10px Nunito';
+  ctx.fillText(battle.log[battle.log.length-1]||'', 30, 468);
+
+  // options
+  battle.options.forEach((opt,i)=>{
+    const x = 60+i*200;
+    ctx.fillStyle = i===battle.selected?'rgba(200,220,255,0.8)':'rgba(40,60,80,0.7)';
+    roundRect(x-40,485,140,24,4); ctx.fill();
+    ctx.strokeStyle = '#88ccff'; ctx.lineWidth=1;
+    roundRect(x-40,485,140,24,4); ctx.stroke();
+    ctx.fillStyle = i===battle.selected?'#0a1408':'#e8f0ff';
+    ctx.font = '9px "Press Start 2P", monospace';
+    ctx.textAlign='center';
+    ctx.fillText(opt, x+30, 502);
+  });
+  ctx.textAlign='left';
+
+  // timer
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W-110,44,90,6);
+  ctx.fillStyle='#ffaa88'; ctx.fillRect(W-110,44,battle.timer/2,6);
+
+  drawHud();
+  if (battle.done) {
+    if (keyJustPressed[' ']) gameState='hub';
+    return;
+  }
+  if (battle.turn==='player') {
+    battle.timer--;
+    if (keyJustPressed['ArrowLeft'])  battle.selected=(battle.selected-1+battle.options.length)%battle.options.length;
+    if (keyJustPressed['ArrowRight']) battle.selected=(battle.selected+1)%battle.options.length;
+    if (keyJustPressed[' '] || battle.timer<=0) doBattleAction();
+    if (keyJustPressed['t']||keyJustPressed['T']) {
+      startTransform(save.currentForm==='human'?'wolf':'human');
+      battle.options = getBattleOptions();
+    }
+  } else {
+    battle.timer--;
+    if (battle.timer<=0) enemyTurn();
+  }
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+function doBattleAction() {
+  const a = battle.options[battle.selected];
+  if (a==='BITE') { battle.spirit.hp -= 20; battle.spirit.hostility+=10; battle.log.push('Fang bites!'); beep(600,0.1,'square',0.1); }
+  else if (a==='DODGE') { battle.log.push('Fang weaves through the mist.'); battle.spirit.hostility-=5; }
+  else if (a==='HOWL') { battle.log.push('Fang howls! The spirit freezes.'); battle.spirit.hp-=5; battle.turn='playerAgain'; howlSound(); }
+  else if (a==='CHARM') { battle.spirit.curiosity+=20; battle.spirit.hostility-=10; battle.log.push('Fang speaks softly. The spirit leans close.'); }
+  else if (a==='REASON') { battle.spirit.curiosity+=25; battle.spirit.hostility-=15; battle.log.push('"What do you want?" Fang asks. It pauses.'); }
+  else if (a==='FLEE') { battle.log.push('Fang retreats.'); battle.done=true; gameState='hub'; return; }
+  battle.timer=180;
+  if (battle.turn==='playerAgain') { battle.turn='player'; return; }
+  battle.turn='enemy';
+  checkBattleEnd();
+}
+function enemyTurn() {
+  if (battle.done) return;
+  if (battle.spirit.curiosity>75) {
+    battle.log.push('The spirit dissolves. It was lonely. Clue found.');
+    battle.spirit.hp = 0;
+    save.frostSpiritsReasoned++;
+  } else if (battle.spirit.hostility>60) {
+    battle.fang.hp -= 15;
+    battle.log.push('The spirit surges cold!');
+    eerieSound();
+  } else {
+    battle.log.push('The spirit drifts back, watching.');
+  }
+  battle.turn='player'; battle.timer=180;
+  checkBattleEnd();
+}
+function checkBattleEnd() {
+  if (battle.spirit.hp<=0) {
+    battle.done=true;
+    chordSound();
+    save.stats.wolfSense = clamp(save.stats.wolfSense+15,0,100);
+    save.bones+=15;
+    advanceChapter();
+    battle.log.push('VICTORY! Press SPACE.');
+    persist();
+  } else if (battle.fang.hp<=0) {
+    battle.done=true;
+    battle.log.push('Defeated. Press SPACE to return.');
+  }
+}
+
+// =========================================================================
+// === STEALTH (FROST PALACE) =============================================
+// =========================================================================
+let stealth=null;
+function initStealth() {
+  stealth = {
+    px: 60, py: H-60,
+    pillars: [],
+    spirits: [],
+    goal: {x:W-80, y:80},
+    seen: false, won: false,
+  };
+  for (let i=0;i<10;i++) stealth.pillars.push({x:80+Math.random()*(W-160),y:80+Math.random()*360,r:18});
+  for (let i=0;i<5;i++) stealth.spirits.push({x:100+i*120,y:150+Math.random()*200,t:Math.random()*6,sp:0.02+Math.random()*0.02,rad:100});
+}
+function drawStealth() {
+  // frost palace bg
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0a2030'); bg.addColorStop(1,'#1a4060');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // ice spires
+  for (let i=0;i<6;i++){
+    ctx.fillStyle='rgba(180,220,255,0.15)';
+    ctx.beginPath();
+    ctx.moveTo(i*120+20,H); ctx.lineTo(i*120+60,100); ctx.lineTo(i*120+100,H); ctx.closePath(); ctx.fill();
+  }
+  // wisps overlay
+  ctx.fillStyle='rgba(180,220,255,0.05)';
+  ctx.fillRect(0,0,W,H);
+
+  stealth.pillars.forEach(p=>{
+    ctx.fillStyle='rgba(220,240,255,0.4)';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.6)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.stroke();
+  });
+  // goal
+  ctx.shadowBlur=20; ctx.shadowColor='#ffaa44';
+  ctx.fillStyle='#ffaa44';
+  ctx.beginPath(); ctx.arc(stealth.goal.x, stealth.goal.y, 14, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#e8f0ff'; ctx.font='8px "Press Start 2P", monospace';
+  ctx.fillText('RUST',stealth.goal.x-14,stealth.goal.y-20);
+
+  // spirits patrol
+  stealth.spirits.forEach((s,i)=>{
+    s.t += s.sp;
+    s.x = 100+i*100 + Math.sin(s.t)*80;
+    s.y = 150+Math.cos(s.t*0.7)*80;
+    drawFrostSpirit(s.x, s.y, i);
+    // dot indicator
+    ctx.strokeStyle='rgba(150,200,255,0.2)';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.rad,0,Math.PI*2); ctx.stroke();
+  });
+
+  // Fang (human form required)
+  if (keys['ArrowLeft']) stealth.px-=2.5;
+  if (keys['ArrowRight']) stealth.px+=2.5;
+  if (keys['ArrowUp']) stealth.py-=2.5;
+  if (keys['ArrowDown']) stealth.py+=2.5;
+  stealth.px = clamp(stealth.px,20,W-20); stealth.py=clamp(stealth.py,40,H-20);
+  drawFangHuman(stealth.px, stealth.py);
+
+  // detection
+  if (save.currentForm==='wolf') {
+    // wolf warmth attracts — big problem
+    stealth.spirits.forEach(s=>{
+      if (Math.hypot(s.x-stealth.px, s.y-stealth.py)<s.rad) stealth.seen = true;
+    });
+  } else {
+    stealth.spirits.forEach(s=>{
+      if (Math.hypot(s.x-stealth.px, s.y-stealth.py)<40) stealth.seen = true;
+    });
+  }
+
+  if (stealth.seen) {
+    stealth.px = 60; stealth.py=H-60; stealth.seen=false;
+    eerieSound();
+  }
+
+  if (Math.hypot(stealth.goal.x-stealth.px, stealth.goal.y-stealth.py)<20 && !stealth.won) {
+    stealth.won=true;
+    showResult('FOUND RUST!','Transform minigame next...',()=>{
+      transformGame = { count:0, target:5, time:900 };
+      gameState='transformGame';
+    });
+  }
+
+  ctx.fillStyle='#e8f0ff'; ctx.font='8px "Press Start 2P", monospace';
+  ctx.fillText('FROST PALACE — reach Rust (ARROWS, T to transform)', 20, 55);
+  ctx.fillText(save.currentForm==='human'?'HUMAN FORM — hidden':'WOLF FORM — warmth attracts!', 20, 70);
+  drawHud();
+
+  if (keyJustPressed['t']||keyJustPressed['T']) startTransform(save.currentForm==='human'?'wolf':'human');
+  if (keyJustPressed['Escape']) gameState='hub';
+}
+
+// === Transform minigame (Chapter 8) ===
+let transformGame = null;
+function drawTransformGame() {
+  drawForestBg();
+  ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H);
+
+  // ice block with Rust
+  ctx.fillStyle='rgba(200,230,255,0.5)';
+  roundRect(W/2-50,H/2-50,100,100,8); ctx.fill();
+  drawRust(W/2, H/2);
+  const cracks = transformGame.count;
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1;
+  for (let i=0;i<cracks;i++){
+    ctx.beginPath(); ctx.moveTo(W/2-50+i*20, H/2-50); ctx.lineTo(W/2-40+i*20, H/2+50); ctx.stroke();
+  }
+
+  ctx.fillStyle='#e8f0ff'; ctx.font='10px "Press Start 2P", monospace';
+  ctx.textAlign='center';
+  ctx.fillText('TRANSFORM 5 TIMES IN 15 SECONDS — press T', W/2, 80);
+  ctx.fillText('PROGRESS: '+transformGame.count+'/5', W/2, 110);
+  ctx.fillText('TIME: '+Math.ceil(transformGame.time/60), W/2, 130);
+  ctx.textAlign='left';
+
+  drawHud();
+  transformGame.time--;
+  if ((keyJustPressed['t']||keyJustPressed['T']) && !transformState) {
+    startTransform(save.currentForm==='human'?'wolf':'human');
+    transformGame.count++;
+    if (transformGame.count>=5) {
+      showResult('RUST FREED!','Chapter 8 complete — Pack Reunited',()=>{
+        save.currentChapter = 8;
+        if (!save.chaptersCompleted.includes(7)) save.chaptersCompleted.push(7);
+        if (!save.chaptersCompleted.includes(8)) save.chaptersCompleted.push(8);
+        save.packRelationships.rust = 100;
+        save.stats.packTrust=100; save.stats.wolfSense=100; save.stats.territory=100;
+        persist();
+        gameState='hub';
+      });
+    }
+  }
+  if (transformGame.time<=0) {
+    showResult('TOO SLOW','Try again',()=>{ initStealth(); gameState='stealth'; });
+  }
+}
+
+// =========================================================================
+// === STORY CHAPTERS ======================================================
+// =========================================================================
+const chapters = [
+  { n:1, title:'THE NEW BLOOD', lines:[
+    'Fang arrives at pack territory.',
+    'GREY stands on the Alpha Stone, evaluating her.',
+    'GREY: "The territory is what matters. Can you protect it?"',
+    'FANG: "Yes."',
+    'Grey looks at her a long moment. Then walks away.',
+    'That was acceptance. PACK TRUST +15.',
+  ]},
+  { n:2, title:'A SPACE IN THE PACK', lines:[
+    'Nobody talks directly about Rust.',
+    'Moon keeps staring at the eastern forest.',
+    'IVORY: "Rust was young and curious."',
+    'IVORY: "The eastern forest changed three weeks ago."',
+    'IVORY: "He went to look. He did not come back."',
+    'The investigation begins.',
+  ]},
+  { n:3, title:'THE WRONG SMELL', lines:[
+    'A cold smell that does not belong.',
+    'Ice crystals on eastern trees. Not natural.',
+    'GREY: "You noticed. The cold patches are growing."',
+    'Something is wrong in the east.',
+  ]},
+  { n:4, title:'WHAT MOON SAW', lines:[
+    'MOON: "Rust was chasing a firefly. He was laughing."',
+    'MOON: "He did not come back."',
+    'A vision of Rust running into darkness.',
+    'FROST SPIRITS revealed. Ancient. Cold. Dangerous.',
+  ]},
+  { n:5, title:'INTO THE DARK PART', lines:[
+    'Fang and Ivory investigate the eastern territory.',
+    'Trees frozen. Silver. Slightly dying.',
+    'First Frost Spirit encounter — it retreats.',
+    'WOLF SENSE +20.',
+  ]},
+  { n:6, title:'WHAT SHADOW KNOWS', lines:[
+    'SHADOW: "I know where Rust is. He is not dead."',
+    'SHADOW: "The Frost Spirits took him for his warmth."',
+    'SHADOW: "They have been starving of warmth for a century."',
+    'FANG: "Why didn\'t you tell Grey?"',
+    'SHADOW: "Grey would go alone. Grey would not come back."',
+    'SHADOW: "You are different. Both wolf and human."',
+    'SHADOW: "The Spirits are drawn to wolf warmth but ignore humans."',
+    'KEY REVELATION: your dual nature is the key.',
+  ]},
+  { n:7, title:'THE FROST PALACE', lines:[
+    'Deep in the coldest forest: a palace of ice.',
+    'Frost Spirits drift through like ghosts.',
+    'You must navigate in HUMAN FORM.',
+    'Move between pillars. Avoid the patrols. Find Rust.',
+  ]},
+  { n:8, title:'PACK REUNITED', lines:[
+    'RUST: "...I was chasing a firefly. I KNOW. I know."',
+    'RUST: "Do not say it." Then, quietly: "How long?"',
+    'FANG: "Three weeks."',
+    'RUST: "...did Moon worry?"',
+    'FANG: "Moon sat outside the den every night."',
+    'RUST: "Let\'s go home."',
+    'GREY: "You found what we could not."',
+    'GREY: "The territory is yours to defend."',
+    'Moon is sitting on Fang\'s foot.',
+    'FANG: "...yeah. I want it."',
+  ]},
+];
+function drawStory() {
+  drawForestBg();
+  ctx.fillStyle='rgba(0,0,0,0.75)'; ctx.fillRect(40,70,W-80,H-140);
+  ctx.strokeStyle='#88aacc'; ctx.lineWidth=2;
+  ctx.strokeRect(40,70,W-80,H-140);
+
+  const ch = chapters[storyChapter-1] || chapters[0];
+  ctx.fillStyle='#e8f0ff'; ctx.font='14px "Press Start 2P", monospace';
+  ctx.textAlign='center';
+  ctx.fillText('CHAPTER '+ch.n, W/2, 110);
+  ctx.font='10px "Press Start 2P", monospace';
+  ctx.fillStyle='#ffeebb';
+  ctx.fillText(ch.title, W/2, 135);
+
+  ctx.font='12px Nunito, sans-serif';
+  ctx.fillStyle='#d8e0f0';
+  const visible = Math.min(storyLine+1, ch.lines.length);
+  for (let i=0;i<visible;i++){
+    ctx.fillText(ch.lines[i], W/2, 180+i*28);
+  }
+  ctx.textAlign='left';
+
+  ctx.fillStyle='#88aacc';
+  ctx.font='8px "Press Start 2P", monospace';
+  ctx.textAlign='center';
+  ctx.fillText('SPACE continue    ESC back', W/2, H-40);
+  ctx.textAlign='left';
+
+  if (keyJustPressed[' ']) {
+    if (storyLine < ch.lines.length-1) storyLine++;
+    else {
+      // finish chapter
+      if (!save.chaptersCompleted.includes(ch.n)) {
+        save.chaptersCompleted.push(ch.n);
+        if (ch.n===1) { save.stats.packTrust+=15; save.packRelationships.grey+=20; }
+        if (ch.n===2) { save.packRelationships.ivory+=20; save.packRelationships.moon+=15; }
+        if (ch.n===5) { save.stats.wolfSense+=20; }
+        if (ch.n===6) { save.packRelationships.shadow+=40; }
+        if (save.currentChapter<ch.n+1 && ch.n<8) save.currentChapter = ch.n+1;
+        addDiaryForChapter(ch.n);
+        chordSound();
+      }
+      persist();
+      gameState='hub';
+    }
+  }
+  if (keyJustPressed['Escape']) gameState='hub';
+
+  // allow switching chapters with arrows
+  if (keyJustPressed['ArrowLeft'] && storyChapter>1) { storyChapter--; storyLine=0; }
+  if (keyJustPressed['ArrowRight'] && storyChapter<save.currentChapter) { storyChapter++; storyLine=0; }
+}
+
+function advanceChapter() {
+  // advancing by completing minigames — small nudge
+  if (save.currentChapter<8) {
+    // only advance if chapter action matches
+    // simple: do nothing here, story handles major advancement
+  }
+}
+
+// =========================================================================
+// === DIARY / DEN ========================================================
+// =========================================================================
+const diaryEntries = {
+  day1: '"Grey looked at me like I was something he hadn\'t decided about yet. That\'s fine. I haven\'t decided about him either."',
+  meetRust: '"There was a wolf named Rust here. Nobody will tell me what happened. But Moon keeps looking east. I\'m going east."',
+  meetMoon: '"The pup attached herself to my foot and followed me for two hours. Her name is Moon. I have a shadow now apparently."',
+  shadowMeeting: '"Shadow told me everything tonight. I was right. The eastern forest is wrong. Rust is alive. I am going to bring him home."',
+  findingRust: '"He was chasing a firefly. I cannot even be angry. I probably would have done the same thing."',
+  packAccepted: '"Grey said the territory is mine to protect. I said yes. I meant it. That surprised me a little."',
+};
+function addDiaryForChapter(n) {
+  const map = {1:'day1',2:'meetMoon',4:'meetRust',6:'shadowMeeting',8:'packAccepted'};
+  const k = map[n];
+  if (k && !save.diaryEntries.includes(k)) save.diaryEntries.push(k);
+}
+let denChoice = 0;
+function drawDen() {
+  // warm interior
+  const bg = ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,400);
+  bg.addColorStop(0,'#2a1a12'); bg.addColorStop(1,'#0a0604');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // curved walls
+  ctx.strokeStyle='#4a2a18'; ctx.lineWidth=10;
+  ctx.beginPath(); ctx.ellipse(W/2,H/2+50,320,260,0,Math.PI,0); ctx.stroke();
+  // glowing moss
+  for (let i=0;i<10;i++){
+    ctx.shadowBlur=8; ctx.shadowColor='rgba(120,220,150,0.6)';
+    ctx.fillStyle='rgba(120,220,150,0.5)';
+    ctx.beginPath(); ctx.arc(Math.cos(i)*240+W/2, Math.sin(i)*180+H/2, 4,0,Math.PI*2); ctx.fill();
+  }
+  ctx.shadowBlur=0;
+
+  // bed of leaves
+  ctx.fillStyle='#3a2a14';
+  ctx.beginPath(); ctx.ellipse(W/2,H-80,140,40,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#5a3a18';
+  for (let i=0;i<20;i++){
+    ctx.beginPath(); ctx.ellipse(W/2-100+i*10,H-80+Math.sin(i)*8,6,3,i*0.3,0,Math.PI*2); ctx.fill();
+  }
+
+  // round window
+  ctx.fillStyle='#0a2040';
+  ctx.beginPath(); ctx.arc(130,160,50,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#4a2a18'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.arc(130,160,50,0,Math.PI*2); ctx.stroke();
+  drawMoon(115,140,10);
+  // stars in window
+  for (let i=0;i<10;i++){
+    ctx.fillStyle='rgba(200,220,255,0.8)';
+    ctx.fillRect(100+Math.sin(i*3)*30,150+Math.cos(i*2)*25,1,1);
+  }
+
+  // glow flower
+  ctx.shadowBlur=15; ctx.shadowColor='#ffccaa';
+  ctx.fillStyle='#ffccaa';
+  ctx.beginPath(); ctx.arc(W-140,200,6,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#2a4a2a';
+  ctx.fillRect(W-141,206,2,30);
+
+  // Moon pup sleeping
+  ctx.save(); ctx.translate(W-170,H-90);
+  drawWolf(0,0,'#c8d0e8','#e0e8f8','#6699ff',0.4,{phase:4});
+  ctx.restore();
+
+  // journal
+  ctx.fillStyle='#5a3a18';
+  ctx.fillRect(200,H-120,60,40);
+  ctx.fillStyle='#ffeebb'; ctx.font='7px "Press Start 2P", monospace';
+  ctx.fillText('JOURNAL',205,H-100);
+
+  // Fang
+  drawFangHuman(W/2, H-110);
+
+  // options
+  const choices = ['BED','JOURNAL','WINDOW','FLOWER','EXIT'];
+  choices.forEach((c,i)=>{
+    const x = 70+i*130;
+    const sel = i===denChoice;
+    ctx.fillStyle = sel?'rgba(255,220,150,0.9)':'rgba(40,20,10,0.8)';
+    roundRect(x-50,40,100,28,4); ctx.fill();
+    ctx.strokeStyle='#8a5a2a'; ctx.lineWidth=1.2;
+    roundRect(x-50,40,100,28,4); ctx.stroke();
+    ctx.fillStyle = sel?'#2a1a0a':'#ffeebb';
+    ctx.font='9px "Press Start 2P", monospace'; ctx.textAlign='center';
+    ctx.fillText(c, x, 58);
+  });
+  ctx.textAlign='left';
+
+  if (denMsg) {
+    ctx.fillStyle='rgba(0,0,0,0.85)';
+    roundRect(60,H-240,W-120,80,6); ctx.fill();
+    ctx.strokeStyle='#ffeebb'; ctx.strokeRect(60,H-240,W-120,80);
+    ctx.fillStyle='#ffeebb'; ctx.font='11px Nunito, sans-serif';
+    wrapText(denMsg, 80, H-220, W-160, 16);
+  }
+
+  drawHud();
+  if (keyJustPressed['ArrowLeft']) denChoice=(denChoice-1+choices.length)%choices.length;
+  if (keyJustPressed['ArrowRight']) denChoice=(denChoice+1)%choices.length;
+  if (keyJustPressed[' ']) {
+    const c = choices[denChoice];
+    if (c==='BED') { save.stats.wolfSense=clamp(save.stats.wolfSense+5,0,100); denMsg='Fang rests. Her silver fur dreams of moonlight. (+5 Sense)'; persist(); }
+    else if (c==='JOURNAL') {
+      const entries = save.diaryEntries.length? save.diaryEntries.map(k=>diaryEntries[k]).join('  /  ') : '"A blank page. Still deciding what to write."';
+      denMsg = entries;
+    }
+    else if (c==='WINDOW') { denMsg = 'Outside: '+(save.currentChapter<5?'the forest breathes. A firefly drifts past.':save.currentChapter<8?'the eastern trees glow cold. She watches.':'the whole pack is resting. Home.'); }
+    else if (c==='FLOWER') { denMsg = 'The glow flower pulses softly. Fang watches it for a long time and says nothing.'; }
+    else if (c==='EXIT') { gameState='hub'; denMsg=''; }
+  }
+  if (keyJustPressed['Escape']) { gameState='hub'; denMsg=''; }
+}
+let denMsg = '';
+function wrapText(text, x, y, maxW, lh) {
+  const words = text.split(' ');
+  let line = '', ly = y;
+  for (const w of words) {
+    const test = line+w+' ';
+    if (ctx.measureText(test).width > maxW) {
+      ctx.fillText(line, x, ly); line = w+' '; ly += lh;
+    } else line = test;
+  }
+  ctx.fillText(line, x, ly);
+}
+
+// =========================================================================
+// === GENERIC RESULT DIALOG ==============================================
+// =========================================================================
+let resultDialog = null;
+function showResult(title, msg, cb) {
+  resultDialog = { title, msg, cb };
+  gameState = 'result';
+}
+function drawResult() {
+  drawForestBg();
+  ctx.fillStyle='rgba(0,0,0,0.8)'; ctx.fillRect(W/2-180,H/2-90,360,180);
+  ctx.strokeStyle='#88ccaa'; ctx.lineWidth=2; ctx.strokeRect(W/2-180,H/2-90,360,180);
+  ctx.fillStyle='#e8f0ff'; ctx.font='14px "Press Start 2P", monospace'; ctx.textAlign='center';
+  ctx.fillText(resultDialog.title, W/2, H/2-30);
+  ctx.font='11px Nunito, sans-serif'; ctx.fillStyle='#ffeebb';
+  ctx.fillText(resultDialog.msg, W/2, H/2+10);
+  ctx.fillStyle='#88ccff'; ctx.font='9px "Press Start 2P", monospace';
+  ctx.fillText('SPACE to continue', W/2, H/2+60);
+  ctx.textAlign='left';
+  drawHud();
+  if (keyJustPressed[' ']) {
+    const cb = resultDialog.cb; resultDialog = null;
+    if (cb) cb();
+  }
+}
+
+// =========================================================================
+// === GAME LOOP ==========================================================
+// =========================================================================
+function loop() {
+  frameCount++;
+  ctx.clearRect(0,0,W,H);
+
+  switch(gameState) {
+    case 'title': drawTitle(); break;
+    case 'hub': drawHub(); break;
+    case 'pack': drawPack(); break;
+    case 'hunt': drawHunt(); break;
+    case 'territory': drawTerritoryMini(); break;
+    case 'scent': drawScent(); break;
+    case 'battle': drawBattle(); break;
+    case 'stealth': drawStealth(); break;
+    case 'transformGame': drawTransformGame(); break;
+    case 'story': drawStory(); break;
+    case 'den': drawDen(); break;
+    case 'result': drawResult(); break;
+  }
+  if (transformState) drawTransform();
+
+  // transition fade
+  if (transitionIn > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${transitionIn})`;
+    ctx.fillRect(0,0,W,H);
+    transitionIn -= 0.04;
+  }
+
+  keyJustPressed = {};
+  requestAnimationFrame(loop);
+}
+
+// initial banner if full moon
+if (isFullMoon) {
+  // flash once at start, handled visually in hub
+}
+persist();
+loop();
+})();
+</script>
+</body>
+</html>

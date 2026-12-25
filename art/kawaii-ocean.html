@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NORA'S KAWAII OCEAN 🌊</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #fff0f5;
+    color: #5a3a4a;
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+  }
+
+  /* === NAV === */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(255,248,250,0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 2px solid rgba(255,154,168,0.3);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(255,154,168,0.15);
+  }
+  .nav-logo {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: #ff9aa8;
+    line-height: 1.4;
+  }
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .nav-link {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: #cc7080;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .nav-link:hover {
+    background: rgba(255,154,168,0.15);
+    color: #ff9aa8;
+  }
+
+  /* === HERO === */
+  .hero {
+    position: relative;
+    width: 100vw;
+    margin-top: 60px;
+    height: 500px;
+  }
+  #hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .hero-overlay {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding-top: 40px;
+    pointer-events: none;
+  }
+  .hero-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.6rem;
+    color: #ff5a78;
+    text-shadow: 3px 3px 0 #fff, 0 0 20px rgba(255,154,168,0.6);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .hero-tag {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    color: #cc4060;
+    text-shadow: 2px 2px 0 #fff;
+    margin-bottom: 18px;
+  }
+  .hero-emojis {
+    font-size: 2rem;
+    letter-spacing: 8px;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 12px rgba(255,154,168,0.4);
+  }
+  .hero-btn {
+    pointer-events: all;
+    display: inline-block;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+    background: linear-gradient(135deg, #ff9aa8, #ff7088);
+    color: white;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,90,120,0.4);
+    transition: all 0.2s ease;
+  }
+  .hero-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 30px rgba(255,90,120,0.55);
+  }
+
+  /* === SECTIONS === */
+  .section {
+    padding: 60px 20px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    color: #ff5a78;
+    text-align: center;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .section-sub {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #aa6080;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  /* === CREATURE CARDS === */
+  .creatures-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+  .creature-card {
+    background: white;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(255,154,168,0.2), 0 2px 8px rgba(255,154,168,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .creature-card:hover {
+    transform: translateY(-8px) rotate(0.5deg);
+    box-shadow: 0 20px 50px rgba(255,154,168,0.35), 0 4px 12px rgba(255,154,168,0.2);
+    border-color: var(--creature-color);
+  }
+  .creature-canvas-container {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--creature-bg);
+  }
+  .creature-canvas { display: block; }
+  .creature-card-body { padding: 20px 22px 22px; }
+  .creature-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: var(--creature-color);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .creature-species {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: #aaaaaa;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .creature-personality {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: #555555;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .creature-quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: var(--creature-color);
+    background: var(--creature-bg);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .creature-fun-fact {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    color: #777777;
+    line-height: 1.7;
+    border-left: 3px solid var(--creature-color);
+    padding-left: 10px;
+  }
+  .creature-loves {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem;
+    color: #888888;
+  }
+  .creature-loves-label {
+    font-weight: 700;
+    color: var(--creature-color);
+  }
+
+  /* === GENERATOR === */
+  .generator-box {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 28px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(255,154,168,0.2);
+    border: 2px dashed #ffb3c6;
+  }
+  .generator-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    background: linear-gradient(135deg, #c7b8ea, #ff9aa8);
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(199,184,234,0.5);
+    transition: all 0.2s;
+  }
+  .generator-btn:hover { transform: scale(1.05); }
+  .generator-result {
+    margin-top: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fff0f5, #fff8fa);
+    border-radius: 18px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #cc4060;
+    min-height: 50px;
+  }
+
+  /* === MATCHING GAME === */
+  .matching-game {
+    max-width: 700px;
+    margin: 40px auto 0;
+    background: white;
+    border-radius: 28px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(255,154,168,0.2);
+    text-align: center;
+  }
+  .matching-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px auto 0;
+    max-width: 480px;
+  }
+  .match-card {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #ff9aa8, #ff7088);
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 4px 12px rgba(255,154,168,0.3);
+    transition: all 0.3s;
+    user-select: none;
+  }
+  .match-card.flipped {
+    background: white;
+    border: 2px solid #ff9aa8;
+    transform: rotateY(180deg) scale(1.02);
+  }
+  .match-card.matched {
+    background: #b5ead7;
+    cursor: default;
+    opacity: 0.7;
+  }
+  .match-status {
+    margin-top: 16px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #cc4060;
+  }
+
+  /* === ABOUT === */
+  .about-box {
+    max-width: 700px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #fff8fa, #fff0f5);
+    border-radius: 32px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(255,154,168,0.2);
+    border: 2px solid rgba(255,154,168,0.2);
+  }
+  .about-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: #aa4060;
+    line-height: 1.8;
+    white-space: pre-line;
+  }
+  .about-sig {
+    margin-top: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    color: #cc7080;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* === STICKER PANEL === */
+  .sticker-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 14px 18px;
+    box-shadow: 0 8px 30px rgba(255,154,168,0.3);
+    border: 2px solid rgba(255,154,168,0.3);
+    z-index: 800;
+    max-width: 240px;
+  }
+  .sticker-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: #ff5a78;
+    margin-bottom: 8px;
+  }
+  .sticker-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sticker-slot {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #fff0f5;
+    border: 1px dashed #ffb3c6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+  }
+  .sticker-slot.unlocked {
+    background: linear-gradient(135deg, #ffe0ea, #fff0f5);
+    border-style: solid;
+    border-color: #ff9aa8;
+    box-shadow: 0 0 10px rgba(255,154,168,0.4);
+  }
+
+  /* === FOOTER === */
+  .footer {
+    margin-top: 80px;
+    padding: 50px 20px 30px;
+    text-align: center;
+    background: linear-gradient(180deg, transparent, rgba(255,154,168,0.15));
+  }
+  .footer-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.85rem;
+    color: #ff5a78;
+    margin-bottom: 12px;
+  }
+  .footer-tag {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #aa6080;
+    margin-bottom: 18px;
+  }
+  .footer-row {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: #cc7080;
+    margin-bottom: 6px;
+  }
+  .footer-credit {
+    margin-top: 20px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: #aa6080;
+  }
+  .footer-back {
+    display: inline-block;
+    margin-top: 18px;
+    font-family: 'Nunito', sans-serif;
+    color: #ff5a78;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 2px solid #ff9aa8;
+    transition: all 0.2s;
+  }
+  .footer-back:hover {
+    background: #ff9aa8;
+    color: white;
+  }
+
+  /* === POPUP === */
+  .popup-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,180,200,0.5);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+  }
+  .popup-overlay.active { display: flex; }
+  .popup-card {
+    background: white;
+    border-radius: 32px;
+    max-width: 600px;
+    width: 100%;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(255,90,120,0.3);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .popup-close {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: #ff9aa8;
+    color: white;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255,154,168,0.4);
+  }
+  #popup-canvas {
+    display: block;
+    margin: 0 auto 20px;
+  }
+  .popup-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    color: var(--creature-color, #ff5a78);
+    margin-bottom: 8px;
+  }
+  .popup-species {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #aa6080;
+    margin-bottom: 16px;
+  }
+  .popup-quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: var(--creature-color, #ff5a78);
+    margin: 18px 0;
+    padding: 14px 20px;
+    background: var(--creature-bg, #fff0f5);
+    border-radius: 16px;
+  }
+  .popup-info {
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    color: #555;
+    line-height: 1.7;
+    font-size: 0.92rem;
+    margin-top: 12px;
+  }
+  .popup-info b { color: var(--creature-color, #ff5a78); }
+  .popup-tap {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: #aa8090;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav class="nav">
+  <div class="nav-logo">NORA'S<br>KAWAII OCEAN 🌊</div>
+  <div class="nav-links">
+    <a href="#collection" class="nav-link">🦑 Collection</a>
+    <a href="#about" class="nav-link">✨ About</a>
+    <a href="#characters" class="nav-link">💜 Characters</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay">
+    <h1 class="hero-title">NORA'S KAWAII<br>OCEAN 🌊</h1>
+    <div class="hero-tag">"Welcome to the cutest corner of the sea!!"</div>
+    <div class="hero-emojis">🦑 🪼 🦞 🐠 🐙 🦈 🐚 🐋</div>
+    <button class="hero-btn" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">MEET THE CREATURES</button>
+  </div>
+</section>
+
+<section class="section" id="collection">
+  <h2 class="section-title">THE COLLECTION</h2>
+  <div class="section-sub">Eight cuties to meet and love ♡</div>
+  <div class="creatures-grid" id="creatures-grid"></div>
+</section>
+
+<section class="section" id="generator">
+  <h2 class="section-title">CREATURE GENERATOR</h2>
+  <div class="section-sub">Make your very own kawaii friend ✨</div>
+  <div class="generator-box">
+    <button class="generator-btn" onclick="generateCreature()">✨ Generate my kawaii creature!!</button>
+    <div class="generator-result" id="gen-result">Press the button to make a friend ♡</div>
+  </div>
+
+  <div class="matching-game">
+    <h3 style="font-family:'Press Start 2P',cursive;font-size:0.8rem;color:#ff5a78;margin-bottom:6px;">MATCHING GAME</h3>
+    <div style="font-family:'Dancing Script',cursive;font-size:1.2rem;color:#aa6080;">find all the pairs!</div>
+    <div class="matching-grid" id="match-grid"></div>
+    <div class="match-status" id="match-status">moves: 0 · pairs: 0/8</div>
+    <button class="generator-btn" style="margin-top:14px;font-size:0.6rem;" onclick="initMatching()">🔁 New Game</button>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <h2 class="section-title">ABOUT THIS COLLECTION 🌊</h2>
+  <div class="section-sub">a little hello from me ♡</div>
+  <div class="about-box">
+    <div class="about-text">"Hello!! I am Nora and I made all of these creatures myself!!
+
+Some of them are real animals drawn in kawaii style.
+Some of them are characters from my games.
+All of them are extremely cute and I love them all equally.
+
+(Inkblot is my favorite. Please do not tell the others.)"</div>
+    <div class="about-sig">— Nora, artist and creature enthusiast</div>
+  </div>
+</section>
+
+<footer class="footer" id="characters">
+  <div class="footer-title">NORA'S KAWAII OCEAN 🌊</div>
+  <div class="footer-tag">"The cutest corner of the sea"</div>
+  <div class="footer-row">🦑 Kiki · 🪼 Jelly · 🦎 Bubbles · 🐙 Inkblot</div>
+  <div class="footer-row">🐴 Marina · 🐋 Sky · 🔥 Nova · 🏮 Pearl</div>
+  <div class="footer-credit">Made with 💜 and a lot of bubbles by Nora</div>
+  <a href="../portfiolio/index.html" class="footer-back">← Back to Nora's Gamer Studio</a>
+</footer>
+
+<div class="sticker-panel">
+  <div class="sticker-title">STICKER BOOK</div>
+  <div class="sticker-row" id="sticker-row"></div>
+</div>
+
+<div class="popup-overlay" id="popup-overlay">
+  <div class="popup-card" id="popup-card">
+    <button class="popup-close" onclick="closePopup()">×</button>
+    <canvas id="popup-canvas" width="280" height="280"></canvas>
+    <div class="popup-name" id="popup-name"></div>
+    <div class="popup-species" id="popup-species"></div>
+    <div class="popup-quote" id="popup-quote"></div>
+    <div class="popup-info" id="popup-info"></div>
+    <div class="popup-tap">tap the creature to collect a sticker ♡</div>
+  </div>
+</div>
+
+<script>
+// =============================================================
+// === GLOBAL STATE
+// =============================================================
+let frameCount = 0;
+const W = () => window.innerWidth;
+const H = () => window.innerHeight;
+
+const SAVE_KEY = 'kawaiiOcean';
+let saveData = {
+  stickersUnlocked: [],
+  totalVisits: 0,
+  favoriteCreature: null,
+  generatorUsed: 0,
+  matchingGameHighScore: 0,
+  lastVisit: null,
+  creatureClicks: {},
+};
+function loadSave() {
+  try {
+    const s = localStorage.getItem(SAVE_KEY);
+    if (s) saveData = Object.assign(saveData, JSON.parse(s));
+  } catch(e) {}
+  saveData.totalVisits++;
+  saveData.lastVisit = Date.now();
+  saveSave();
+}
+function saveSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch(e) {}
+}
+
+// =============================================================
+// === BACKGROUND CANVAS
+// =============================================================
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+function resizeBG() {
+  bgCanvas.width = W();
+  bgCanvas.height = H();
+}
+window.addEventListener('resize', resizeBG);
+resizeBG();
+
+const bubbles = Array.from({ length: 40 }, () => ({
+  x: Math.random() * W(),
+  y: Math.random() * H(),
+  r: 3 + Math.random() * 10,
+  speed: 0.3 + Math.random() * 0.5,
+  alpha: 0.15 + Math.random() * 0.25,
+  offset: Math.random() * Math.PI * 2,
+}));
+
+const sparkles = Array.from({ length: 30 }, () => {
+  const sp = { maxLife: 80 + Math.random() * 60 };
+  resetSparkle(sp, W(), H());
+  sp.life = Math.random() * sp.maxLife;
+  return sp;
+});
+
+function resetSparkle(sp, w, h) {
+  sp.x = Math.random() * w;
+  sp.y = Math.random() * h;
+  sp.size = 4 + Math.random() * 8;
+  sp.life = sp.maxLife;
+  const colors = ['#ff9aa8', '#ffcba4', '#c7b8ea', '#b5ead7', '#aed6f1'];
+  sp.color = colors[Math.floor(Math.random() * colors.length)];
+}
+
+function drawSparkle(ctx, x, y, size, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.rotate(i * Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.lineTo(0, size);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillStyle = 'white';
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawBackground(ctx, w, h, fc) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#fff8fa');
+  bg.addColorStop(0.5, '#fff0f5');
+  bg.addColorStop(1, '#ffe8f0');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(255,154,168,0.08)';
+  for (let wv = 0; wv < 3; wv++) {
+    ctx.beginPath();
+    ctx.moveTo(0, h - 80 + wv * 30);
+    for (let x = 0; x <= w; x += 20) {
+      const y = h - 80 + wv * 30 + Math.sin(x * 0.02 + fc * 0.02 + wv) * 15;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  bubbles.forEach(b => {
+    b.y -= b.speed;
+    b.x += Math.sin(fc * 0.02 + b.offset) * 0.4;
+    if (b.y < -20) {
+      b.y = h + 20;
+      b.x = Math.random() * w;
+    }
+    ctx.strokeStyle = `rgba(255,154,168,${b.alpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${b.alpha * 0.6})`;
+    ctx.beginPath();
+    ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  sparkles.forEach(sp => {
+    sp.life--;
+    if (sp.life <= 0) resetSparkle(sp, w, h);
+    const alpha = sp.life / sp.maxLife;
+    drawSparkle(ctx, sp.x, sp.y, sp.size * alpha, sp.color, alpha);
+  });
+}
+
+// =============================================================
+// === KAWAII DRAWING UTILITIES
+// =============================================================
+function drawKawaiiEye(ctx, x, y, size, color) {
+  ctx.fillStyle = '#1a1a2a';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, size * 0.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#0a0a1a';
+  ctx.beginPath();
+  ctx.arc(x + size * 0.08, y + size * 0.08, size * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.beginPath();
+  ctx.arc(x - size * 0.25, y - size * 0.25, size * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(x + size * 0.15, y - size * 0.1, size * 0.13, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, size * 0.55, Math.PI * 1.1, Math.PI * 1.7);
+  ctx.stroke();
+}
+
+function drawBlush(ctx, x, y, size, color) {
+  ctx.fillStyle = color || 'rgba(255,150,150,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, size * 1.4, size * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCreatureSparkles(ctx, cx, cy, radius, fc, color) {
+  for (let s = 0; s < 5; s++) {
+    const angle = (s / 5) * Math.PI * 2 + fc * 0.02;
+    const r = radius + Math.sin(fc * 0.04 + s) * 8;
+    const sx = cx + Math.cos(angle) * r;
+    const sy = cy + Math.sin(angle) * r;
+    const alpha = 0.4 + Math.sin(fc * 0.06 + s) * 0.3;
+    drawSparkle(ctx, sx, sy, 4, color, Math.max(0.1, alpha));
+  }
+}
+
+function drawKawaiiHeart(ctx, x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(x, y + size * 0.3);
+  ctx.bezierCurveTo(x, y, x - size, y, x - size, y + size * 0.4);
+  ctx.bezierCurveTo(x - size, y + size, x, y + size * 1.4, x, y + size * 1.4);
+  ctx.bezierCurveTo(x, y + size * 1.4, x + size, y + size, x + size, y + size * 0.4);
+  ctx.bezierCurveTo(x + size, y, x, y, x, y + size * 0.3);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function drawShell(ctx, x, y, size) {
+  ctx.fillStyle = '#ffc8d0';
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ff9aa8';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,154,168,0.5)';
+  for (let l = 0; l < 5; l++) {
+    const a = (l / 5) * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * size, y + Math.sin(a) * size * 0.5);
+    ctx.stroke();
+  }
+}
+
+function drawSeaFlower(ctx, x, y, size) {
+  const petalColors = ['#ffb3c6', '#ffc8d0', '#ff9aa8'];
+  for (let p = 0; p < 5; p++) {
+    const angle = (p / 5) * Math.PI * 2;
+    ctx.fillStyle = petalColors[p % petalColors.length];
+    ctx.beginPath();
+    ctx.ellipse(
+      x + Math.cos(angle) * size * 0.6,
+      y + Math.sin(angle) * size * 0.6,
+      size * 0.5, size * 0.35, angle, 0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffe0e8';
+  ctx.beginPath();
+  ctx.arc(x, y, size * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawSeaweed(ctx, x, y, height, fc) {
+  ctx.strokeStyle = '#b5ead7';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let i = 0; i < 5; i++) {
+    const t = i / 4;
+    const wave = Math.sin(fc * 0.03 + x * 0.01 + i) * 8;
+    ctx.lineTo(x + wave, y - height * t);
+  }
+  ctx.stroke();
+}
+
+// =============================================================
+// === CREATURE: KIKI
+// =============================================================
+function drawKiki(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  const bounce = Math.sin(fc * 0.04) * 4;
+  cy += bounce;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const tentacleColors = ['#ff9aa8', '#ffb3c1', '#ffc4cf', '#ff8a99'];
+  for (let t = 0; t < 8; t++) {
+    const angle = (t / 8) * Math.PI * 2;
+    const wiggle = Math.sin(fc * 0.03 + t * 0.8) * 8;
+    const len = 55 * s + wiggle;
+    ctx.fillStyle = tentacleColors[t % tentacleColors.length];
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.cos(angle) * len * 0.6,
+      35 * s + Math.sin(angle * 0.5) * len * 0.3,
+      7 * s, 30 * s, angle + Math.PI * 0.1, 0, Math.PI * 2
+    );
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let d = 0; d < 3; d++) {
+      ctx.beginPath();
+      ctx.arc(
+        Math.cos(angle) * len * 0.4 * (d + 1) / 3,
+        35 * s + Math.sin(angle * 0.5) * len * 0.2 * (d + 1) / 3,
+        2 * s, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+  }
+
+  ctx.fillStyle = 'rgba(255,130,140,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(3 * s, 3 * s, 40 * s, 45 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bodyGrad = ctx.createRadialGradient(-10 * s, -15 * s, 5 * s, 0, 0, 45 * s);
+  bodyGrad.addColorStop(0, '#ffc4cf');
+  bodyGrad.addColorStop(0.6, '#ff9aa8');
+  bodyGrad.addColorStop(1, '#ff7a8a');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 40 * s, 45 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const mantleGrad = ctx.createRadialGradient(-8 * s, -50 * s, 3 * s, 0, -45 * s, 28 * s);
+  mantleGrad.addColorStop(0, '#ffd0d8');
+  mantleGrad.addColorStop(1, '#ffb3c1');
+  ctx.fillStyle = mantleGrad;
+  ctx.beginPath();
+  ctx.moveTo(-22 * s, -15 * s);
+  ctx.bezierCurveTo(-25 * s, -70 * s, 25 * s, -70 * s, 22 * s, -15 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffccd5';
+  ctx.beginPath();
+  ctx.ellipse(-32 * s, 5 * s, 14 * s, 20 * s, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(32 * s, 5 * s, 14 * s, 20 * s, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Paintbrush arm
+  ctx.strokeStyle = '#ff9aa8';
+  ctx.lineWidth = 6 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(35 * s, 10 * s);
+  ctx.bezierCurveTo(50 * s, 5 * s, 55 * s, -5 * s, 48 * s, -15 * s);
+  ctx.stroke();
+  ctx.strokeStyle = '#c8a882';
+  ctx.lineWidth = 3 * s;
+  ctx.beginPath();
+  ctx.moveTo(48 * s, -15 * s);
+  ctx.lineTo(55 * s, -35 * s);
+  ctx.stroke();
+  ctx.fillStyle = '#ff9aa8';
+  ctx.beginPath();
+  ctx.ellipse(56 * s, -38 * s, 4 * s, 7 * s, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ['#ff9aa8', '#c7b8ea', '#b5ead7'].forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(58 * s + i * 6 * s, -30 * s + i * 4 * s, 3 * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const heartBounce = Math.sin(fc * 0.05) * 4;
+  drawKawaiiHeart(ctx, -40 * s, -50 * s - heartBounce, 10 * s, '#ffb3c6');
+
+  drawKawaiiEye(ctx, -14 * s, -10 * s, 11 * s, '#5a3a4a');
+  drawKawaiiEye(ctx, 14 * s, -10 * s, 11 * s, '#5a3a4a');
+  drawBlush(ctx, -20 * s, 4 * s, 8 * s);
+  drawBlush(ctx, 20 * s, 4 * s, 8 * s);
+
+  ctx.strokeStyle = '#cc6070';
+  ctx.lineWidth = 2 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 5 * s, 8 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, -10 * s, 55 * s, fc, '#ff9aa8');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: JELLY
+// =============================================================
+function drawJelly(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  const pulse = Math.sin(fc * 0.05) * 0.1 + 0.9;
+  cy += Math.sin(fc * 0.03) * 6;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const tentacleCount = 12;
+  for (let t = 0; t < tentacleCount; t++) {
+    const tx = (t / tentacleCount - 0.5) * 70 * s;
+    const waveAmp = 8 * s;
+    const color = t % 2 === 0 ? '#c7b8ea' : '#d4c4f0';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx, 15 * s);
+    for (let p = 0; p < 8; p++) {
+      const py = 15 * s + p * 12 * s;
+      const px = tx + Math.sin(fc * 0.04 + t * 0.5 + p * 0.8) * waveAmp;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(180,150,220,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(3 * s, 3 * s, 45 * s * pulse, 35 * s * pulse, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bellGrad = ctx.createRadialGradient(-10 * s, -15 * s, 5 * s, 0, 0, 45 * s);
+  bellGrad.addColorStop(0, '#e8dff8');
+  bellGrad.addColorStop(0.5, '#c7b8ea');
+  bellGrad.addColorStop(1, '#b09ad8');
+  ctx.fillStyle = bellGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 44 * s * pulse, Math.PI, 0);
+  ctx.bezierCurveTo(44 * s * pulse, 10 * s, -44 * s * pulse, 10 * s, -44 * s * pulse, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(-8 * s, -18 * s, 20 * s, 12 * s, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1.5 * s;
+  for (let r = 1; r <= 3; r++) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 15 * r * s * pulse, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+  }
+
+  drawSparkle(ctx, 0, -44 * s, 8 * s, '#ffd700', 1);
+
+  drawKawaiiEye(ctx, -12 * s, -5 * s, 10 * s, '#6a5a8a');
+  drawKawaiiEye(ctx, 12 * s, -5 * s, 10 * s, '#6a5a8a');
+  drawBlush(ctx, -18 * s, 4 * s, 7 * s, 'rgba(180,150,220,0.4)');
+  drawBlush(ctx, 18 * s, 4 * s, 7 * s, 'rgba(180,150,220,0.4)');
+
+  ctx.strokeStyle = '#8a6aaa';
+  ctx.lineWidth = 2 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 3 * s, 7 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, -10 * s, 50 * s, fc, '#c7b8ea');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: BUBBLES
+// =============================================================
+function drawBubbles(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.03 + 1) * 5;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = '#ffcba4';
+  ctx.beginPath();
+  ctx.ellipse(55 * s, 15 * s, 25 * s, 14 * s, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  [[-25, 30, -0.3], [25, 30, 0.3], [-35, 15, -0.5], [35, 15, 0.5]].forEach(([lx, ly, rot]) => {
+    ctx.fillStyle = '#ffcba4';
+    ctx.save();
+    ctx.translate(lx * s, ly * s);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8 * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let t = 0; t < 3; t++) {
+      ctx.beginPath();
+      ctx.arc((t - 1) * 5 * s, 12 * s, 3 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  const bodyGrad = ctx.createRadialGradient(-10 * s, -10 * s, 5 * s, 0, 0, 45 * s);
+  bodyGrad.addColorStop(0, '#ffe0c8');
+  bodyGrad.addColorStop(1, '#ffcba4');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 10 * s, 40 * s, 30 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const headGrad = ctx.createRadialGradient(-8 * s, -15 * s, 3 * s, 0, -10 * s, 35 * s);
+  headGrad.addColorStop(0, '#ffe8d8');
+  headGrad.addColorStop(1, '#ffd0b0');
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(0, -10 * s, 34 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  const gillColor = '#ff9aa8';
+  [[-38, -18], [38, -18]].forEach(([gx, gy]) => {
+    const side = gx < 0 ? -1 : 1;
+    for (let g = 0; g < 3; g++) {
+      const gillWave = Math.sin(fc * 0.04 + g * 0.6) * 4;
+      ctx.fillStyle = gillColor;
+      ctx.beginPath();
+      ctx.ellipse(
+        gx * s + side * g * 4 * s + gillWave * side,
+        gy * s - g * 10 * s,
+        5 * s, 14 * s, side * 0.3, 0, Math.PI * 2
+      );
+      ctx.fill();
+      ctx.fillStyle = '#ffb3c6';
+      ctx.beginPath();
+      ctx.arc(
+        gx * s + side * g * 4 * s + gillWave * side,
+        gy * s - g * 10 * s - 14 * s,
+        3 * s, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+  });
+
+  for (let f = 0; f < 5; f++) {
+    const fa = (f / 5) * Math.PI + Math.PI * 0.1;
+    const fx = Math.cos(fa) * 30 * s;
+    const fy = -10 * s + Math.sin(fa) * 30 * s - 28 * s;
+    drawSeaFlower(ctx, fx, fy, 6 * s);
+  }
+
+  drawKawaiiEye(ctx, -12 * s, -14 * s, 11 * s, '#5a4a3a');
+  drawKawaiiEye(ctx, 12 * s, -14 * s, 11 * s, '#5a4a3a');
+  drawBlush(ctx, -18 * s, -4 * s, 8 * s, 'rgba(255,180,140,0.4)');
+  drawBlush(ctx, 18 * s, -4 * s, 8 * s, 'rgba(255,180,140,0.4)');
+
+  ctx.strokeStyle = '#cc8060';
+  ctx.lineWidth = 2.5 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -6 * s, 10 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, -10 * s, 48 * s, fc, '#ffcba4');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: INKBLOT
+// =============================================================
+function drawInkblotKawaii(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.025 + 2) * 5;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const rainbowColors = ['#ff9aa8', '#ffcba4', '#fffaaa', '#b5ead7', '#aed6f1', '#c7b8ea', '#ff9aa8', '#ffcba4'];
+  for (let t = 0; t < 8; t++) {
+    const angle = (t / 8) * Math.PI * 2;
+    const wave = Math.sin(fc * 0.04 + t * 0.7) * 10;
+    const len = 60 * s;
+    ctx.strokeStyle = rainbowColors[t];
+    ctx.lineWidth = 8 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle) * 25 * s, 20 * s + Math.sin(angle) * 10 * s);
+    ctx.bezierCurveTo(
+      Math.cos(angle) * 40 * s, 20 * s + len * 0.4 + wave,
+      Math.cos(angle) * 35 * s + wave * 0.5, 20 * s + len * 0.8,
+      Math.cos(angle) * 30 * s, 20 * s + len
+    );
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(Math.cos(angle) * 35 * s, 20 * s + len * 0.6, 3 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const bodyGrad = ctx.createRadialGradient(-15 * s, -15 * s, 5 * s, 0, 0, 50 * s);
+  bodyGrad.addColorStop(0, '#ffb3c6');
+  bodyGrad.addColorStop(0.3, '#c7b8ea');
+  bodyGrad.addColorStop(0.6, '#aed6f1');
+  bodyGrad.addColorStop(1, '#b5ead7');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 44 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 3 * s;
+  for (let sw = 0; sw < 3; sw++) {
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 4; a += 0.1) {
+      const r = (sw * 12 + a * 3) * s;
+      const px = Math.cos(a + sw) * r;
+      const py = Math.sin(a + sw) * r;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#ffd700';
+  ctx.shadowColor = '#ffd700';
+  ctx.shadowBlur = 10;
+  ctx.fillRect(-20 * s, -58 * s, 40 * s, 12 * s);
+  [[-15, -58], [0, -58], [15, -58]].forEach(([px, py]) => {
+    ctx.beginPath();
+    ctx.moveTo((px - 8) * s, py * s);
+    ctx.lineTo(px * s, (py - 16) * s);
+    ctx.lineTo((px + 8) * s, py * s);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ['#ff4444', '#4444ff', '#44ff44'].forEach((gc, i) => {
+    ctx.fillStyle = gc;
+    ctx.beginPath();
+    ctx.arc((-15 + i * 15) * s, -52 * s, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+
+  drawKawaiiEye(ctx, -14 * s, -5 * s, 12 * s, '#4a3a5a');
+  drawKawaiiEye(ctx, 14 * s, -5 * s, 12 * s, '#4a3a5a');
+  drawBlush(ctx, -20 * s, 7 * s, 9 * s, 'rgba(255,150,180,0.4)');
+  drawBlush(ctx, 20 * s, 7 * s, 9 * s, 'rgba(150,180,255,0.4)');
+
+  ctx.strokeStyle = '#8a5a7a';
+  ctx.lineWidth = 2.5 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 7 * s, 10 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  for (let rs = 0; rs < 6; rs++) {
+    drawCreatureSparkles(ctx, 0, 0, 55 * s + rs * 2, fc + rs * 5, rainbowColors[rs]);
+  }
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: MARINA
+// =============================================================
+function drawMarina(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.04 + 3) * 4;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = '#88ddb0';
+  ctx.beginPath();
+  ctx.moveTo(5 * s, -20 * s);
+  ctx.bezierCurveTo(25 * s, -35 * s, 30 * s, -15 * s, 5 * s, 0);
+  ctx.fill();
+
+  ctx.strokeStyle = '#66cc99';
+  ctx.lineWidth = 8 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(10 * s, 45 * s);
+  ctx.bezierCurveTo(35 * s, 45 * s, 40 * s, 30 * s, 30 * s, 20 * s);
+  ctx.bezierCurveTo(20 * s, 10 * s, 5 * s, 15 * s, 8 * s, 30 * s);
+  ctx.stroke();
+
+  const bodyGrad = ctx.createLinearGradient(-20 * s, -30 * s, 20 * s, 50 * s);
+  bodyGrad.addColorStop(0, '#b5ead7');
+  bodyGrad.addColorStop(1, '#88ddb0');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 15 * s, 18 * s, 32 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 2 * s;
+  for (let seg = 0; seg < 5; seg++) {
+    ctx.beginPath();
+    ctx.moveTo(-16 * s, -10 * s + seg * 12 * s);
+    ctx.lineTo(16 * s, -10 * s + seg * 12 * s);
+    ctx.stroke();
+  }
+
+  const headGrad = ctx.createRadialGradient(-5 * s, -38 * s, 3 * s, 0, -32 * s, 22 * s);
+  headGrad.addColorStop(0, '#d8f5eb');
+  headGrad.addColorStop(1, '#a8e0c8');
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(0, -32 * s, 22 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#b5ead7';
+  ctx.beginPath();
+  ctx.ellipse(-20 * s, -28 * s, 12 * s, 7 * s, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#c8a855';
+  ctx.lineWidth = 2 * s;
+  ctx.beginPath();
+  ctx.arc(-8 * s, -35 * s, 6 * s, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(8 * s, -35 * s, 6 * s, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-2 * s, -35 * s);
+  ctx.lineTo(2 * s, -35 * s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-14 * s, -35 * s);
+  ctx.lineTo(-18 * s, -32 * s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(14 * s, -35 * s);
+  ctx.lineTo(18 * s, -32 * s);
+  ctx.stroke();
+
+  // Tiny book
+  ctx.fillStyle = '#ffcba4';
+  if (ctx.roundRect) {
+    ctx.beginPath();
+    ctx.roundRect(-40 * s, -5 * s, 18 * s, 22 * s, 2 * s);
+    ctx.fill();
+  } else {
+    ctx.fillRect(-40 * s, -5 * s, 18 * s, 22 * s);
+  }
+  ctx.strokeStyle = '#ff9a70';
+  ctx.lineWidth = 1 * s;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  for (let bl = 0; bl < 4; bl++) {
+    ctx.beginPath();
+    ctx.moveTo(-38 * s, -1 * s + bl * 5 * s);
+    ctx.lineTo(-24 * s, -1 * s + bl * 5 * s);
+    ctx.stroke();
+  }
+
+  drawKawaiiEye(ctx, -8 * s, -37 * s, 5 * s, '#3a6a5a');
+  drawKawaiiEye(ctx, 8 * s, -37 * s, 5 * s, '#3a6a5a');
+  drawBlush(ctx, -14 * s, -28 * s, 6 * s, 'rgba(140,210,180,0.4)');
+  drawBlush(ctx, 14 * s, -28 * s, 6 * s, 'rgba(140,210,180,0.4)');
+
+  ctx.strokeStyle = '#558870';
+  ctx.lineWidth = 2 * s;
+  ctx.beginPath();
+  ctx.arc(-5 * s, -25 * s, 6 * s, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, -10 * s, 45 * s, fc, '#b5ead7');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: SKY
+// =============================================================
+function drawSky(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.02 + 4) * 6;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = '#7ec8e3';
+  ctx.beginPath();
+  ctx.moveTo(70 * s, 0);
+  ctx.bezierCurveTo(90 * s, -20 * s, 105 * s, -30 * s, 95 * s, -38 * s);
+  ctx.bezierCurveTo(88 * s, -44 * s, 78 * s, -28 * s, 70 * s, -8 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(70 * s, 0);
+  ctx.bezierCurveTo(90 * s, 20 * s, 105 * s, 30 * s, 95 * s, 38 * s);
+  ctx.bezierCurveTo(88 * s, 44 * s, 78 * s, 28 * s, 70 * s, 8 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(-10 * s, 35 * s, 30 * s, 14 * s, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bodyGrad = ctx.createRadialGradient(-20 * s, -10 * s, 10 * s, 0, 0, 80 * s);
+  bodyGrad.addColorStop(0, '#d0eef8');
+  bodyGrad.addColorStop(0.5, '#aed6f1');
+  bodyGrad.addColorStop(1, '#7ec8e3');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 75 * s, 38 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(5 * s, 18 * s, 60 * s, 22 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const dotColors = ['rgba(255,255,255,0.5)', 'rgba(200,240,255,0.6)'];
+  const dots = [
+    [-40, -15, 5], [-20, -22, 4], [5, -20, 6], [30, -15, 4],
+    [50, -8, 5], [-50, 0, 4], [-30, 5, 5], [15, 0, 4],
+    [40, 5, 6], [-10, 15, 4],
+  ];
+  dots.forEach(([dx, dy, dr], i) => {
+    ctx.fillStyle = dotColors[i % 2];
+    ctx.beginPath();
+    ctx.arc(dx * s, dy * s, dr * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#7ec8e3';
+  ctx.beginPath();
+  ctx.moveTo(-10 * s, -38 * s);
+  ctx.bezierCurveTo(0, -65 * s, 15 * s, -55 * s, 20 * s, -38 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  const rainbowW = ['#ff9aa8', '#ffcba4', '#b5ead7', '#aed6f1', '#c7b8ea'];
+  rainbowW.forEach((rc, ri) => {
+    ctx.strokeStyle = rc;
+    ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    ctx.arc(5 * s, -38 * s, (6 + ri * 3) * s, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+  });
+
+  ctx.strokeStyle = '#5aa8c8';
+  ctx.lineWidth = 3 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(-20 * s, 8 * s, 25 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  drawKawaiiEye(ctx, -45 * s, -8 * s, 12 * s, '#3a6a8a');
+  ctx.globalAlpha = 0.4;
+  drawKawaiiEye(ctx, 45 * s, -8 * s, 8 * s, '#3a6a8a');
+  ctx.globalAlpha = 1;
+  drawBlush(ctx, -38 * s, 5 * s, 10 * s, 'rgba(130,190,220,0.35)');
+
+  drawCreatureSparkles(ctx, 0, 0, 85 * s, fc, '#aed6f1');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: NOVA FISH
+// =============================================================
+function drawNovaFish(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.04 + 5) * 5;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = '#ff8844';
+  ctx.beginPath();
+  ctx.moveTo(45 * s, 0);
+  ctx.bezierCurveTo(65 * s, -25 * s, 75 * s, -20 * s, 70 * s, 0);
+  ctx.bezierCurveTo(75 * s, 20 * s, 65 * s, 25 * s, 45 * s, 0);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffdd44';
+  ctx.shadowColor = '#ff6600';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(60 * s, -15 * s);
+  ctx.bezierCurveTo(70 * s, -30 * s, 80 * s, -25 * s, 72 * s, -10 * s);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(60 * s, 15 * s);
+  ctx.bezierCurveTo(70 * s, 30 * s, 80 * s, 25 * s, 72 * s, 10 * s);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  const bodyGrad = ctx.createRadialGradient(-10 * s, -5 * s, 3 * s, 0, 0, 45 * s);
+  bodyGrad.addColorStop(0, '#ffcc88');
+  bodyGrad.addColorStop(0.5, '#ff9944');
+  bodyGrad.addColorStop(1, '#ff6622');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 44 * s, 30 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,220,50,0.8)';
+  ctx.lineWidth = 1.5 * s;
+  ctx.shadowColor = '#ffaa00';
+  ctx.shadowBlur = 4;
+  const cracks = [
+    [[-15, 5], [-5, -8], [10, 3]],
+    [[5, -10], [18, 2], [25, -8]],
+    [[-20, -5], [-8, 8]],
+  ];
+  cracks.forEach(crack => {
+    ctx.beginPath();
+    crack.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px * s, py * s);
+      else ctx.lineTo(px * s, py * s);
+    });
+    ctx.stroke();
+  });
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#ffdd44';
+  ctx.shadowColor = '#ff8800';
+  ctx.shadowBlur = 6;
+  for (let sp = 0; sp < 4; sp++) {
+    ctx.beginPath();
+    ctx.moveTo((-15 + sp * 10) * s, -28 * s);
+    ctx.bezierCurveTo(
+      (-12 + sp * 10) * s, -48 * s,
+      (-8 + sp * 10) * s, -44 * s,
+      (-5 + sp * 10) * s, -28 * s
+    );
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#ff8844';
+  ctx.beginPath();
+  ctx.ellipse(-5 * s, 20 * s, 16 * s, 8 * s, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawKawaiiEye(ctx, -20 * s, -5 * s, 11 * s, '#4a2a1a');
+  drawKawaiiEye(ctx, 5 * s, -5 * s, 9 * s, '#4a2a1a');
+
+  ctx.strokeStyle = '#cc4400';
+  ctx.lineWidth = 2.5 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-28 * s, -18 * s);
+  ctx.lineTo(-13 * s, -16 * s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-3 * s, -18 * s);
+  ctx.lineTo(12 * s, -16 * s);
+  ctx.stroke();
+
+  drawBlush(ctx, -25 * s, 4 * s, 8 * s, 'rgba(255,160,80,0.4)');
+  drawBlush(ctx, 8 * s, 4 * s, 8 * s, 'rgba(255,160,80,0.4)');
+
+  ctx.strokeStyle = '#cc4400';
+  ctx.lineWidth = 2 * s;
+  ctx.beginPath();
+  ctx.moveTo(-10 * s, 6 * s);
+  ctx.lineTo(2 * s, 6 * s);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, 0, 50 * s, fc, '#ffaa44');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE: PEARL
+// =============================================================
+function drawPearl(ctx, cx, cy, size, fc) {
+  const s = size / 100;
+  cy += Math.sin(fc * 0.03 + 6) * 5;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = '#4ab8b8';
+  ctx.beginPath();
+  ctx.moveTo(45 * s, 0);
+  ctx.bezierCurveTo(65 * s, -30 * s, 80 * s, -20 * s, 70 * s, 0);
+  ctx.bezierCurveTo(80 * s, 20 * s, 65 * s, 30 * s, 45 * s, 0);
+  ctx.fill();
+
+  const bodyGrad = ctx.createRadialGradient(-15 * s, -15 * s, 5 * s, 0, 0, 48 * s);
+  bodyGrad.addColorStop(0, '#88d8d8');
+  bodyGrad.addColorStop(0.6, '#4ab8b8');
+  bodyGrad.addColorStop(1, '#2a8888');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 44 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(200,245,245,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(5 * s, 15 * s, 32 * s, 20 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#3aa8a8';
+  ctx.beginPath();
+  ctx.ellipse(-15 * s, 35 * s, 20 * s, 10 * s, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  const lureWave = Math.sin(fc * 0.06) * 5;
+  ctx.strokeStyle = '#2a8888';
+  ctx.lineWidth = 3 * s;
+  ctx.beginPath();
+  ctx.moveTo(-5 * s, -44 * s);
+  ctx.bezierCurveTo(10 * s, -58 * s, 20 * s + lureWave, -70 * s, 15 * s + lureWave, -80 * s);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ff9aa8';
+  ctx.shadowColor = '#ff4488';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.arc(15 * s + lureWave, -82 * s, 10 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.beginPath();
+  ctx.arc(10 * s + lureWave, -87 * s, 3.5 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,154,168,0.3)';
+  ctx.lineWidth = 1;
+  for (let gr = 1; gr <= 3; gr++) {
+    ctx.beginPath();
+    ctx.arc(15 * s + lureWave, -82 * s, (10 + gr * 6) * s, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'white';
+  ctx.strokeStyle = '#2a8888';
+  ctx.lineWidth = 1 * s;
+  for (let t = 0; t < 5; t++) {
+    ctx.beginPath();
+    ctx.moveTo((-16 + t * 8) * s, 15 * s);
+    ctx.lineTo((-13 + t * 8) * s, 25 * s);
+    ctx.lineTo((-10 + t * 8) * s, 15 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  drawKawaiiEye(ctx, -14 * s, -8 * s, 13 * s, '#1a5a5a');
+  drawKawaiiEye(ctx, 14 * s, -8 * s, 13 * s, '#1a5a5a');
+  drawBlush(ctx, -22 * s, 4 * s, 9 * s, 'rgba(80,180,180,0.35)');
+  drawBlush(ctx, 22 * s, 4 * s, 9 * s, 'rgba(80,180,180,0.35)');
+
+  ctx.strokeStyle = '#1a7a7a';
+  ctx.lineWidth = 3 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 10 * s, 12 * s, 0.1, Math.PI - 0.1);
+  ctx.stroke();
+
+  drawCreatureSparkles(ctx, 0, -10 * s, 55 * s, fc, '#4ab8b8');
+  ctx.restore();
+}
+
+// =============================================================
+// === CREATURE DATA
+// =============================================================
+const CREATURES = [
+  {
+    id: 'kiki', name: 'Kiki', species: 'Kawaii Kraken', emoji: '🦑',
+    color: '#ff5a78', bgColor: '#fff0f5',
+    personality: 'Artistic and dramatic',
+    loves: 'Painting, sparkles, being admired',
+    quote: '"Obviously I am magnificent. And also very cute."',
+    funFact: 'Kiki carries a tiny paintbrush everywhere and leaves little paintings on rocks at the bottom of the ocean. Nobody has ever seen her paint but the paintings keep appearing.',
+    size: 'About as big as a golden retriever',
+    drawFunction: drawKiki,
+  },
+  {
+    id: 'jelly', name: 'Jelly', species: 'Dreamy Jellyfish', emoji: '🪼',
+    color: '#9a7ad8', bgColor: '#f8f4ff',
+    personality: 'Dreamy and philosophical',
+    loves: 'Floating, thinking deep thoughts, the color purple',
+    quote: '"I do not know where I am going. I find this deeply soothing."',
+    funFact: 'Jelly spends most of the day thinking about what clouds would look like if they lived underwater. Nobody has told her about sea foam yet.',
+    size: 'About as wide as a dinner plate',
+    drawFunction: drawJelly,
+  },
+  {
+    id: 'bubbles', name: 'Bubbles', species: 'Kawaii Axolotl', emoji: '🦎',
+    color: '#e89a4a', bgColor: '#fff8f0',
+    personality: 'Happy and enthusiastic about absolutely everything',
+    loves: 'Flower crowns, making friends, the concept of Tuesday',
+    quote: '"HELLO!! I have been waiting to meet you!! For my whole life actually!!"',
+    funFact: 'Bubbles has never had a bad day. This is not because nothing bad has ever happened to her. It is because she has an extraordinary talent for finding something good in everything.',
+    size: 'About as long as a ruler',
+    drawFunction: drawBubbles,
+  },
+  {
+    id: 'inkblot', name: 'Inkblot', species: 'Royal Rainbow Octopus', emoji: '🐙',
+    color: '#cc6699', bgColor: '#fff0f8',
+    personality: 'Magnificent. Gracious. Slightly self-impressed.',
+    loves: 'Crowns, attention, being told how nice her colors look',
+    quote: '"You may bow if you wish. I will not stop you."',
+    funFact: 'Inkblot is technically royalty in her own mind. There is no actual ocean monarchy. The other creatures play along because they love her.',
+    size: 'About as tall as a kindergartener',
+    drawFunction: drawInkblotKawaii,
+  },
+  {
+    id: 'marina', name: 'Marina', species: 'Scholarly Seahorse', emoji: '🐴',
+    color: '#558870', bgColor: '#f0fff8',
+    personality: 'Knows a lot. Loves sharing every fact.',
+    loves: 'Books, tiny spectacles, reading in coral nooks',
+    quote: '"Did you know? Of course you did not. Allow me."',
+    funFact: 'Marina has read every book in the ocean library twice. The library is one shell with a piece of seaweed inside but she is very proud of it.',
+    size: 'About the size of a teacup',
+    drawFunction: drawMarina,
+  },
+  {
+    id: 'sky', name: 'Sky', species: 'Gentle Whale Shark', emoji: '🐋',
+    color: '#5aa8c8', bgColor: '#f0f8ff',
+    personality: 'Enormous. Gentle. Soft as a cloud.',
+    loves: 'Slow swimming, the smallest fish, polite conversations',
+    quote: '"Hello little one. Yes I see you. You are perfect."',
+    funFact: 'Sky has a personal entourage of tiny rainbow fish that ride on her back. She knows all of their names. There are forty seven.',
+    size: 'About as long as a school bus',
+    drawFunction: drawSky,
+  },
+  {
+    id: 'nova', name: 'Nova', species: 'Volcano Fish', emoji: '🔥',
+    color: '#cc4400', bgColor: '#fff4ec',
+    personality: 'Tiny. Fierce. Glows when grumpy.',
+    loves: 'Warm currents, dramatic poses, declaring victory',
+    quote: '"I am small but I am extremely on fire."',
+    funFact: 'Nova was born near an underwater volcano and absorbed some of its energy. She is two inches long and absolutely convinced she is a sea dragon.',
+    size: 'About as long as your finger',
+    drawFunction: drawNovaFish,
+  },
+  {
+    id: 'pearl', name: 'Pearl', species: 'Glowing Anglerfish', emoji: '🏮',
+    color: '#1a7a7a', bgColor: '#f0fafa',
+    personality: 'Sweet, nervous, surprisingly cuddly',
+    loves: 'Her glowy lure, deep ocean lullabies, hugs',
+    quote: '"My light is on so you can find me. Please find me."',
+    funFact: 'Pearl uses her glowing lure not to catch fish but to make sure her friends can always see her in the dark deep sea. She does not eat anyone. Ever.',
+    size: 'About as round as a grapefruit',
+    drawFunction: drawPearl,
+  },
+];
+
+// =============================================================
+// === HERO SCENE
+// =============================================================
+const heroCanvas = document.getElementById('hero-canvas');
+const heroCtx = heroCanvas.getContext('2d');
+function resizeHero() {
+  heroCanvas.width = window.innerWidth;
+  heroCanvas.height = 500;
+}
+window.addEventListener('resize', resizeHero);
+resizeHero();
+
+function drawHeroScene(ctx, w, h, fc) {
+  const water = ctx.createLinearGradient(0, 0, 0, h);
+  water.addColorStop(0, '#ffd6e0');
+  water.addColorStop(0.6, '#ffb3c6');
+  water.addColorStop(1, '#ff8fab');
+  ctx.fillStyle = water;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let ray = 0; ray < 5; ray++) {
+    const rx = w * 0.1 + ray * w * 0.2 + Math.sin(fc * 0.01 + ray) * 15;
+    const rayGrad = ctx.createLinearGradient(rx, 0, rx + 30, h);
+    rayGrad.addColorStop(0, 'rgba(255,255,255,0.15)');
+    rayGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.lineTo(rx + 50, h);
+    ctx.lineTo(rx + 20, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Hero bubbles
+  for (let b = 0; b < 25; b++) {
+    const bx = (b * 137 + fc * 0.5) % w;
+    const by = h - ((b * 73 + fc * 0.8) % (h + 60));
+    const br = 3 + (b % 5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.beginPath();
+    ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Sea floor
+  ctx.fillStyle = '#ffccd5';
+  ctx.beginPath();
+  ctx.ellipse(w / 2, h + 20, w * 0.7, 60, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const floorDecos = [
+    { x: 0.1, type: 'shell' }, { x: 0.25, type: 'flower' },
+    { x: 0.4, type: 'shell' }, { x: 0.6, type: 'flower' },
+    { x: 0.75, type: 'shell' }, { x: 0.9, type: 'flower' },
+  ];
+  floorDecos.forEach(d => {
+    if (d.type === 'shell') drawShell(ctx, w * d.x, h - 15, 12);
+    else drawSeaFlower(ctx, w * d.x, h - 20, 10);
+  });
+
+  [0.05, 0.18, 0.82, 0.95].forEach(x => {
+    drawSeaweed(ctx, w * x, h - 10, 60, fc);
+  });
+
+  // All creatures floating in a group
+  const positions = [
+    { fn: drawKiki, x: 0.18, y: 0.55, sz: 75 },
+    { fn: drawJelly, x: 0.32, y: 0.42, sz: 70 },
+    { fn: drawBubbles, x: 0.45, y: 0.62, sz: 70 },
+    { fn: drawInkblotKawaii, x: 0.58, y: 0.45, sz: 85 },
+    { fn: drawMarina, x: 0.72, y: 0.55, sz: 70 },
+    { fn: drawSky, x: 0.86, y: 0.4, sz: 60 },
+    { fn: drawNovaFish, x: 0.07, y: 0.7, sz: 55 },
+    { fn: drawPearl, x: 0.93, y: 0.7, sz: 55 },
+  ];
+  positions.forEach(p => {
+    p.fn(ctx, w * p.x, h * p.y, p.sz, fc);
+  });
+
+  // Hero sparkles
+  for (let sp = 0; sp < 20; sp++) {
+    const sx = (sp * 211 + fc * 0.3) % w;
+    const sy = (sp * 89 + Math.sin(fc * 0.02 + sp) * 30 + 100) % h;
+    const sa = 0.4 + Math.sin(fc * 0.05 + sp) * 0.3;
+    drawSparkle(ctx, sx, sy, 4, ['#ff9aa8','#ffcba4','#c7b8ea','#b5ead7'][sp%4], Math.max(0.1, sa));
+  }
+}
+
+// =============================================================
+// === CREATURE CARDS
+// =============================================================
+const cardCanvases = [];
+function buildCards() {
+  const grid = document.getElementById('creatures-grid');
+  grid.innerHTML = '';
+  CREATURES.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'creature-card';
+    card.style.setProperty('--creature-color', c.color);
+    card.style.setProperty('--creature-bg', c.bgColor);
+    card.innerHTML = `
+      <div class="creature-canvas-container">
+        <canvas class="creature-canvas" width="280" height="220" data-id="${c.id}"></canvas>
+      </div>
+      <div class="creature-card-body">
+        <div class="creature-name">${c.name.toUpperCase()}</div>
+        <div class="creature-species">${c.species}</div>
+        <div class="creature-personality">${c.personality}</div>
+        <div class="creature-quote">${c.quote}</div>
+        <div class="creature-fun-fact">${c.funFact}</div>
+        <div class="creature-loves">
+          <span class="creature-loves-label">Loves:</span>
+          <span>${c.loves}</span>
+        </div>
+      </div>
+    `;
+    card.onclick = () => openPopup(c);
+    grid.appendChild(card);
+    const canvas = card.querySelector('canvas');
+    cardCanvases.push({ canvas, ctx: canvas.getContext('2d'), creature: c });
+  });
+}
+
+function drawAllCards() {
+  cardCanvases.forEach(({ canvas, ctx, creature }) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    creature.drawFunction(ctx, canvas.width / 2, canvas.height / 2 + 10, 90, frameCount);
+  });
+}
+
+// =============================================================
+// === POPUP
+// =============================================================
+let popupCreature = null;
+function openPopup(c) {
+  popupCreature = c;
+  const overlay = document.getElementById('popup-overlay');
+  const card = document.getElementById('popup-card');
+  card.style.setProperty('--creature-color', c.color);
+  card.style.setProperty('--creature-bg', c.bgColor);
+  document.getElementById('popup-name').textContent = c.name.toUpperCase() + ' ' + c.emoji;
+  document.getElementById('popup-species').textContent = c.species;
+  document.getElementById('popup-quote').textContent = c.quote;
+  document.getElementById('popup-info').innerHTML = `
+    <p><b>Personality:</b> ${c.personality}</p>
+    <p><b>Loves:</b> ${c.loves}</p>
+    <p><b>Size:</b> ${c.size}</p>
+    <p style="margin-top:10px;">${c.funFact}</p>
+  `;
+  overlay.classList.add('active');
+}
+function closePopup() {
+  document.getElementById('popup-overlay').classList.remove('active');
+  popupCreature = null;
+}
+document.getElementById('popup-overlay').addEventListener('click', e => {
+  if (e.target.id === 'popup-overlay') closePopup();
+});
+
+const popupCanvas = document.getElementById('popup-canvas');
+const popupCtx = popupCanvas.getContext('2d');
+popupCanvas.addEventListener('click', () => {
+  if (!popupCreature) return;
+  const id = popupCreature.id;
+  saveData.creatureClicks[id] = (saveData.creatureClicks[id] || 0) + 1;
+  if (saveData.creatureClicks[id] >= 3 && !saveData.stickersUnlocked.includes(id)) {
+    saveData.stickersUnlocked.push(id);
+    renderStickers();
+    flashSticker();
+  }
+  saveSave();
+});
+
+function flashSticker() {
+  const panel = document.querySelector('.sticker-panel');
+  panel.style.transform = 'scale(1.1)';
+  panel.style.transition = 'transform 0.3s';
+  setTimeout(() => { panel.style.transform = 'scale(1)'; }, 300);
+}
+
+// =============================================================
+// === STICKER COLLECTION
+// =============================================================
+function renderStickers() {
+  const row = document.getElementById('sticker-row');
+  row.innerHTML = '';
+  CREATURES.forEach(c => {
+    const slot = document.createElement('div');
+    slot.className = 'sticker-slot' + (saveData.stickersUnlocked.includes(c.id) ? ' unlocked' : '');
+    slot.textContent = saveData.stickersUnlocked.includes(c.id) ? c.emoji : '?';
+    slot.title = saveData.stickersUnlocked.includes(c.id) ? c.name : 'click a creature 3 times to unlock';
+    row.appendChild(slot);
+  });
+}
+
+// =============================================================
+// === KAWAII GENERATOR
+// =============================================================
+const randomNames = ['Mochi', 'Boba', 'Pudding', 'Daifuku', 'Manju', 'Sakura', 'Hoshi', 'Tsuki', 'Kiri', 'Sora'];
+const randomTraits = ['loves napping on coral', 'collects shiny things', 'gives the best hugs', 'always cheerful', 'makes everyone feel welcome', 'the most dramatic in the sea', 'surprisingly philosophical'];
+const randomColors = ['soft pink', 'lavender dream', 'mint fresh', 'peach glow', 'sky blue'];
+const randomKinds = ['tiny crab', 'baby jellyfish', 'sleepy starfish', 'curious sea bunny', 'fluffy seahorse'];
+
+function generateCreature() {
+  const n = randomNames[Math.floor(Math.random() * randomNames.length)];
+  const t = randomTraits[Math.floor(Math.random() * randomTraits.length)];
+  const c = randomColors[Math.floor(Math.random() * randomColors.length)];
+  const k = randomKinds[Math.floor(Math.random() * randomKinds.length)];
+  document.getElementById('gen-result').innerHTML =
+    `✨ Meet <b>${n}</b> the ${c} ${k}!<br>${t} ♡`;
+  saveData.generatorUsed++;
+  saveSave();
+}
+
+// =============================================================
+// === MATCHING GAME
+// =============================================================
+let matchState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false };
+function initMatching() {
+  const emojis = CREATURES.map(c => c.emoji);
+  const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+  matchState = { cards: deck, flipped: [], matched: 0, moves: 0, lock: false };
+  const grid = document.getElementById('match-grid');
+  grid.innerHTML = '';
+  deck.forEach((em, i) => {
+    const card = document.createElement('div');
+    card.className = 'match-card';
+    card.dataset.idx = i;
+    card.dataset.emoji = em;
+    card.onclick = () => flipCard(card);
+    grid.appendChild(card);
+  });
+  updateMatchStatus();
+}
+
+function flipCard(card) {
+  if (matchState.lock) return;
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  card.textContent = card.dataset.emoji;
+  matchState.flipped.push(card);
+  if (matchState.flipped.length === 2) {
+    matchState.moves++;
+    matchState.lock = true;
+    const [a, b] = matchState.flipped;
+    if (a.dataset.emoji === b.dataset.emoji) {
+      setTimeout(() => {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        matchState.matched++;
+        matchState.flipped = [];
+        matchState.lock = false;
+        updateMatchStatus();
+        if (matchState.matched === 8) {
+          if (saveData.matchingGameHighScore === 0 || matchState.moves < saveData.matchingGameHighScore) {
+            saveData.matchingGameHighScore = matchState.moves;
+            saveSave();
+          }
+        }
+      }, 400);
+    } else {
+      setTimeout(() => {
+        a.classList.remove('flipped');
+        b.classList.remove('flipped');
+        a.textContent = '';
+        b.textContent = '';
+        matchState.flipped = [];
+        matchState.lock = false;
+        updateMatchStatus();
+      }, 800);
+    }
+  }
+  updateMatchStatus();
+}
+
+function updateMatchStatus() {
+  const best = saveData.matchingGameHighScore ? ` · best: ${saveData.matchingGameHighScore}` : '';
+  let msg = `moves: ${matchState.moves} · pairs: ${matchState.matched}/8${best}`;
+  if (matchState.matched === 8) msg = `🎉 you found them all in ${matchState.moves} moves!! ♡`;
+  document.getElementById('match-status').textContent = msg;
+}
+
+// =============================================================
+// === ANIMATION LOOP
+// =============================================================
+function animate() {
+  frameCount++;
+  drawBackground(bgCtx, bgCanvas.width, bgCanvas.height, frameCount);
+  drawHeroScene(heroCtx, heroCanvas.width, heroCanvas.height, frameCount);
+  drawAllCards();
+  if (popupCreature) {
+    popupCtx.clearRect(0, 0, popupCanvas.width, popupCanvas.height);
+    popupCreature.drawFunction(popupCtx, popupCanvas.width / 2, popupCanvas.height / 2 + 10, 180, frameCount);
+  }
+  requestAnimationFrame(animate);
+}
+
+// =============================================================
+// === INIT
+// =============================================================
+loadSave();
+buildCards();
+renderStickers();
+initMatching();
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,3414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study With Me ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;800&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#1a1228;
+    --bg2:#2a1838;
+    --gold:#f0c060;
+    --soft:#f8e8d8;
+    --accent:#aa66cc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif;color:var(--soft);background:radial-gradient(ellipse at center, var(--bg2) 0%, var(--bg1) 100%);transition:background 1.2s ease}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  .pixel{font-family:'Press Start 2P',monospace}
+  .script{font-family:'Dancing Script',cursive}
+
+  .back-btn{
+    position:fixed;top:14px;left:14px;z-index:100;
+    font-family:'Press Start 2P',monospace;font-size:9px;
+    padding:10px 14px;border:2px solid var(--gold);border-radius:8px;
+    background:rgba(0,0,0,0.4);color:var(--gold);text-decoration:none;
+    backdrop-filter:blur(6px);
+  }
+  .back-btn:hover{background:var(--gold);color:#1a1228}
+
+  .screen{position:absolute;inset:0;display:none;animation:fade .6s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* === CREATE SCREEN === */
+  #create-screen{flex-direction:row;padding:60px 20px 130px}
+  #create-left{flex:0 0 420px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  #preview-canvas{background:radial-gradient(ellipse at center, rgba(255,255,255,0.06), transparent 70%);border-radius:18px;box-shadow:0 0 40px rgba(170,102,204,0.2)}
+  #preview-label{font-family:'Dancing Script',cursive;font-size:28px;color:var(--gold);text-shadow:0 0 12px rgba(240,192,96,0.4)}
+  .randomize-btn,.next-btn{
+    font-family:'Press Start 2P',monospace;font-size:11px;
+    padding:14px 20px;border:2px solid var(--gold);border-radius:10px;
+    background:linear-gradient(180deg,rgba(240,192,96,0.2),rgba(240,192,96,0.05));
+    color:var(--gold);transition:all .25s
+  }
+  .randomize-btn:hover,.next-btn:hover{background:var(--gold);color:#1a1228;transform:translateY(-2px);box-shadow:0 8px 20px rgba(240,192,96,0.3)}
+  .progress{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--soft);opacity:0.7}
+
+  #customization-panel{flex:1;overflow-y:auto;padding:0 24px;max-height:calc(100vh - 180px)}
+  #customization-panel::-webkit-scrollbar{width:8px}
+  #customization-panel::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+  .category{margin-bottom:22px;padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06)}
+  .category h3{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--gold);margin-bottom:12px;letter-spacing:1px}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .swatch{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:2px solid rgba(255,255,255,0.2);transition:all .2s
+  }
+  .swatch:hover{transform:scale(1.1)}
+  .swatch.selected{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,192,96,0.4),0 0 14px rgba(240,192,96,0.5)}
+  .opt-btn{
+    padding:8px 14px;border-radius:18px;font-size:12px;
+    background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.1);
+    color:var(--soft);cursor:pointer;transition:all .2s;font-weight:600
+  }
+  .opt-btn:hover{background:rgba(255,255,255,0.12)}
+  .opt-btn.selected{border-color:var(--gold);background:rgba(240,192,96,0.18);color:var(--gold)}
+  .opt-grid{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* === NAME SCREEN === */
+  .name-screen{
+    flex-direction:column;align-items:center;justify-content:center;
+    gap:24px;padding:60px 20px 40px;
+    background:linear-gradient(160deg, #0a0820, #1a1040);
+    overflow-y:auto;
+  }
+  .name-screen-canvas{
+    border-radius:50%;
+    border:3px solid rgba(255,215,0,0.3);
+    box-shadow:0 8px 30px rgba(100,80,200,0.4),0 0 0 6px rgba(255,215,0,0.08);
+    display:block;
+    animation:nameCanvasFloat 3s ease infinite;
+    background:radial-gradient(circle at center, #1a1040, #0a0820);
+  }
+  @keyframes nameCanvasFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-8px)}
+  }
+  .name-form{
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+    width:100%;max-width:360px;
+  }
+  .name-screen-title{
+    font-family:'Press Start 2P',cursive;font-size:0.75rem;
+    color:#ffd700;text-align:center;line-height:1.5;margin:0;
+    text-shadow:0 0 20px rgba(255,215,0,0.4);
+  }
+  .name-field{width:100%;display:flex;flex-direction:column;gap:6px}
+  .name-field-label{
+    font-family:'Press Start 2P',cursive;font-size:0.42rem;
+    color:rgba(184,176,216,0.8);line-height:1.5;
+  }
+  .name-field-input{
+    width:100%;background:rgba(255,255,255,0.07);
+    border:2px solid rgba(255,215,0,0.25);border-radius:16px;
+    padding:14px 18px;font-family:'Dancing Script',cursive;
+    font-size:1.3rem;color:#f8f4ff;text-align:center;
+    transition:all 0.2s ease;box-sizing:border-box;letter-spacing:1px;
+  }
+  .name-field-input:focus{
+    outline:none;border-color:rgba(255,215,0,0.6);
+    background:rgba(255,255,255,0.1);
+    box-shadow:0 0 0 4px rgba(255,215,0,0.08);
+  }
+  .name-field-input::placeholder{color:rgba(184,176,216,0.4);font-size:1rem}
+
+  .ready-btn{
+    width:100%;
+    background:linear-gradient(135deg,#5522aa,#9933cc,#cc44aa);
+    background-size:200% 200%;
+    border:none;border-radius:50px;padding:20px 40px;
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    cursor:pointer;transition:all 0.2s ease;
+    box-shadow:0 8px 30px rgba(153,68,204,0.6),0 0 0 0 rgba(153,68,204,0.4);
+    animation:readyGradient 3s ease infinite, readyPulse 2s ease infinite;
+    margin-top:8px;
+  }
+  @keyframes readyGradient{
+    0%,100%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+  }
+  @keyframes readyPulse{
+    0%,100%{box-shadow:0 8px 30px rgba(153,68,204,0.6),0 0 0 0 rgba(153,68,204,0.3)}
+    50%{box-shadow:0 8px 30px rgba(153,68,204,0.8),0 0 0 10px rgba(153,68,204,0)}
+  }
+  .ready-btn:hover{
+    animation:none;transform:translateY(-4px) scale(1.03);
+    box-shadow:0 14px 40px rgba(153,68,204,0.8);
+    background:linear-gradient(135deg,#6633cc,#aa44dd,#dd55bb);
+  }
+  .ready-btn:active{transform:scale(0.97);box-shadow:0 4px 16px rgba(153,68,204,0.5)}
+  .ready-btn-emoji{font-size:1.5rem;animation:emojiSpin 4s ease infinite}
+  .ready-btn-emoji:last-child{animation-direction:reverse}
+  @keyframes emojiSpin{
+    0%,80%,100%{transform:rotate(0deg)}
+    85%{transform:rotate(20deg)}
+    90%{transform:rotate(-20deg)}
+    95%{transform:rotate(10deg)}
+  }
+  .ready-btn-text{
+    font-family:'Press Start 2P',cursive;font-size:1rem;color:white;
+    text-shadow:0 2px 8px rgba(0,0,0,0.3);line-height:1;letter-spacing:2px;
+  }
+  .ready-hint{
+    font-family:'Dancing Script',cursive;font-size:1rem;
+    color:rgba(184,176,216,0.5);text-align:center;margin:0;
+  }
+  @media (max-width:480px){
+    .ready-btn-text{font-size:0.75rem}
+    .name-field-input{font-size:1.1rem;padding:12px 14px}
+  }
+
+  /* === STUDY EDIT BACK BUTTON === */
+  .study-back-btn{
+    position:fixed;top:60px;left:14px;z-index:100;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:20px;padding:7px 14px;
+    font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;
+    color:rgba(184,176,216,0.85);cursor:pointer;
+    transition:all 0.2s ease;backdrop-filter:blur(6px);
+  }
+  .study-back-btn:hover{background:rgba(255,255,255,0.14);color:#f8f4ff}
+
+  /* === STUDY SCREEN === */
+  #study-screen{position:relative}
+  #room-canvas{position:absolute;inset:0;width:100%;height:100%}
+  #study-ui{position:relative;width:100%;height:100%;pointer-events:none;display:flex;flex-direction:column}
+  #study-ui > *{pointer-events:auto}
+
+  #timer-panel{
+    position:absolute;top:30px;left:50%;transform:translateX(-50%);
+    text-align:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(14px);
+    padding:22px 36px;border-radius:24px;border:2px solid rgba(255,255,255,0.15);
+    min-width:340px
+  }
+  #timer-display{font-family:'Press Start 2P',monospace;font-size:42px;color:var(--gold);text-shadow:0 0 16px rgba(240,192,96,0.5);letter-spacing:2px}
+  #session-label{font-family:'Press Start 2P',monospace;font-size:9px;margin-top:8px;opacity:0.8;color:var(--soft)}
+  #timer-controls{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .timer-btn{
+    font-family:'Press Start 2P',monospace;font-size:9px;
+    padding:10px 14px;border:1px solid var(--gold);border-radius:8px;
+    background:rgba(240,192,96,0.1);color:var(--gold);transition:all .2s
+  }
+  .timer-btn:hover{background:var(--gold);color:#1a1228}
+  #timer-presets{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .preset-btn{font-size:10px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:var(--soft)}
+  .preset-btn.selected{background:var(--gold);color:#1a1228;border-color:var(--gold)}
+
+  #stats-panel{
+    position:absolute;top:30px;right:30px;background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(14px);padding:18px 22px;border-radius:18px;
+    border:2px solid rgba(255,255,255,0.15);min-width:200px
+  }
+  #stats-panel h4{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px}
+  .stat{display:flex;justify-content:space-between;font-size:13px;margin:6px 0;color:var(--soft)}
+  .stat span:last-child{color:var(--gold);font-weight:800}
+
+  #music-panel{
+    position:absolute;bottom:30px;right:30px;background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(14px);padding:14px 18px;border-radius:16px;
+    border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;gap:12px
+  }
+  #music-panel button{font-size:11px;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:rgba(240,192,96,0.1);color:var(--gold);font-family:'Press Start 2P',monospace}
+  #music-panel input[type=range]{width:100px;accent-color:var(--gold)}
+
+  #settings-btn{
+    position:absolute;bottom:30px;left:30px;width:48px;height:48px;
+    background:rgba(0,0,0,0.45);backdrop-filter:blur(14px);
+    border-radius:50%;border:2px solid rgba(255,255,255,0.15);
+    font-size:22px;color:var(--gold)
+  }
+  #settings-panel{
+    position:absolute;bottom:90px;left:30px;background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(18px);padding:20px;border-radius:18px;
+    border:2px solid rgba(255,255,255,0.15);width:260px;display:none
+  }
+  #settings-panel.active{display:block}
+  #settings-panel h4{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:12px}
+  #settings-panel label{display:block;font-size:12px;margin:10px 0 4px;opacity:0.85}
+  #settings-panel select{width:100%;padding:8px;border-radius:8px;background:rgba(0,0,0,0.4);color:var(--soft);border:1px solid var(--accent);font-family:inherit}
+  .settings-action{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid var(--gold);border-radius:8px;background:rgba(240,192,96,0.1);color:var(--gold);font-family:'Press Start 2P',monospace;font-size:8px}
+
+  #speech-bubble{
+    position:absolute;left:50%;top:55%;transform:translate(-50%,-100%);
+    background:rgba(30,28,74,0.95);
+    border:1px solid rgba(255,215,0,0.4);
+    color:#f8f4ff;padding:12px 18px;
+    border-radius:18px;font-size:15px;font-weight:600;max-width:300px;
+    text-align:center;box-shadow:0 8px 28px rgba(100,80,200,0.4);
+    opacity:0;transition:opacity .5s, transform .5s;pointer-events:none;
+    line-height:1.5;z-index:50
+  }
+  #speech-bubble::after{
+    content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+    border-left:10px solid transparent;border-right:10px solid transparent;
+    border-top:10px solid rgba(255,215,0,0.4)
+  }
+  #speech-bubble.visible{opacity:1;animation:bubbleFadeIn 0.4s ease}
+  @keyframes bubbleFadeIn{
+    from{opacity:0;transform:translate(-50%,-90%) scale(0.95)}
+    to{opacity:1;transform:translate(-50%,-100%) scale(1)}
+  }
+
+  #welcome-msg{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    background:rgba(0,0,0,0.7);padding:24px 36px;border-radius:18px;
+    font-family:'Dancing Script',cursive;font-size:26px;color:var(--gold);
+    border:2px solid var(--gold);opacity:0;transition:opacity .8s;pointer-events:none
+  }
+  #welcome-msg.visible{opacity:1}
+
+  /* === START STUDY BAR (create screen bottom) === */
+  .start-study-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:linear-gradient(to top, rgba(10,8,32,0.98) 0%, rgba(10,8,32,0.95) 80%, transparent 100%);
+    padding:20px 32px 28px;z-index:100;backdrop-filter:blur(8px);
+    pointer-events:none;
+  }
+  .start-study-bar-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    max-width:900px;margin:0 auto;gap:20px;flex-wrap:wrap;
+    pointer-events:auto;
+  }
+  .start-study-left{display:flex;flex-direction:column;gap:3px}
+  .start-study-ready-text{font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#f8f4ff}
+  .start-study-sub{font-family:'Nunito',sans-serif;font-size:0.78rem;color:rgba(184,176,216,0.6)}
+
+  /* MAIN START STUDY BUTTON */
+  .start-study-btn{
+    background:linear-gradient(135deg,#6633cc,#9944dd,#cc44aa);
+    background-size:200% 200%;
+    border:none;border-radius:50px;padding:16px 36px;
+    display:flex;align-items:center;gap:12px;cursor:pointer;
+    transition:all 0.2s ease;
+    box-shadow:0 6px 24px rgba(153,68,204,0.5),0 0 0 0 rgba(153,68,204,0.4);
+    animation:gradientShift 4s ease infinite, startBtnPulse 2.5s ease infinite;
+    white-space:nowrap;
+  }
+  @keyframes gradientShift{
+    0%,100%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+  }
+  @keyframes startBtnPulse{
+    0%,100%{box-shadow:0 6px 24px rgba(153,68,204,0.5),0 0 0 0 rgba(153,68,204,0.4)}
+    50%{box-shadow:0 8px 30px rgba(153,68,204,0.7),0 0 0 8px rgba(153,68,204,0)}
+  }
+  .start-study-btn:hover{
+    transform:translateY(-3px) scale(1.04);
+    box-shadow:0 12px 36px rgba(153,68,204,0.7);
+    animation:none;
+    background:linear-gradient(135deg,#7744ee,#aa55ff,#dd55bb);
+  }
+  .start-study-btn:active{transform:translateY(0) scale(0.98)}
+  .start-study-btn-icon{font-size:1.4rem}
+  .start-study-btn-text{
+    font-family:'Press Start 2P',cursive;font-size:0.65rem;color:white;
+    line-height:1.4;text-shadow:0 1px 4px rgba(0,0,0,0.3);
+  }
+  .start-study-btn-arrow{font-size:0.85rem;color:rgba(255,255,255,0.7)}
+
+  .big-start-btn{
+    width:100%;max-width:360px;justify-content:center;
+    padding:20px 40px;margin:24px auto 0;display:flex;
+  }
+  .big-start-btn .start-study-btn-text{font-size:0.75rem}
+
+  .return-to-study-hint{margin-top:6px}
+  .return-study-btn{
+    background:rgba(136,255,204,0.1);
+    border:1px solid rgba(136,255,204,0.3);
+    border-radius:20px;padding:8px 18px;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:0.85rem;
+    color:#88ffcc;cursor:pointer;transition:all 0.2s ease;
+  }
+  .return-study-btn:hover{background:rgba(136,255,204,0.2)}
+
+  /* STUDY START OVERLAY */
+  .study-start-overlay{
+    position:absolute;inset:0;
+    background:rgba(5,4,16,0.92);
+    display:flex;align-items:center;justify-content:center;
+    z-index:500;backdrop-filter:blur(8px);
+    animation:fadeIn 0.4s ease;
+  }
+  .study-start-overlay.hidden{display:none}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{
+    from{opacity:0;transform:scale(0.85)}
+    to{opacity:1;transform:scale(1)}
+  }
+  .study-start-card{
+    background:linear-gradient(160deg,#1a1040,#0a0820);
+    border:2px solid rgba(153,68,204,0.4);
+    border-radius:28px;padding:36px 40px;
+    text-align:center;max-width:400px;width:90%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 40px rgba(153,68,204,0.2);
+    animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+    max-height:92vh;overflow-y:auto;
+  }
+  .buddy-greeting-canvas{
+    display:block;margin:0 auto 8px;
+    filter:drop-shadow(0 4px 16px rgba(153,68,204,0.4));
+  }
+  .greeting-bubble{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,215,0,0.2);
+    border-radius:16px;padding:10px 18px;
+    margin:0 auto 20px;max-width:280px;
+  }
+  .greeting-text{
+    font-family:'Dancing Script',cursive;font-size:1.2rem;
+    color:#f8f4ff;line-height:1.5;margin:0;
+  }
+  .session-length-picker{margin-bottom:24px}
+  .session-picker-label{
+    font-family:'Press Start 2P',cursive;font-size:0.48rem;
+    color:rgba(255,215,0,0.7);margin-bottom:12px;line-height:1.4;
+  }
+  .session-options{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .session-opt-btn{
+    background:rgba(255,255,255,0.05);
+    border:2px solid rgba(255,255,255,0.1);
+    border-radius:20px;padding:8px 16px;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:0.88rem;
+    color:rgba(184,176,216,0.85);cursor:pointer;transition:all 0.2s ease;
+  }
+  .session-opt-btn:hover{
+    border-color:rgba(153,68,204,0.5);
+    color:#cc88ff;background:rgba(153,68,204,0.1);
+  }
+  .session-opt-btn.selected{
+    border-color:#cc88ff;background:rgba(153,68,204,0.2);
+    color:#cc88ff;transform:scale(1.05);
+  }
+  .big-study-now-btn{
+    background:linear-gradient(135deg,#5522aa,#9933cc,#cc44aa);
+    background-size:200% 200%;
+    border:none;border-radius:50px;padding:18px 48px;
+    display:flex;align-items:center;gap:14px;cursor:pointer;
+    transition:all 0.2s ease;
+    box-shadow:0 8px 30px rgba(153,68,204,0.6);
+    animation:gradientShift 3s ease infinite, bigBtnFloat 2s ease infinite;
+    margin:0 auto;width:100%;justify-content:center;
+  }
+  @keyframes bigBtnFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-4px)}
+  }
+  .big-study-now-btn:hover{
+    animation:none;transform:translateY(-4px) scale(1.04);
+    box-shadow:0 14px 40px rgba(153,68,204,0.8);
+    background:linear-gradient(135deg,#6633cc,#aa44dd,#dd55bb);
+  }
+  .big-study-now-btn:active{transform:scale(0.97)}
+  .study-now-icon{font-size:1.6rem}
+  .study-now-text{
+    font-family:'Press Start 2P',cursive;font-size:0.7rem;color:white;
+    text-shadow:0 2px 6px rgba(0,0,0,0.3);line-height:1.4;
+  }
+  .study-skip-text{
+    font-family:'Dancing Script',cursive;font-size:1rem;
+    color:rgba(184,176,216,0.6);margin-top:16px;margin-bottom:0;
+  }
+
+  @media (max-width:600px){
+    .start-study-bar-inner{flex-direction:column;align-items:stretch}
+    .start-study-btn{justify-content:center;width:100%}
+    .study-start-card{padding:24px 20px}
+    .big-study-now-btn{padding:16px 32px}
+  }
+
+  /* === NOTEPAD === */
+  .notepad-toggle-btn {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+    background: rgba(255,215,0,0.12);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 20px 0 0 20px; padding: 12px 14px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.85rem;
+    color: #ffd700; cursor: pointer;
+    writing-mode: vertical-rl; text-orientation: mixed;
+    transition: all 0.2s ease; z-index: 200;
+  }
+  .notepad-toggle-btn:hover { background: rgba(255,215,0,0.22); padding-right: 18px; }
+  .notepad-panel {
+    position: fixed; right: -380px; top: 0; width: 360px; height: 100vh;
+    background: #fdf6e8; border-left: 3px solid rgba(255,215,0,0.4);
+    box-shadow: -8px 0 30px rgba(0,0,0,0.4); z-index: 199;
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: right 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  .notepad-panel.open { right: 0; }
+  .notepad-header {
+    background: linear-gradient(135deg, #2a1a5a, #3a2a7a);
+    padding: 16px 20px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0;
+  }
+  .notepad-title {
+    font-family: 'Press Start 2P', cursive; font-size: 0.55rem;
+    color: #ffd700; line-height: 1.4;
+  }
+  .notepad-header-actions { display: flex; gap: 8px; }
+  .notepad-clear-btn {
+    background: rgba(255,80,80,0.15);
+    border: 1px solid rgba(255,80,80,0.3);
+    border-radius: 10px; padding: 5px 10px; color: #ff8888;
+    font-family: 'Nunito', sans-serif; font-size: 0.78rem;
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .notepad-clear-btn:hover { background: rgba(255,80,80,0.25); }
+  .notepad-close-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; width: 28px; height: 28px;
+    color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+  .notepad-close-btn:hover { background: rgba(255,80,80,0.2); color: white; }
+  .notepad-subject-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid rgba(180,140,80,0.2); flex-shrink: 0;
+  }
+  .notepad-label {
+    font-family: 'Press Start 2P', cursive; font-size: 0.4rem;
+    color: #8a6a40; white-space: nowrap; line-height: 1.4;
+  }
+  .notepad-subject-input {
+    flex: 1; background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(180,140,80,0.3); border-radius: 8px;
+    padding: 6px 10px; font-family: 'Dancing Script', cursive;
+    font-size: 1rem; color: #3a1a08;
+  }
+  .notepad-subject-input:focus {
+    outline: none; border-color: rgba(180,140,80,0.6);
+    background: rgba(255,255,255,0.8);
+  }
+  .notepad-subject-input::placeholder { color: rgba(100,60,20,0.3); }
+  .notepad-textarea {
+    flex: 1; margin: 8px 16px; padding: 14px;
+    background: transparent; border: none; resize: none;
+    font-family: 'Dancing Script', cursive; font-size: 1.05rem;
+    color: #2a1a08; line-height: 1.9; outline: none;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 31px,
+      rgba(180,140,80,0.2) 31px, rgba(180,140,80,0.2) 32px
+    );
+    background-attachment: local;
+  }
+  .notepad-textarea::placeholder { color: rgba(100,60,20,0.3); font-style: italic; }
+  .notepad-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-top: 1px solid rgba(180,140,80,0.2); flex-shrink: 0;
+  }
+  .notepad-word-count {
+    font-family: 'Nunito', sans-serif; font-size: 0.72rem;
+    color: rgba(100,60,20,0.5);
+  }
+  .notepad-download-btn {
+    background: linear-gradient(135deg, #9966cc, #cc44aa);
+    border: none; border-radius: 16px; padding: 7px 16px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.8rem;
+    color: white; cursor: pointer; transition: all 0.2s ease;
+    box-shadow: 0 3px 10px rgba(153,102,204,0.3);
+  }
+  .notepad-download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(153,102,204,0.5);
+  }
+  .notepad-quick-symbols {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 16px 12px;
+    border-top: 1px solid rgba(180,140,80,0.15);
+    flex-wrap: wrap; flex-shrink: 0;
+  }
+  .quick-sym-label {
+    font-family: 'Nunito', sans-serif; font-size: 0.7rem;
+    color: rgba(100,60,20,0.5); margin-right: 4px;
+  }
+  .notepad-quick-symbols button {
+    background: rgba(180,140,80,0.1);
+    border: 1px solid rgba(180,140,80,0.2);
+    border-radius: 6px; width: 28px; height: 28px;
+    font-size: 0.85rem; cursor: pointer;
+    transition: all 0.15s ease; color: #5a3a18;
+  }
+  .notepad-quick-symbols button:hover {
+    background: rgba(180,140,80,0.25); transform: scale(1.1);
+  }
+</style>
+</head>
+<body>
+
+<a href="../portfiolio/noras-studio.html" class="back-btn">← Nora's Studio</a>
+
+<!-- ============ SCREEN 1: CREATE ============ -->
+<div id="create-screen" class="screen active">
+  <div id="create-left">
+    <div id="preview-label">Your Study Buddy</div>
+    <canvas id="preview-canvas" width="300" height="400"></canvas>
+    <button class="randomize-btn" onclick="randomizeAll()">Randomize!! 🎲</button>
+    <div class="progress" id="progress-text">0/15 customized</div>
+  </div>
+  <div id="customization-panel"></div>
+
+  <div class="start-study-bar">
+    <div class="start-study-bar-inner">
+      <div class="start-study-left">
+        <span class="start-study-ready-text">Ready to study? 📚</span>
+        <span class="start-study-sub">You can always change your character later</span>
+        <div class="return-to-study-hint" id="return-hint" style="display:none;margin-top:6px">
+          <button onclick="goToStudyScreen()" class="return-study-btn">← Back to studying</button>
+        </div>
+      </div>
+      <button id="start-study-btn" class="start-study-btn" onclick="showNameScreen()">
+        <span class="start-study-btn-icon">📚</span>
+        <span class="start-study-btn-text">LET'S STUDY</span>
+        <span class="start-study-btn-arrow">▶</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: NAME ============ -->
+<div id="name-screen" class="screen name-screen">
+  <canvas id="name-screen-canvas" width="220" height="300" class="name-screen-canvas"></canvas>
+  <div class="name-form">
+    <h2 class="name-screen-title">ALMOST READY!! ✨</h2>
+    <div class="name-field">
+      <label class="name-field-label">Your study buddy's name:</label>
+      <input type="text" id="buddy-name-input" class="name-field-input" placeholder="Give them a name..." maxlength="16" autofocus>
+    </div>
+    <div class="name-field">
+      <label class="name-field-label">Your name:</label>
+      <input type="text" id="user-name-input" class="name-field-input" placeholder="What should they call you?" maxlength="16">
+    </div>
+    <button class="ready-btn" id="ready-btn" onclick="goDirectlyToStudyRoom()">
+      <span class="ready-btn-emoji">✨</span>
+      <span class="ready-btn-text">READY</span>
+      <span class="ready-btn-emoji">✨</span>
+    </button>
+    <p class="ready-hint">Press READY or hit Enter to start studying 💜</p>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: STUDY ============ -->
+<div id="study-screen" class="screen">
+  <canvas id="room-canvas"></canvas>
+  <div id="study-ui">
+    <div id="timer-panel">
+      <div id="timer-display">25:00</div>
+      <div id="session-label">STUDY SESSION 1</div>
+      <div id="timer-controls">
+        <button class="timer-btn" onclick="timerStart()">▶ START</button>
+        <button class="timer-btn" onclick="timerPause()">⏸ PAUSE</button>
+        <button class="timer-btn" onclick="timerReset()">↺ RESET</button>
+        <button class="timer-btn" onclick="startBreak()">☕ BREAK</button>
+      </div>
+      <div id="timer-presets">
+        <button class="preset-btn" data-s="15" data-b="5">15/5</button>
+        <button class="preset-btn selected" data-s="25" data-b="5">25/5</button>
+        <button class="preset-btn" data-s="45" data-b="10">45/10</button>
+        <button class="preset-btn" data-s="60" data-b="15">60/15</button>
+      </div>
+    </div>
+
+    <div id="stats-panel">
+      <h4>📚 Today's Focus</h4>
+      <div class="stat"><span>⏱️ Minutes</span><span id="stat-minutes">0</span></div>
+      <div class="stat"><span>✅ Sessions</span><span id="stat-sessions">0</span></div>
+      <div class="stat"><span>🔥 Streak</span><span id="stat-streak">0</span></div>
+    </div>
+
+    <div id="music-panel">
+      <button id="music-toggle" onclick="toggleMusic()">🎵 ON</button>
+      <input type="range" id="music-volume" min="0" max="100" value="40">
+    </div>
+
+    <button id="settings-btn" onclick="toggleSettings()">⚙</button>
+    <div id="settings-panel">
+      <h4>Settings</h4>
+      <label>Message frequency</label>
+      <select id="msg-freq">
+        <option value="3">Every 3 min</option>
+        <option value="5" selected>Every 5 min</option>
+        <option value="8">Every 8 min</option>
+        <option value="10">Every 10 min</option>
+      </select>
+      <button class="settings-action" onclick="editCharacter()">Edit Character</button>
+      <button class="settings-action" onclick="changeRoom()">Change Room</button>
+    </div>
+
+    <button id="notepad-toggle" class="notepad-toggle-btn" onclick="toggleNotepad()">📝 Notes</button>
+
+    <div id="notepad-panel" class="notepad-panel">
+      <div class="notepad-header">
+        <span class="notepad-title">📝 MY NOTES</span>
+        <div class="notepad-header-actions">
+          <button class="notepad-clear-btn" onclick="clearNotes()">🗑️ Clear</button>
+          <button class="notepad-close-btn" onclick="toggleNotepad()">✕</button>
+        </div>
+      </div>
+      <div class="notepad-subject-row">
+        <label class="notepad-label">Subject:</label>
+        <input type="text" id="notepad-subject" class="notepad-subject-input" placeholder="e.g. Maths, Science, English..." oninput="saveNotes()">
+      </div>
+      <textarea id="notepad-text" class="notepad-textarea" placeholder="Write your notes here...
+✦ Key points
+✦ Things to remember
+✦ Questions to ask later" oninput="saveNotes()"></textarea>
+      <div class="notepad-footer">
+        <span id="notepad-word-count" class="notepad-word-count">0 words</span>
+        <button class="notepad-download-btn" onclick="downloadNotes()">💾 Save Notes</button>
+      </div>
+      <div class="notepad-quick-symbols">
+        <span class="quick-sym-label">Quick insert:</span>
+        <button onclick="insertSymbol('✦')">✦</button>
+        <button onclick="insertSymbol('→')">→</button>
+        <button onclick="insertSymbol('★')">★</button>
+        <button onclick="insertSymbol('✓')">✓</button>
+        <button onclick="insertSymbol('?')">?</button>
+        <button onclick="insertSymbol('!!')">!!</button>
+        <button onclick="insertSymbol('⭐')">⭐</button>
+        <button onclick="insertSymbol('💡')">💡</button>
+      </div>
+    </div>
+
+    <div id="speech-bubble"></div>
+    <div id="welcome-msg"></div>
+  </div>
+  <button class="study-back-btn" onclick="backToCreator()" title="Change character">✏️ Edit</button>
+</div>
+
+<script>
+// ====================================================================
+// === DATA TABLES ===
+// ====================================================================
+const skinTones = [
+  { name:'Porcelain', base:'#f8e8d8', shadow:'#e8c8a8', highlight:'#fff8f0' },
+  { name:'Ivory',     base:'#f5d5b0', shadow:'#e0b888', highlight:'#fff0d8' },
+  { name:'Warm',      base:'#e8b888', shadow:'#c89060', highlight:'#f8d0a0' },
+  { name:'Honey',     base:'#c88848', shadow:'#a86828', highlight:'#e8a868' },
+  { name:'Caramel',   base:'#a06030', shadow:'#804018', highlight:'#c08050' },
+  { name:'Mocha',     base:'#7a4020', shadow:'#5a2808', highlight:'#9a6040' },
+  { name:'Deep',      base:'#4a2010', shadow:'#2a0e08', highlight:'#6a3828' },
+  { name:'Ebony',     base:'#2a1008', shadow:'#180804', highlight:'#4a2818' },
+];
+const eyeColors = ['#4488ff','#22aa44','#cc4422','#884488','#cc8822','#228888','#ff4488','#888888','#ff8844','#4444cc','#aa2244','#44aacc','#ff44aa','#44ffcc','#ffcc44','#cc44ff'];
+const hairColors = [
+  { name:'Midnight',  base:'#0a0808', highlight:'#2a1818' },
+  { name:'Espresso',  base:'#2a1808', highlight:'#4a3020' },
+  { name:'Auburn',    base:'#6a2808', highlight:'#8a4820' },
+  { name:'Honey',     base:'#c87820', highlight:'#e8a840' },
+  { name:'Blonde',    base:'#e8c840', highlight:'#f8e870' },
+  { name:'Rose Gold', base:'#cc6868', highlight:'#ee9090' },
+  { name:'Crimson',   base:'#881818', highlight:'#aa3838' },
+  { name:'Coral',     base:'#dd5533', highlight:'#ff8855' },
+  { name:'Lavender',  base:'#8866cc', highlight:'#aa88ee' },
+  { name:'Mint',      base:'#44aa88', highlight:'#66ccaa' },
+  { name:'Sky Blue',  base:'#4488cc', highlight:'#66aaee' },
+  { name:'Deep Blue', base:'#224488', highlight:'#446699' },
+  { name:'Lime',      base:'#66aa22', highlight:'#88cc44' },
+  { name:'Pink',      base:'#dd4488', highlight:'#ff66aa' },
+  { name:'White',     base:'#e8e8f0', highlight:'#ffffff' },
+  { name:'Silver',    base:'#9090a8', highlight:'#c0c0d0' },
+  { name:'Violet',    base:'#6622cc', highlight:'#8844ee' },
+  { name:'Teal',      base:'#228888', highlight:'#44aaaa' },
+  { name:'Copper',    base:'#aa5522', highlight:'#cc7744' },
+  { name:'Platinum',  base:'#d8d8e8', highlight:'#f0f0f8' },
+  { name:'Burgundy',  base:'#660022', highlight:'#882244' },
+  { name:'Forest',    base:'#224422', highlight:'#446644' },
+];
+const lipColors = [
+  { name:'Natural',  color:'#c8786a' },
+  { name:'Rose',     color:'#e86080' },
+  { name:'Berry',    color:'#882244' },
+  { name:'Coral',    color:'#ff6644' },
+  { name:'Nude',     color:'#c09078' },
+  { name:'Deep Red', color:'#661122' },
+];
+const outfitPalettes = [
+  { name:'Midnight', main:'#1a1a2a', accent:'#4444aa', trim:'#8888ff', room:'#0a0820', accent2:'#f0c060' },
+  { name:'Forest',   main:'#1a2a1a', accent:'#2a6a2a', trim:'#66aa66', room:'#0a1a0a', accent2:'#aacc66' },
+  { name:'Sunset',   main:'#2a1a0a', accent:'#aa4422', trim:'#ff8844', room:'#1a0e06', accent2:'#ffaa44' },
+  { name:'Ocean',    main:'#0a1a2a', accent:'#224488', trim:'#4488cc', room:'#061418', accent2:'#88ccee' },
+  { name:'Rose',     main:'#2a1a1a', accent:'#aa2244', trim:'#ff4488', room:'#180a10', accent2:'#ffaacc' },
+  { name:'Golden',   main:'#1a1800', accent:'#886600', trim:'#ccaa22', room:'#180e00', accent2:'#ffdd66' },
+];
+
+const faceShapes = ['Soft round','Gentle oval','Heart shaped','◇ Diamond','□ Square'];
+const eyeShapes = ['Large round','Almond cat-eye','Droopy soft','Sharp intense','Small cute'];
+const eyebrowStyles = ['Straight bold','Arched elegant','Soft angled','Thick expressive','Thin delicate'];
+const hairStyles = ['Long flowing','Short bob','Twin buns','Messy ponytail','Curly','Braided','Pixie cut','Half up','↗ Side Swept','✌ Twin Tails','⚡ Wild Spiky','🔀 Long Braid'];
+const outfits = ['Cozy sweater','School uniform','Witch outfit','Artist smock','Casual hoodie','Fantasy robes','Sporty jacket','Vintage dress','⚔️ Knight','🔍 Detective','⛵ Sailor','🎎 Kimono'];
+const accessories = ['None','Round glasses','Cat ears','Flower crown','Star clips','Scarf','Wings','Headphones','👑 Crown','🐰 Bunny Ears','🎨 Beret','🎃 Witch Hat'];
+const powers = ['None','Star magic','Fire','Water','Nature','Lightning','Shadow','Rainbow'];
+const personalities = ['Cheerful','Calm','Playful','Determined','Gentle','🔍 Curious','🎨 Artistic','⚔️ Adventurous'];
+
+// ====================================================================
+// === CHARACTER STATE ===
+// ====================================================================
+const character = {
+  skinTone:0,faceShape:0,eyeShape:0,eyeColor:eyeColors[0],eyebrowStyle:0,
+  hairStyle:0,hairColor:0,outfit:0,outfitPalette:0,accessory:0,power:0,personality:0,
+  lipColor:0, blushIntensity:1, freckles:false,
+  name:'',userName:'',
+  currentPose:'reading',expression:'neutral',
+  powerParticles:[],
+  customized:new Set()
+};
+
+// ====================================================================
+// === MESSAGES ===
+// ====================================================================
+const studyMessages = {
+  0:[ // cheerful
+    "You are doing SO WELL!! Keep going!! ✨",
+    "Look at you go!! I am so proud of you!!",
+    "You have been working really hard!! Amazing!!",
+    "Every minute of focus is making you smarter!!",
+    "I believe in you completely!! ☀️",
+    "You are literally the best study partner ever!!",
+    "Almost time for a break — you deserve it!!",
+    "Your brain is getting stronger right now!! I can tell!!",
+  ],
+  1:[ // calm
+    "You are doing well. Keep breathing. Keep going.",
+    "Focus is a skill. You are practicing it right now.",
+    "Each moment of attention matters. This one counts.",
+    "You are exactly where you need to be.",
+    "Steady and present. That is all it takes.",
+    "The work you do today is a gift to your future self.",
+    "Quiet focus is its own kind of strength.",
+    "You are here. You are trying. That is everything.",
+  ],
+  2:[ // playful
+    "Okay but also can we talk about how well you are doing??",
+    "STUDYING!! Look at us!! Very academic!! Very impressive!!",
+    "I would rate this study session a 10/10 personally.",
+    "Your brain is literally glowing right now. I can see it.",
+    "We are the best study team in the entire universe probably.",
+    "Fun fact: you are amazing. Source: me. I am the source.",
+    "If studying was a sport you would be winning so hard.",
+    "I am going to need you to acknowledge how great this is going.",
+  ],
+  3:[ // determined
+    "Stay focused. You can do this.",
+    "Do not stop now. You are building momentum.",
+    "Hard work now means results later. Keep going.",
+    "Distractions are not worth it. This is.",
+    "You are stronger than any urge to stop.",
+    "Every minute counts. Make this one matter.",
+    "You started. Now finish. You have got this.",
+    "The focused mind achieves what others only wish for.",
+  ],
+  4:[ // gentle
+    "You are doing so well, sweetheart. Really.",
+    "It is okay if it is hard. You are still trying. That matters.",
+    "Be kind to yourself while you work. You deserve that.",
+    "Take a slow breath. You have more time than you think.",
+    "You do not have to be perfect. You just have to try.",
+    "I am right here with you. You are not alone.",
+    "Rest when you need to. Working tired is not working well.",
+    "You are doing something hard. That means you are brave.",
+  ],
+  5:[ // curious
+    "Ooh I wonder what we'll discover today!! 🔍",
+    "Every subject is hiding something fascinating — find it!!",
+    "Questions are the best part of learning. Ask more of them!!",
+    "What does this make you think of? Follow that thought!!",
+    "The most interesting thing about this topic is just ahead!!",
+    "Curious minds see things others miss. Keep looking!! ✨",
+    "I love how you keep asking why. That is the whole point!!",
+    "Learning is basically detective work. You are a detective!!",
+  ],
+  6:[ // artistic
+    "Try drawing what you just learned — it helps it stick!! 🎨",
+    "Your notes can be beautiful AND useful. Make them both!!",
+    "There is creativity in every subject if you look for it!!",
+    "Color-coding is underrated. Your notes deserve it!!",
+    "A mind map might help with this one!! ✨",
+    "You see things in such interesting ways. Trust that!!",
+    "Art and science are not opposites. They are the same curiosity!!",
+    "Your beautiful brain is working beautifully right now!! 💜",
+  ],
+  7:[ // adventurous
+    "Attack this problem like a quest!! ⚔️ You can do it!!",
+    "Difficult things are just undiscovered territory. Explore!!",
+    "Every hard topic is a dragon to defeat. You have got this!!",
+    "Push further than you think you can. You will surprise yourself!!",
+    "The hardest parts are the most rewarding!! Keep going!!",
+    "Adventure is just hard things with a good attitude. GO!!",
+    "You are braver than this subject. Prove it!!",
+    "No explorer stopped at the first obstacle. Neither do you!! 🗺️",
+  ],
+};
+const breakSuggestions = [
+  "Have some water 💧",
+  "Stretch your arms above your head ✨",
+  "Look out a window for 20 seconds 🌿",
+  "Take 3 slow deep breaths 🌙",
+  "Walk around for 2 minutes 🚶",
+];
+
+// ====================================================================
+// === CHARACTER DRAWING ===
+// ====================================================================
+function drawCharacter(ctx, char, frameCount, scale=1, originX=null, originY=null){
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const cx = originX!==null?originX:cw/2;
+  const cy = originY!==null?originY:ch/2;
+  const bounce = Math.sin(frameCount*0.03)*3*scale;
+
+  ctx.save();
+  ctx.translate(cx, cy+bounce);
+  ctx.scale(scale,scale);
+
+  // 1. Power aura behind
+  drawPowerAuraBack(ctx, char, frameCount);
+
+  // 2. Hair back sections
+  drawHairBack(ctx, char, frameCount);
+
+  // 3. Body / outfit
+  drawBody(ctx, char, frameCount);
+
+  // 4. Neck
+  drawNeck(ctx, char);
+
+  // 5. Head / skin
+  drawHead(ctx, char);
+
+  // 6. Hair front sections
+  drawHairFront(ctx, char, frameCount);
+
+  // 7. Face features
+  drawFaceFeatures(ctx, char, frameCount);
+
+  // 8. Accessory
+  drawAccessory(ctx, char, frameCount);
+
+  // 9. Power particles in front
+  drawPowerParticlesFront(ctx, char, frameCount);
+
+  ctx.restore();
+}
+
+function drawHead(ctx, char){
+  const skin = skinTones[char.skinTone];
+  // Face shape variations
+  let rx=58, ry=72;
+  if(char.faceShape===0){ rx=62; ry=70; }       // round
+  else if(char.faceShape===1){ rx=56; ry=76; }  // oval
+  else if(char.faceShape===2){ rx=60; ry=72; }  // heart
+  else if(char.faceShape===3){ rx=56; ry=74; }  // diamond
+  else { rx=60; ry=70; }                         // square
+
+  // Neck shadow region
+  // Head ellipse with gradient
+  const grad = ctx.createRadialGradient(-15,-30,5, 0,0, rx+10);
+  grad.addColorStop(0, skin.highlight);
+  grad.addColorStop(0.6, skin.base);
+  grad.addColorStop(1, skin.shadow);
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  if(char.faceShape===2){
+    // heart shape - wider top, pointier chin
+    ctx.moveTo(0, ry);
+    ctx.bezierCurveTo(rx*1.1, ry*0.8, rx*1.05, -ry*0.6, rx*0.4, -ry);
+    ctx.bezierCurveTo(rx*0.15, -ry*1.05, -rx*0.15, -ry*1.05, -rx*0.4, -ry);
+    ctx.bezierCurveTo(-rx*1.05, -ry*0.6, -rx*1.1, ry*0.8, 0, ry);
+  } else if(char.faceShape===3){
+    // diamond - wider middle, narrow top and bottom
+    ctx.moveTo(0, ry);
+    ctx.bezierCurveTo(rx*0.6, ry*0.9, rx*1.1, ry*0.2, rx*1.05, 0);
+    ctx.bezierCurveTo(rx*1.1, -ry*0.4, rx*0.5, -ry*0.95, 0, -ry);
+    ctx.bezierCurveTo(-rx*0.5, -ry*0.95, -rx*1.1, -ry*0.4, -rx*1.05, 0);
+    ctx.bezierCurveTo(-rx*1.1, ry*0.2, -rx*0.6, ry*0.9, 0, ry);
+  } else if(char.faceShape===4){
+    // square - flatter sides and chin, rounded corners
+    ctx.moveTo(-rx*0.6, ry);
+    ctx.bezierCurveTo(-rx*1.05, ry*0.95, -rx*1.05, -ry*0.7, -rx*0.85, -ry*0.95);
+    ctx.bezierCurveTo(-rx*0.4, -ry*1.05, rx*0.4, -ry*1.05, rx*0.85, -ry*0.95);
+    ctx.bezierCurveTo(rx*1.05, -ry*0.7, rx*1.05, ry*0.95, rx*0.6, ry);
+    ctx.bezierCurveTo(rx*0.3, ry*1.05, -rx*0.3, ry*1.05, -rx*0.6, ry);
+  } else {
+    ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+  }
+  ctx.fill();
+
+  // Soft cheek shading
+  ctx.fillStyle = 'rgba(255,150,150,0.12)';
+  ctx.beginPath();
+  ctx.ellipse(-30, 18, 14, 8, 0, 0, Math.PI*2);
+  ctx.ellipse(30, 18, 14, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawNeck(ctx, char){
+  const skin = skinTones[char.skinTone];
+  ctx.fillStyle = skin.shadow;
+  ctx.fillRect(-14, 60, 28, 24);
+  ctx.fillStyle = skin.base;
+  ctx.fillRect(-12, 60, 24, 22);
+}
+
+function drawFaceFeatures(ctx, char, frameCount){
+  // Blink
+  const blinkPhase = (frameCount % 200);
+  const blinking = blinkPhase < 6;
+  const blinkAmt = blinking ? 1 - Math.abs(blinkPhase-3)/3 : 0;
+
+  // Eyes positioned
+  const eyeY = 5;
+  drawEye(ctx, -22, eyeY, char, frameCount, blinkAmt, false);
+  drawEye(ctx,  22, eyeY, char, frameCount, blinkAmt, true);
+
+  // Eyebrows
+  drawEyebrow(ctx, -22, -22, char, false);
+  drawEyebrow(ctx,  22, -22, char, true);
+
+  // Nose - subtle
+  const skin = skinTones[char.skinTone];
+  ctx.strokeStyle = skin.shadow;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-3, 22);
+  ctx.quadraticCurveTo(0, 28, 4, 24);
+  ctx.stroke();
+
+  // Mouth based on expression
+  drawMouth(ctx, char);
+
+  // Freckles
+  if(char.freckles){
+    ctx.fillStyle = `rgba(${hexToRgb(skin.shadow).r},${hexToRgb(skin.shadow).g},${hexToRgb(skin.shadow).b},0.55)`;
+    const freckPositions = [
+      [-26,18],[-18,16],[-10,20],[-2,18],[6,20],[14,16],[22,18],[30,18],
+      [-22,26],[-12,28],[12,28],[22,26],[-6,12],[6,12]
+    ];
+    freckPositions.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 0.9, 0, Math.PI*2);
+      ctx.fill();
+    });
+  }
+
+  // Blush — intensity based, plus extra for happy/celebrating
+  let blushAlpha = [0, 0.18, 0.32, 0.5][char.blushIntensity||0];
+  if(char.expression==='happy'||char.expression==='celebrating') blushAlpha = Math.max(blushAlpha, 0.45);
+  if(blushAlpha > 0){
+    ctx.fillStyle = `rgba(255,120,140,${blushAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(-32, 30, 12, 6, 0, 0, Math.PI*2);
+    ctx.ellipse(32, 30, 12, 6, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawEye(ctx, x, y, char, frameCount, blinkAmt, isRight){
+  const skin = skinTones[char.skinTone];
+  let w=14, h=16; // base dims
+  let flick = 0;
+  switch(char.eyeShape){
+    case 0: w=15; h=18; break;        // large round
+    case 1: w=16; h=12; flick=4; break; // almond cat-eye
+    case 2: w=14; h=14; break;        // droopy
+    case 3: w=15; h=10; flick=2; break; // sharp
+    case 4: w=11; h=11; break;        // small cute
+  }
+
+  const heightMod = 1 - blinkAmt;
+
+  // Eye crease shadow above
+  ctx.fillStyle = skin.shadow;
+  ctx.globalAlpha = 0.4;
+  ctx.beginPath();
+  ctx.ellipse(x, y-h, w+2, 3, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  if(blinkAmt > 0.7){
+    // Closed eye line
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x-w, y);
+    ctx.quadraticCurveTo(x, y+2, x+w, y);
+    ctx.stroke();
+    return;
+  }
+
+  // White sclera
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, w, h*heightMod, 0, 0, Math.PI*2);
+  ctx.clip();
+
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x-w-2, y-h-2, w*2+4, h*2+4);
+  // Top shadow
+  const scleraGrad = ctx.createLinearGradient(x, y-h, x, y);
+  scleraGrad.addColorStop(0,'rgba(180,170,200,0.5)');
+  scleraGrad.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = scleraGrad;
+  ctx.fillRect(x-w-2, y-h-2, w*2+4, h+2);
+
+  // Iris
+  const irisR = h*0.85*heightMod;
+  const irisGrad = ctx.createRadialGradient(x, y-1, 1, x, y, irisR);
+  const ec = char.eyeColor;
+  irisGrad.addColorStop(0, lighten(ec, 60));
+  irisGrad.addColorStop(0.6, ec);
+  irisGrad.addColorStop(1, darken(ec, 50));
+  ctx.fillStyle = irisGrad;
+  ctx.beginPath();
+  ctx.arc(x, y, irisR, 0, Math.PI*2);
+  ctx.fill();
+
+  // Iris detail lines
+  ctx.strokeStyle = darken(ec, 30);
+  ctx.lineWidth = 0.6;
+  for(let i=0;i<8;i++){
+    const a = (i/8)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a)*2, y + Math.sin(a)*2);
+    ctx.lineTo(x + Math.cos(a)*irisR*0.85, y + Math.sin(a)*irisR*0.85);
+    ctx.stroke();
+  }
+
+  // Limbal ring
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(x, y, irisR, 0, Math.PI*2);
+  ctx.stroke();
+
+  // Pupil
+  ctx.fillStyle = '#0a0a14';
+  if(char.personality===3){
+    // determined - vertical
+    ctx.beginPath();
+    ctx.ellipse(x, y, irisR*0.25, irisR*0.55, 0, 0, Math.PI*2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(x, y, irisR*0.4, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Highlights
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.beginPath();
+  ctx.ellipse(x-3, y-3, irisR*0.35, irisR*0.45, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x+irisR*0.4, y+irisR*0.3, 1.5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x+irisR*0.5, y-irisR*0.5, 1, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Upper eyelid - thick
+  ctx.strokeStyle = '#1a0a14';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x-w, y);
+  ctx.quadraticCurveTo(x, y-h*1.05, x+w, y);
+  if(flick>0){
+    if(isRight) ctx.lineTo(x+w+flick, y-flick*0.5);
+    else { ctx.moveTo(x-w, y); ctx.lineTo(x-w-flick, y-flick*0.5); }
+  }
+  ctx.stroke();
+
+  // Lower lid
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x-w*0.9, y+h*0.5);
+  ctx.quadraticCurveTo(x, y+h, x+w*0.9, y+h*0.5);
+  ctx.stroke();
+
+  // Lashes
+  ctx.lineWidth = 1.2;
+  for(let i=0;i<5;i++){
+    const t = i/4;
+    const lx = x - w + t*w*2;
+    const ly = y - h*1.05 + Math.sin(t*Math.PI)*-h*0.05;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.lineTo(lx+(isRight?2:-2)+t*1, ly-4);
+    ctx.stroke();
+  }
+}
+
+function drawEyebrow(ctx, x, y, char, isRight){
+  ctx.save();
+  ctx.strokeStyle = darken(hairColors[char.hairColor].base, 20);
+  ctx.lineCap = 'round';
+  const w = 14;
+  switch(char.eyebrowStyle){
+    case 0: // straight bold
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x-w, y);
+      ctx.lineTo(x+w, y);
+      ctx.stroke();
+      break;
+    case 1: // arched elegant
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x-w, y+2);
+      ctx.quadraticCurveTo(x, y-5, x+w, y+2);
+      ctx.stroke();
+      break;
+    case 2: // soft angled
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x-w, y+3);
+      ctx.lineTo(x-2, y-3);
+      ctx.lineTo(x+w, y);
+      ctx.stroke();
+      break;
+    case 3: // thick expressive
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x-w, y+1);
+      ctx.quadraticCurveTo(x, y-3, x+w, y+1);
+      ctx.stroke();
+      break;
+    case 4: // thin delicate
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x-w, y+1);
+      ctx.quadraticCurveTo(x, y-4, x+w, y+1);
+      ctx.stroke();
+      break;
+  }
+  ctx.restore();
+}
+
+function drawMouth(ctx, char){
+  ctx.save();
+  const lipCol = lipColors[char.lipColor||0].color;
+  ctx.strokeStyle = lipCol;
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  const my = 38;
+  switch(char.expression){
+    case 'happy':
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-10, my);
+      ctx.quadraticCurveTo(0, my+8, 10, my);
+      ctx.stroke();
+      ctx.fillStyle = lipCol+'66';
+      ctx.beginPath();
+      ctx.moveTo(-9, my+1);
+      ctx.quadraticCurveTo(0, my+7, 9, my+1);
+      ctx.fill();
+      break;
+    case 'celebrating':
+      ctx.lineWidth = 2;
+      ctx.fillStyle = lipCol;
+      ctx.beginPath();
+      ctx.ellipse(0, my+3, 9, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-6, my, 12, 2);
+      break;
+    case 'focused':
+      ctx.beginPath();
+      ctx.moveTo(-7, my+2);
+      ctx.lineTo(7, my+2);
+      ctx.stroke();
+      break;
+    case 'tired':
+      ctx.beginPath();
+      ctx.moveTo(-7, my+3);
+      ctx.quadraticCurveTo(0, my+1, 7, my+3);
+      ctx.stroke();
+      break;
+    default: // neutral
+      ctx.beginPath();
+      ctx.moveTo(-6, my+1);
+      ctx.quadraticCurveTo(0, my+4, 6, my+1);
+      ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ============ HAIR ============
+function drawHairBack(ctx, char, frameCount){
+  const hc = hairColors[char.hairColor];
+  ctx.save();
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = hc.base;
+
+  switch(char.hairStyle){
+    case 0: // long flowing
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.moveTo(-65, -30);
+      ctx.quadraticCurveTo(-90, 60, -75, 160);
+      ctx.lineTo(75, 160);
+      ctx.quadraticCurveTo(90, 60, 65, -30);
+      ctx.quadraticCurveTo(60, -75, 0, -78);
+      ctx.quadraticCurveTo(-60, -75, -65, -30);
+      ctx.fill();
+      // sweeping sections
+      ctx.fillStyle = hc.highlight;
+      for(let i=0;i<6;i++){
+        const ox = -60 + i*24;
+        const drift = Math.sin(frameCount*0.025 + i*0.5)*4;
+        ctx.beginPath();
+        ctx.moveTo(ox, -20);
+        ctx.quadraticCurveTo(ox+drift, 80, ox+drift*1.5, 155);
+        ctx.lineTo(ox+8+drift*1.5, 155);
+        ctx.quadraticCurveTo(ox+8+drift, 80, ox+8, -20);
+        ctx.fill();
+      }
+      break;
+    case 1: // short bob - back
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 70, 80, 0, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    case 2: // twin buns - back
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 65, 75, 0, 0, Math.PI*2);
+      ctx.fill();
+      // side strands
+      ctx.fillRect(-65, 0, 12, 60);
+      ctx.fillRect(53, 0, 12, 60);
+      break;
+    case 3: // ponytail
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 65, 70, 0, 0, Math.PI*2);
+      ctx.fill();
+      // ponytail
+      ctx.beginPath();
+      ctx.moveTo(-15, -60);
+      ctx.quadraticCurveTo(40+Math.sin(frameCount*0.03)*5, -30, 30, 60);
+      ctx.quadraticCurveTo(45, 90, 25, 100);
+      ctx.quadraticCurveTo(15, 90, -15, -60);
+      ctx.fill();
+      break;
+    case 4: // curly
+      ctx.fillStyle = hc.base;
+      for(let i=0;i<10;i++){
+        const a = (i/10)*Math.PI*2;
+        const r = 70+Math.sin(i)*10;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a)*r*0.7, -10+Math.sin(a)*r*0.6, 28, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 5: // braided
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 65, 75, 0, 0, Math.PI*2);
+      ctx.fill();
+      // braid down right side
+      for(let i=0;i<8;i++){
+        ctx.beginPath();
+        ctx.ellipse(50, 30+i*15, 12, 10, i%2?0.3:-0.3, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 6: // pixie
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -25, 65, 55, 0, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    case 7: // half up
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.moveTo(-65, -30);
+      ctx.quadraticCurveTo(-80, 50, -70, 130);
+      ctx.lineTo(70, 130);
+      ctx.quadraticCurveTo(80, 50, 65, -30);
+      ctx.quadraticCurveTo(60, -75, 0, -78);
+      ctx.quadraticCurveTo(-60, -75, -65, -30);
+      ctx.fill();
+      break;
+    case 8: // side swept
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.moveTo(-65, -30);
+      ctx.quadraticCurveTo(-100, 80, -55, 170);
+      ctx.lineTo(95, 175);
+      ctx.quadraticCurveTo(105, 80, 70, -20);
+      ctx.quadraticCurveTo(60, -75, 0, -78);
+      ctx.quadraticCurveTo(-60, -75, -65, -30);
+      ctx.fill();
+      break;
+    case 9: // twin tails
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 65, 70, 0, 0, Math.PI*2);
+      ctx.fill();
+      // left tail
+      const dt = Math.sin(frameCount*0.03)*4;
+      ctx.beginPath();
+      ctx.moveTo(-70, -20);
+      ctx.quadraticCurveTo(-95+dt, 60, -80+dt, 160);
+      ctx.quadraticCurveTo(-60, 170, -50, 160);
+      ctx.quadraticCurveTo(-55, 60, -55, -10);
+      ctx.fill();
+      // right tail
+      ctx.beginPath();
+      ctx.moveTo(70, -20);
+      ctx.quadraticCurveTo(95-dt, 60, 80-dt, 160);
+      ctx.quadraticCurveTo(60, 170, 50, 160);
+      ctx.quadraticCurveTo(55, 60, 55, -10);
+      ctx.fill();
+      break;
+    case 10: // wild spiky
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -15, 65, 60, 0, 0, Math.PI*2);
+      ctx.fill();
+      // spikes radiating
+      for(let i=0;i<14;i++){
+        const a = -Math.PI + (i/13)*Math.PI;
+        const sx = Math.cos(a)*60;
+        const sy = -10 + Math.sin(a)*55;
+        const tx = Math.cos(a)*95;
+        const ty = -15 + Math.sin(a)*85;
+        ctx.beginPath();
+        ctx.moveTo(sx-6, sy);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(sx+6, sy);
+        ctx.fill();
+      }
+      break;
+    case 11: // long braid down back
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 65, 75, 0, 0, Math.PI*2);
+      ctx.fill();
+      // braid down center back
+      for(let i=0;i<12;i++){
+        ctx.beginPath();
+        ctx.ellipse(0, 30+i*15, 14, 11, i%2?0.3:-0.3, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // tie at end
+      ctx.fillStyle = hc.highlight;
+      ctx.fillRect(-10, 200, 20, 5);
+      break;
+  }
+  ctx.restore();
+}
+
+function drawHairFront(ctx, char, frameCount){
+  const hc = hairColors[char.hairColor];
+  ctx.save();
+  ctx.shadowBlur = 6;
+  ctx.shadowColor = hc.base;
+  ctx.fillStyle = hc.base;
+
+  // Common bangs across all styles
+  switch(char.hairStyle){
+    case 0: // long - side bangs
+      ctx.beginPath();
+      ctx.moveTo(-58, -30);
+      ctx.quadraticCurveTo(-40, -80, 10, -78);
+      ctx.quadraticCurveTo(40, -70, 50, -10);
+      ctx.quadraticCurveTo(20, -30, -10, -25);
+      ctx.quadraticCurveTo(-40, -15, -58, -30);
+      ctx.fill();
+      // side strand
+      ctx.beginPath();
+      ctx.moveTo(-58, -20);
+      ctx.quadraticCurveTo(-65, 30, -55, 60);
+      ctx.lineTo(-45, 60);
+      ctx.quadraticCurveTo(-50, 20, -45, -10);
+      ctx.fill();
+      break;
+    case 1: // bob bangs - straight
+      ctx.beginPath();
+      ctx.moveTo(-55, -40);
+      ctx.lineTo(-55, -10);
+      ctx.lineTo(55, -5);
+      ctx.lineTo(55, -40);
+      ctx.quadraticCurveTo(0, -75, -55, -40);
+      ctx.fill();
+      break;
+    case 2: // buns + bangs
+      // bun 1
+      ctx.beginPath();
+      ctx.arc(-35, -85, 22, 0, Math.PI*2);
+      ctx.arc(35, -85, 22, 0, Math.PI*2);
+      ctx.fill();
+      // bangs
+      ctx.beginPath();
+      ctx.moveTo(-50, -35);
+      ctx.quadraticCurveTo(-20, -70, 0, -55);
+      ctx.quadraticCurveTo(20, -70, 50, -35);
+      ctx.quadraticCurveTo(0, -25, -50, -35);
+      ctx.fill();
+      break;
+    case 3: // ponytail bangs
+      ctx.beginPath();
+      ctx.moveTo(-55, -35);
+      ctx.quadraticCurveTo(-30, -75, 20, -78);
+      ctx.quadraticCurveTo(50, -65, 55, -25);
+      ctx.quadraticCurveTo(20, -40, -55, -35);
+      ctx.fill();
+      // flyaways
+      ctx.strokeStyle = hc.base;
+      ctx.lineWidth = 2;
+      for(let i=0;i<4;i++){
+        ctx.beginPath();
+        ctx.moveTo(-30+i*20, -78);
+        ctx.quadraticCurveTo(-25+i*20+Math.sin(frameCount*0.04+i)*3, -90, -28+i*20, -98);
+        ctx.stroke();
+      }
+      break;
+    case 4: // curly bangs
+      for(let i=0;i<5;i++){
+        ctx.beginPath();
+        ctx.arc(-40+i*20, -50+Math.sin(i)*8, 15, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 5: // braided bangs
+      ctx.beginPath();
+      ctx.moveTo(-55, -35);
+      ctx.quadraticCurveTo(-20, -75, 30, -65);
+      ctx.quadraticCurveTo(50, -50, 55, -20);
+      ctx.quadraticCurveTo(0, -30, -55, -35);
+      ctx.fill();
+      break;
+    case 6: // pixie front - textured
+      ctx.beginPath();
+      ctx.moveTo(-55, -30);
+      ctx.lineTo(-40, -65);
+      ctx.lineTo(-15, -45);
+      ctx.lineTo(10, -70);
+      ctx.lineTo(35, -50);
+      ctx.lineTo(55, -65);
+      ctx.lineTo(55, -20);
+      ctx.quadraticCurveTo(0, -25, -55, -30);
+      ctx.fill();
+      break;
+    case 7: // half up bangs
+      ctx.beginPath();
+      ctx.moveTo(-55, -35);
+      ctx.quadraticCurveTo(-25, -78, 25, -78);
+      ctx.quadraticCurveTo(55, -68, 55, -25);
+      ctx.quadraticCurveTo(25, -40, -55, -35);
+      ctx.fill();
+      // top bun
+      ctx.beginPath();
+      ctx.arc(0, -88, 18, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    case 8: // side swept bangs - sweeping across forehead
+      ctx.beginPath();
+      ctx.moveTo(-58, -35);
+      ctx.quadraticCurveTo(-30, -80, 35, -75);
+      ctx.quadraticCurveTo(60, -55, 60, -10);
+      ctx.quadraticCurveTo(40, -28, 0, -22);
+      ctx.quadraticCurveTo(-30, -15, -58, -35);
+      ctx.fill();
+      break;
+    case 9: // twin tails - cute bangs
+      ctx.beginPath();
+      ctx.moveTo(-55, -35);
+      ctx.quadraticCurveTo(-30, -75, -10, -68);
+      ctx.quadraticCurveTo(0, -75, 10, -68);
+      ctx.quadraticCurveTo(30, -75, 55, -35);
+      ctx.quadraticCurveTo(0, -25, -55, -35);
+      ctx.fill();
+      break;
+    case 10: // wild spiky front
+      ctx.beginPath();
+      ctx.moveTo(-55, -25);
+      ctx.lineTo(-40, -75);
+      ctx.lineTo(-20, -55);
+      ctx.lineTo(-5, -85);
+      ctx.lineTo(15, -55);
+      ctx.lineTo(35, -80);
+      ctx.lineTo(55, -55);
+      ctx.lineTo(60, -15);
+      ctx.quadraticCurveTo(0, -25, -55, -25);
+      ctx.fill();
+      break;
+    case 11: // long braid bangs - center part
+      ctx.beginPath();
+      ctx.moveTo(-58, -30);
+      ctx.quadraticCurveTo(-40, -78, -2, -75);
+      ctx.lineTo(-2, -25);
+      ctx.lineTo(-58, -30);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(58, -30);
+      ctx.quadraticCurveTo(40, -78, 2, -75);
+      ctx.lineTo(2, -25);
+      ctx.lineTo(58, -30);
+      ctx.fill();
+      break;
+  }
+
+  // Highlight strip
+  ctx.fillStyle = hc.highlight;
+  ctx.globalAlpha = 0.6;
+  ctx.beginPath();
+  ctx.ellipse(-15, -55, 35, 6, -0.2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// ============ BODY / OUTFIT ============
+function drawBody(ctx, char, frameCount){
+  const pal = outfitPalettes[char.outfitPalette];
+  const skin = skinTones[char.skinTone];
+
+  // Shoulders/torso baseline
+  const shoulderY = 90;
+  const waistY = 220;
+
+  ctx.save();
+  switch(char.outfit){
+    case 0: // Cozy oversized sweater
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-90, shoulderY);
+      ctx.quadraticCurveTo(-110, 150, -100, waistY);
+      ctx.lineTo(100, waistY);
+      ctx.quadraticCurveTo(110, 150, 90, shoulderY);
+      ctx.quadraticCurveTo(50, 75, 0, 78);
+      ctx.quadraticCurveTo(-50, 75, -90, shoulderY);
+      ctx.fill();
+      // cuff trim
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-105, waistY-12, 210, 8);
+      // cozy folds
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 2;
+      for(let i=0;i<5;i++){
+        ctx.beginPath();
+        ctx.moveTo(-80+i*40, 110);
+        ctx.lineTo(-75+i*40, 200);
+        ctx.stroke();
+      }
+      break;
+    case 1: // School uniform
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-75, shoulderY);
+      ctx.lineTo(-85, waistY);
+      ctx.lineTo(85, waistY);
+      ctx.lineTo(75, shoulderY);
+      ctx.quadraticCurveTo(40, 80, 0, 82);
+      ctx.quadraticCurveTo(-40, 80, -75, shoulderY);
+      ctx.fill();
+      // collar - white shirt
+      ctx.fillStyle = '#f8f8f0';
+      ctx.beginPath();
+      ctx.moveTo(-15, 85);
+      ctx.lineTo(-25, 130);
+      ctx.lineTo(0, 110);
+      ctx.lineTo(25, 130);
+      ctx.lineTo(15, 85);
+      ctx.fill();
+      // tie
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.moveTo(-6, 110);
+      ctx.lineTo(6, 110);
+      ctx.lineTo(8, 160);
+      ctx.lineTo(-8, 160);
+      ctx.fill();
+      // buttons
+      ctx.fillStyle = pal.trim;
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        ctx.arc(0, 135+i*22, 2, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 2: // Witch
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-95, shoulderY);
+      ctx.lineTo(-115, waistY+10);
+      ctx.lineTo(115, waistY+10);
+      ctx.lineTo(95, shoulderY);
+      ctx.quadraticCurveTo(50, 78, 0, 80);
+      ctx.quadraticCurveTo(-50, 78, -95, shoulderY);
+      ctx.fill();
+      // moon emblem
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.arc(0, 140, 12, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.arc(4, 138, 10, 0, Math.PI*2);
+      ctx.fill();
+      // stars
+      ctx.fillStyle = pal.trim;
+      drawStar(ctx, -40, 170, 4);
+      drawStar(ctx, 40, 175, 4);
+      drawStar(ctx, -25, 200, 3);
+      drawStar(ctx, 30, 205, 3);
+      break;
+    case 3: // Artist smock
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-85, shoulderY);
+      ctx.quadraticCurveTo(-100, 150, -90, waistY);
+      ctx.lineTo(90, waistY);
+      ctx.quadraticCurveTo(100, 150, 85, shoulderY);
+      ctx.quadraticCurveTo(45, 80, 0, 82);
+      ctx.quadraticCurveTo(-45, 80, -85, shoulderY);
+      ctx.fill();
+      // paint splotches
+      const paintColors = ['#ff4488','#44aaff','#ffcc44','#88dd44'];
+      for(let i=0;i<6;i++){
+        ctx.fillStyle = paintColors[i%4];
+        ctx.beginPath();
+        ctx.arc(-60+i*22, 130+Math.sin(i)*30, 4+Math.random()*2, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // pocket
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-30, 170, 60, 30);
+      break;
+    case 4: // Casual hoodie
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-85, shoulderY);
+      ctx.lineTo(-95, waistY);
+      ctx.lineTo(95, waistY);
+      ctx.lineTo(85, shoulderY);
+      ctx.quadraticCurveTo(45, 78, 0, 80);
+      ctx.quadraticCurveTo(-45, 78, -85, shoulderY);
+      ctx.fill();
+      // hood
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.moveTo(-50, 78);
+      ctx.quadraticCurveTo(-70, 60, -55, shoulderY+15);
+      ctx.lineTo(55, shoulderY+15);
+      ctx.quadraticCurveTo(70, 60, 50, 78);
+      ctx.fill();
+      // pocket
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(-40, 160, 80, 35);
+      // strings
+      ctx.strokeStyle = pal.trim;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 95);
+      ctx.lineTo(-10, 130);
+      ctx.moveTo(8, 95);
+      ctx.lineTo(10, 130);
+      ctx.stroke();
+      break;
+    case 5: // Fantasy robes
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-100, shoulderY);
+      ctx.quadraticCurveTo(-120, 160, -110, waistY+15);
+      ctx.lineTo(110, waistY+15);
+      ctx.quadraticCurveTo(120, 160, 100, shoulderY);
+      ctx.quadraticCurveTo(50, 78, 0, 80);
+      ctx.quadraticCurveTo(-50, 78, -100, shoulderY);
+      ctx.fill();
+      // gold trim runes
+      ctx.strokeStyle = pal.trim;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-90, 110);
+      ctx.lineTo(90, 110);
+      ctx.stroke();
+      // rune circles
+      ctx.fillStyle = pal.trim;
+      for(let i=0;i<5;i++){
+        ctx.beginPath();
+        ctx.arc(-60+i*30, 150, 6, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 6: // Sporty jacket
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-80, shoulderY);
+      ctx.lineTo(-90, waistY);
+      ctx.lineTo(90, waistY);
+      ctx.lineTo(80, shoulderY);
+      ctx.quadraticCurveTo(45, 80, 0, 82);
+      ctx.quadraticCurveTo(-45, 80, -80, shoulderY);
+      ctx.fill();
+      // racing stripe
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-80, 110, 160, 10);
+      ctx.fillRect(-80, 130, 160, 4);
+      // zipper
+      ctx.strokeStyle = '#ddd';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 90);
+      ctx.lineTo(0, waistY);
+      ctx.stroke();
+      break;
+    case 7: // Vintage dress
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-65, shoulderY);
+      ctx.lineTo(-70, 160);
+      ctx.lineTo(-110, waistY+10);
+      ctx.lineTo(110, waistY+10);
+      ctx.lineTo(70, 160);
+      ctx.lineTo(65, shoulderY);
+      ctx.quadraticCurveTo(35, 80, 0, 82);
+      ctx.quadraticCurveTo(-35, 80, -65, shoulderY);
+      ctx.fill();
+      // lace trim
+      ctx.fillStyle = pal.trim;
+      for(let i=0;i<12;i++){
+        ctx.beginPath();
+        ctx.arc(-105+i*19, waistY+10, 4, 0, Math.PI);
+        ctx.fill();
+      }
+      // bow
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.moveTo(0, 150);
+      ctx.lineTo(-15, 140);
+      ctx.lineTo(-15, 160);
+      ctx.closePath();
+      ctx.moveTo(0, 150);
+      ctx.lineTo(15, 140);
+      ctx.lineTo(15, 160);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 8: { // Knight - armour with cape
+      // cape behind
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.moveTo(-95, shoulderY);
+      ctx.quadraticCurveTo(-130, 170, -120, waistY+15);
+      ctx.lineTo(120, waistY+15);
+      ctx.quadraticCurveTo(130, 170, 95, shoulderY);
+      ctx.lineTo(-95, shoulderY);
+      ctx.fill();
+      // armour body
+      ctx.fillStyle = '#a0a8b8';
+      ctx.beginPath();
+      ctx.moveTo(-75, shoulderY);
+      ctx.lineTo(-85, waistY);
+      ctx.lineTo(85, waistY);
+      ctx.lineTo(75, shoulderY);
+      ctx.quadraticCurveTo(40, 80, 0, 82);
+      ctx.quadraticCurveTo(-40, 80, -75, shoulderY);
+      ctx.fill();
+      // chest plate detail
+      ctx.fillStyle = pal.trim;
+      ctx.beginPath();
+      ctx.arc(0, 130, 14, 0, Math.PI*2);
+      ctx.fill();
+      // armour highlights
+      ctx.fillStyle = '#ccd0e0';
+      ctx.fillRect(-70, 100, 12, 100);
+      ctx.fillRect(58, 100, 12, 100);
+      // shoulder plates
+      ctx.fillStyle = '#888';
+      ctx.beginPath();
+      ctx.arc(-75, shoulderY+5, 18, Math.PI, Math.PI*2);
+      ctx.arc(75, shoulderY+5, 18, Math.PI, Math.PI*2);
+      ctx.fill();
+      break;
+    }
+    case 9: { // Detective - trench coat
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-90, shoulderY);
+      ctx.lineTo(-100, waistY+10);
+      ctx.lineTo(100, waistY+10);
+      ctx.lineTo(90, shoulderY);
+      ctx.quadraticCurveTo(45, 78, 0, 80);
+      ctx.quadraticCurveTo(-45, 78, -90, shoulderY);
+      ctx.fill();
+      // big collar/lapels
+      ctx.fillStyle = darken(pal.main, 30);
+      ctx.beginPath();
+      ctx.moveTo(-30, 85);
+      ctx.lineTo(-50, 130);
+      ctx.lineTo(-15, 150);
+      ctx.lineTo(-15, 90);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(30, 85);
+      ctx.lineTo(50, 130);
+      ctx.lineTo(15, 150);
+      ctx.lineTo(15, 90);
+      ctx.fill();
+      // belt
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-95, 175, 190, 8);
+      // buttons
+      ctx.fillStyle = pal.trim;
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        ctx.arc(-10, 130+i*20, 2.5, 0, Math.PI*2);
+        ctx.arc(10, 130+i*20, 2.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 10: { // Sailor uniform
+      ctx.fillStyle = '#f8f8f0';
+      ctx.beginPath();
+      ctx.moveTo(-78, shoulderY);
+      ctx.lineTo(-88, waistY);
+      ctx.lineTo(88, waistY);
+      ctx.lineTo(78, shoulderY);
+      ctx.quadraticCurveTo(40, 80, 0, 82);
+      ctx.quadraticCurveTo(-40, 80, -78, shoulderY);
+      ctx.fill();
+      // sailor collar (square back collar visible at front)
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-50, 85);
+      ctx.lineTo(50, 85);
+      ctx.lineTo(40, 110);
+      ctx.lineTo(0, 145);
+      ctx.lineTo(-40, 110);
+      ctx.fill();
+      // collar trim stripes
+      ctx.strokeStyle = pal.trim;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-46, 92);
+      ctx.lineTo(46, 92);
+      ctx.moveTo(-44, 100);
+      ctx.lineTo(44, 100);
+      ctx.stroke();
+      // ribbon bow
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.moveTo(0, 140);
+      ctx.lineTo(-12, 132);
+      ctx.lineTo(-12, 152);
+      ctx.closePath();
+      ctx.moveTo(0, 140);
+      ctx.lineTo(12, 132);
+      ctx.lineTo(12, 152);
+      ctx.closePath();
+      ctx.fill();
+      // skirt hem
+      ctx.fillStyle = pal.main;
+      ctx.fillRect(-90, waistY-15, 180, 15);
+      break;
+    }
+    case 11: { // Kimono
+      ctx.fillStyle = pal.main;
+      ctx.beginPath();
+      ctx.moveTo(-90, shoulderY);
+      ctx.quadraticCurveTo(-110, 160, -100, waistY+15);
+      ctx.lineTo(100, waistY+15);
+      ctx.quadraticCurveTo(110, 160, 90, shoulderY);
+      ctx.quadraticCurveTo(45, 78, 0, 80);
+      ctx.quadraticCurveTo(-45, 78, -90, shoulderY);
+      ctx.fill();
+      // V crossover
+      ctx.fillStyle = '#f8f0e8';
+      ctx.beginPath();
+      ctx.moveTo(-25, 85);
+      ctx.lineTo(0, 140);
+      ctx.lineTo(25, 85);
+      ctx.lineTo(15, 80);
+      ctx.lineTo(0, 130);
+      ctx.lineTo(-15, 80);
+      ctx.fill();
+      // obi sash
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-95, 170, 190, 22);
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(-95, 192, 190, 4);
+      // floral decoration
+      ctx.fillStyle = pal.accent;
+      for(let i=0;i<5;i++){
+        const fx = -70 + i*35;
+        const fy = 130 + (i%2)*20;
+        for(let p=0;p<5;p++){
+          const a = (p/5)*Math.PI*2;
+          ctx.beginPath();
+          ctx.arc(fx+Math.cos(a)*3, fy+Math.sin(a)*3, 2, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawStar(ctx, x, y, size){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  for(let i=0;i<5;i++){
+    const a = (i*Math.PI*2/5) - Math.PI/2;
+    const r = i%2===0?size:size*0.4;
+    if(i===0) ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r);
+    else ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// ============ ACCESSORY ============
+function drawAccessory(ctx, char, frameCount){
+  switch(char.accessory){
+    case 1: // round glasses
+      ctx.strokeStyle = '#1a0a0a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-22, 5, 18, 0, Math.PI*2);
+      ctx.arc(22, 5, 18, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-4, 5);
+      ctx.lineTo(4, 5);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(200,220,255,0.15)';
+      ctx.beginPath();
+      ctx.arc(-22, 5, 17, 0, Math.PI*2);
+      ctx.arc(22, 5, 17, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    case 2: // cat ears
+      const hc = hairColors[char.hairColor];
+      ctx.fillStyle = hc.base;
+      ctx.beginPath();
+      ctx.moveTo(-50, -65);
+      ctx.lineTo(-30, -100);
+      ctx.lineTo(-15, -70);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(50, -65);
+      ctx.lineTo(30, -100);
+      ctx.lineTo(15, -70);
+      ctx.fill();
+      ctx.fillStyle = '#ffaacc';
+      ctx.beginPath();
+      ctx.moveTo(-42, -75);
+      ctx.lineTo(-32, -90);
+      ctx.lineTo(-25, -76);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(42, -75);
+      ctx.lineTo(32, -90);
+      ctx.lineTo(25, -76);
+      ctx.fill();
+      break;
+    case 3: // flower crown
+      const flowerColors = ['#ff88aa','#ffccdd','#ffaa88','#ddaaff','#ffdd88'];
+      for(let i=0;i<7;i++){
+        const x = -55 + i*18;
+        const y = -75 + Math.sin(i)*5;
+        ctx.fillStyle = flowerColors[i%5];
+        for(let p=0;p<5;p++){
+          const a = (p/5)*Math.PI*2;
+          ctx.beginPath();
+          ctx.arc(x+Math.cos(a)*4, y+Math.sin(a)*4, 3, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ffdd66';
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    case 4: // star clips
+      ctx.fillStyle = '#ffdd44';
+      drawStar(ctx, -40, -55, 8);
+      drawStar(ctx, 35, -60, 7);
+      ctx.fillStyle = '#ffaaaa';
+      drawStar(ctx, 50, -40, 5);
+      break;
+    case 5: // scarf
+      const pal = outfitPalettes[char.outfitPalette];
+      ctx.fillStyle = pal.trim;
+      ctx.fillRect(-30, 75, 60, 18);
+      ctx.beginPath();
+      ctx.moveTo(15, 90);
+      ctx.lineTo(40, 130);
+      ctx.lineTo(28, 135);
+      ctx.lineTo(8, 95);
+      ctx.fill();
+      // pattern
+      ctx.fillStyle = pal.accent;
+      for(let i=0;i<5;i++){
+        ctx.fillRect(-25+i*12, 80, 4, 12);
+      }
+      break;
+    case 6: // wings
+      ctx.fillStyle = 'rgba(255,220,255,0.6)';
+      ctx.strokeStyle = 'rgba(220,180,255,0.9)';
+      ctx.lineWidth = 1.5;
+      // left wing
+      ctx.beginPath();
+      ctx.moveTo(-80, 100);
+      ctx.quadraticCurveTo(-150, 50, -130, 180);
+      ctx.quadraticCurveTo(-100, 130, -80, 100);
+      ctx.fill();
+      ctx.stroke();
+      // right wing
+      ctx.beginPath();
+      ctx.moveTo(80, 100);
+      ctx.quadraticCurveTo(150, 50, 130, 180);
+      ctx.quadraticCurveTo(100, 130, 80, 100);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    case 7: // headphones
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -60, 65, Math.PI*1.1, Math.PI*1.9);
+      ctx.stroke();
+      ctx.fillStyle = '#222';
+      ctx.beginPath();
+      ctx.ellipse(-62, 0, 14, 18, 0, 0, Math.PI*2);
+      ctx.ellipse(62, 0, 14, 18, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = outfitPalettes[char.outfitPalette].trim;
+      ctx.beginPath();
+      ctx.ellipse(-62, 0, 8, 12, 0, 0, Math.PI*2);
+      ctx.ellipse(62, 0, 8, 12, 0, 0, Math.PI*2);
+      ctx.fill();
+      // cable
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(62, 18);
+      ctx.quadraticCurveTo(80, 80, 70, 150);
+      ctx.stroke();
+      break;
+    case 8: { // crown
+      ctx.fillStyle = '#ffdd44';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#ffaa00';
+      ctx.beginPath();
+      ctx.moveTo(-50, -65);
+      ctx.lineTo(-50, -85);
+      ctx.lineTo(-30, -70);
+      ctx.lineTo(-15, -100);
+      ctx.lineTo(0, -75);
+      ctx.lineTo(15, -100);
+      ctx.lineTo(30, -70);
+      ctx.lineTo(50, -85);
+      ctx.lineTo(50, -65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // jewels
+      ctx.fillStyle = '#ff4488';
+      ctx.beginPath();
+      ctx.arc(0, -72, 3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#44aaff';
+      ctx.beginPath();
+      ctx.arc(-25, -72, 2.5, 0, Math.PI*2);
+      ctx.arc(25, -72, 2.5, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    }
+    case 9: { // bunny ears
+      const skinB = skinTones[char.skinTone].base;
+      ctx.fillStyle = '#fff8f0';
+      // left ear
+      ctx.beginPath();
+      ctx.ellipse(-25, -100, 10, 32, -0.15, 0, Math.PI*2);
+      ctx.fill();
+      // right ear
+      ctx.beginPath();
+      ctx.ellipse(25, -100, 10, 32, 0.15, 0, Math.PI*2);
+      ctx.fill();
+      // inner pink
+      ctx.fillStyle = '#ffaacc';
+      ctx.beginPath();
+      ctx.ellipse(-25, -100, 4, 22, -0.15, 0, Math.PI*2);
+      ctx.ellipse(25, -100, 4, 22, 0.15, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    }
+    case 10: { // beret
+      const pal2 = outfitPalettes[char.outfitPalette];
+      ctx.fillStyle = pal2.accent;
+      ctx.beginPath();
+      ctx.ellipse(-5, -75, 50, 22, -0.15, 0, Math.PI*2);
+      ctx.fill();
+      // top button
+      ctx.fillStyle = pal2.trim;
+      ctx.beginPath();
+      ctx.arc(-25, -90, 4, 0, Math.PI*2);
+      ctx.fill();
+      // shadow under
+      ctx.fillStyle = darken(pal2.accent, 30);
+      ctx.beginPath();
+      ctx.ellipse(-5, -65, 48, 6, 0, 0, Math.PI*2);
+      ctx.fill();
+      break;
+    }
+    case 11: { // witch hat
+      ctx.fillStyle = '#1a0a2a';
+      // brim
+      ctx.beginPath();
+      ctx.ellipse(0, -55, 70, 12, 0, 0, Math.PI*2);
+      ctx.fill();
+      // cone
+      ctx.beginPath();
+      ctx.moveTo(-40, -55);
+      ctx.quadraticCurveTo(-10, -130, 30, -120);
+      ctx.lineTo(40, -55);
+      ctx.closePath();
+      ctx.fill();
+      // band
+      ctx.fillStyle = '#aa44cc';
+      ctx.beginPath();
+      ctx.ellipse(0, -58, 45, 6, 0, 0, Math.PI*2);
+      ctx.fill();
+      // star buckle
+      ctx.fillStyle = '#ffdd44';
+      drawStar(ctx, -5, -58, 5);
+      break;
+    }
+  }
+}
+
+// ============ POWER PARTICLES ============
+function initPowerParticles(char){
+  char.powerParticles = [];
+  const counts = [0, 8, 15, 12, 10, 0, 8, 12];
+  const n = counts[char.power] || 0;
+  for(let i=0;i<n;i++){
+    char.powerParticles.push({
+      x: (Math.random()-0.5)*200,
+      y: (Math.random()-0.5)*200,
+      vx: (Math.random()-0.5)*0.5,
+      vy: (Math.random()-0.5)*0.5,
+      life: Math.random(),
+      angle: Math.random()*Math.PI*2,
+      r: 80 + Math.random()*40,
+      speed: 0.005 + Math.random()*0.01
+    });
+  }
+}
+
+function drawPowerAuraBack(ctx, char, frameCount){
+  if(char.power===0) return;
+  // Soft glow
+  const colors = ['','rgba(255,220,100,0.2)','rgba(255,120,50,0.25)','rgba(100,180,255,0.2)','rgba(120,220,120,0.2)','rgba(255,255,150,0.15)','rgba(80,30,120,0.3)','rgba(255,150,200,0.15)'];
+  ctx.save();
+  const grad = ctx.createRadialGradient(0,0,30,0,0,180);
+  grad.addColorStop(0, colors[char.power]);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 180, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPowerParticlesFront(ctx, char, frameCount){
+  if(char.power===0) return;
+  ctx.save();
+  for(let p of char.powerParticles){
+    switch(char.power){
+      case 1: // stars - orbit
+        p.angle += p.speed;
+        const sx = Math.cos(p.angle)*p.r;
+        const sy = Math.sin(p.angle)*p.r;
+        ctx.fillStyle = '#ffdd66';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ffdd66';
+        drawStar(ctx, sx, sy, 4);
+        break;
+      case 2: // fire
+        p.y -= 1.2;
+        p.x += Math.sin(frameCount*0.05+p.life*10)*0.4;
+        if(p.y < -150){ p.y = 150; p.x = (Math.random()-0.5)*180; }
+        ctx.fillStyle = ['#ff6600','#ffaa00','#cc2200'][Math.floor(p.life*3)];
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+        ctx.fill();
+        break;
+      case 3: // water
+        p.y += Math.sin(frameCount*0.03+p.life*5)*0.5;
+        p.x += Math.cos(frameCount*0.02+p.life*5)*0.4;
+        ctx.fillStyle = 'rgba(100,180,255,0.6)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 3, 5, 0, 0, Math.PI*2);
+        ctx.fill();
+        break;
+      case 4: // nature
+        p.y += 0.3 + Math.sin(frameCount*0.04+p.life*3)*0.2;
+        p.x += Math.cos(frameCount*0.03+p.life*3)*0.5;
+        if(p.y > 200){ p.y = -200; }
+        ctx.fillStyle = p.life>0.5?'#88cc44':'#ffaacc';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 4, 2, frameCount*0.05, 0, Math.PI*2);
+        ctx.fill();
+        break;
+      case 5: // lightning - flashes
+        if(Math.random()<0.005){
+          ctx.strokeStyle = '#ffff88';
+          ctx.lineWidth = 2;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = '#ffff44';
+          const lx = (Math.random()-0.5)*200;
+          const ly = (Math.random()-0.5)*200;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx+5, ly+10);
+          ctx.lineTo(lx-3, ly+15);
+          ctx.lineTo(lx+4, ly+25);
+          ctx.stroke();
+        }
+        break;
+      case 6: // shadow
+        p.x += p.vx*0.3;
+        p.y += p.vy*0.3;
+        ctx.fillStyle = 'rgba(50,0,100,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 8, 5, frameCount*0.02, 0, Math.PI*2);
+        ctx.fill();
+        break;
+      case 7: // rainbow
+        const hue = (frameCount*2 + p.life*360)%360;
+        ctx.fillStyle = `hsla(${hue},80%,60%,0.6)`;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = `hsl(${hue},80%,60%)`;
+        p.angle += 0.01;
+        const rx = Math.cos(p.angle+p.life*6)*p.r;
+        const ry = Math.sin(p.angle+p.life*6)*p.r;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 3, 0, Math.PI*2);
+        ctx.fill();
+        break;
+    }
+  }
+  ctx.restore();
+}
+
+// ====================================================================
+// === HELPERS ===
+// ====================================================================
+function lighten(hex, amt){
+  const c = hexToRgb(hex);
+  return `rgb(${Math.min(255,c.r+amt)},${Math.min(255,c.g+amt)},${Math.min(255,c.b+amt)})`;
+}
+function darken(hex, amt){
+  const c = hexToRgb(hex);
+  return `rgb(${Math.max(0,c.r-amt)},${Math.max(0,c.g-amt)},${Math.max(0,c.b-amt)})`;
+}
+function hexToRgb(hex){
+  hex = hex.replace('#','');
+  return { r:parseInt(hex.slice(0,2),16), g:parseInt(hex.slice(2,4),16), b:parseInt(hex.slice(4,6),16) };
+}
+
+// ====================================================================
+// === ROOM BACKGROUNDS ===
+// ====================================================================
+let roomFrame = 0;
+function drawRoom(ctx, paletteIdx, frameCount){
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const pal = outfitPalettes[paletteIdx];
+  // Wall gradient
+  const wallGrad = ctx.createLinearGradient(0,0,0,H);
+  wallGrad.addColorStop(0, pal.room);
+  wallGrad.addColorStop(1, darken(pal.room, 20));
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0,0,W,H);
+
+  // Window
+  const winX = W*0.55, winY = H*0.15, winW = W*0.32, winH = H*0.45;
+  // Window frame
+  ctx.fillStyle = darken(pal.main, 30);
+  ctx.fillRect(winX-12, winY-12, winW+24, winH+24);
+
+  // Window scene by palette
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(winX, winY, winW, winH);
+  ctx.clip();
+
+  switch(paletteIdx){
+    case 0: { // midnight - stars + moon
+      const sg = ctx.createLinearGradient(0,winY,0,winY+winH);
+      sg.addColorStop(0,'#0a0830'); sg.addColorStop(1,'#1a1050');
+      ctx.fillStyle = sg; ctx.fillRect(winX,winY,winW,winH);
+      // Moon
+      ctx.fillStyle = '#fff8dd';
+      ctx.shadowBlur = 30; ctx.shadowColor = '#ffeebb';
+      ctx.beginPath();
+      ctx.arc(winX+winW*0.7, winY+winH*0.3, 28, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Stars
+      for(let i=0;i<40;i++){
+        const sx = winX + (i*73 % winW);
+        const sy = winY + (i*131 % winH);
+        const tw = 0.5 + 0.5*Math.sin(frameCount*0.05 + i);
+        ctx.fillStyle = `rgba(255,255,255,${tw})`;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      break;
+    }
+    case 1: { // forest - rain
+      const fg = ctx.createLinearGradient(0,winY,0,winY+winH);
+      fg.addColorStop(0,'#1a3a2a'); fg.addColorStop(1,'#0a2010');
+      ctx.fillStyle = fg; ctx.fillRect(winX,winY,winW,winH);
+      // Trees
+      ctx.fillStyle = '#0a1a08';
+      for(let i=0;i<5;i++){
+        ctx.beginPath();
+        ctx.arc(winX+20+i*50, winY+winH*0.6, 30+i%2*10, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Rain
+      ctx.strokeStyle = 'rgba(180,220,255,0.4)';
+      ctx.lineWidth = 1;
+      for(let i=0;i<30;i++){
+        const rx = winX + (i*43 % winW);
+        const ry = winY + ((i*67 + frameCount*4) % winH);
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx-2, ry+8);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 2: { // sunset
+      const sg = ctx.createLinearGradient(0,winY,0,winY+winH);
+      sg.addColorStop(0,'#6a2080'); sg.addColorStop(0.5,'#dd4422'); sg.addColorStop(1,'#ffaa44');
+      ctx.fillStyle = sg; ctx.fillRect(winX,winY,winW,winH);
+      // Sun
+      ctx.fillStyle = '#ffdd66';
+      ctx.shadowBlur = 40; ctx.shadowColor = '#ffaa44';
+      ctx.beginPath();
+      ctx.arc(winX+winW*0.5, winY+winH*0.55, 25, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Trees
+      ctx.fillStyle = '#3a1808';
+      for(let i=0;i<4;i++){
+        ctx.fillRect(winX+10+i*60, winY+winH*0.7, 6, winH*0.3);
+        ctx.beginPath();
+        ctx.arc(winX+13+i*60, winY+winH*0.65, 18, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 3: { // ocean
+      const og = ctx.createLinearGradient(0,winY,0,winY+winH);
+      og.addColorStop(0,'#88ccee'); og.addColorStop(0.5,'#4488cc'); og.addColorStop(1,'#1a4488');
+      ctx.fillStyle = og; ctx.fillRect(winX,winY,winW,winH);
+      // Waves
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1.5;
+      for(let w=0;w<5;w++){
+        ctx.beginPath();
+        for(let x=0;x<winW;x+=4){
+          const wy = winY+winH*0.5 + w*15 + Math.sin(x*0.05 + frameCount*0.04 + w)*3;
+          if(x===0) ctx.moveTo(winX+x, wy);
+          else ctx.lineTo(winX+x, wy);
+        }
+        ctx.stroke();
+      }
+      break;
+    }
+    case 4: { // rose - cherry blossoms
+      const rg = ctx.createLinearGradient(0,winY,0,winY+winH);
+      rg.addColorStop(0,'#ffaadd'); rg.addColorStop(1,'#dd6699');
+      ctx.fillStyle = rg; ctx.fillRect(winX,winY,winW,winH);
+      // Tree branch
+      ctx.strokeStyle = '#3a1818';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(winX, winY+30);
+      ctx.quadraticCurveTo(winX+winW*0.5, winY+50, winX+winW, winY+20);
+      ctx.stroke();
+      // Petals drifting
+      for(let i=0;i<20;i++){
+        const px = winX + ((i*67 + frameCount*0.5) % winW);
+        const py = winY + ((i*43 + frameCount*1.2) % winH);
+        ctx.fillStyle = `rgba(255,${180+i%30},${200+i%30},0.8)`;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 4, 2, frameCount*0.02+i, 0, Math.PI*2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 5: { // golden
+      const gg = ctx.createLinearGradient(0,winY,0,winY+winH);
+      gg.addColorStop(0,'#3a2000'); gg.addColorStop(1,'#1a0e00');
+      ctx.fillStyle = gg; ctx.fillRect(winX,winY,winW,winH);
+      // Building lights
+      ctx.fillStyle = '#1a0a00';
+      ctx.fillRect(winX, winY+winH*0.4, winW, winH*0.6);
+      for(let i=0;i<20;i++){
+        const lw = 4+i%3;
+        ctx.fillStyle = `rgba(255,${180+i%50},${50+i%30},${0.6+0.4*Math.sin(frameCount*0.05+i)})`;
+        ctx.fillRect(winX+10+i*15, winY+winH*0.5+(i%4)*15, lw, lw);
+      }
+      break;
+    }
+  }
+  ctx.restore();
+
+  // Window cross frame
+  ctx.fillStyle = darken(pal.main, 30);
+  ctx.fillRect(winX+winW/2-2, winY, 4, winH);
+  ctx.fillRect(winX, winY+winH/2-2, winW, 4);
+
+  // Bookshelf left
+  ctx.fillStyle = darken(pal.main, 40);
+  ctx.fillRect(20, H*0.15, W*0.18, H*0.55);
+  // Shelves
+  ctx.fillStyle = darken(pal.main, 50);
+  for(let i=0;i<4;i++){
+    ctx.fillRect(20, H*0.15 + i*H*0.13, W*0.18, 6);
+  }
+  // Books
+  for(let i=0;i<4;i++){
+    for(let j=0;j<8;j++){
+      ctx.fillStyle = `hsl(${(i*60+j*30)%360}, 50%, 35%)`;
+      ctx.fillRect(28+j*16, H*0.16+i*H*0.13+8, 12, H*0.13-12);
+    }
+  }
+
+  // Desk
+  const deskY = H*0.7;
+  ctx.fillStyle = darken(pal.main, 50);
+  ctx.fillRect(0, deskY, W, H*0.05);
+  ctx.fillStyle = darken(pal.main, 60);
+  ctx.fillRect(0, deskY+H*0.05, W, H*0.25);
+
+  // Desk lamp
+  ctx.fillStyle = pal.accent2;
+  ctx.shadowBlur = 60;
+  ctx.shadowColor = pal.accent2;
+  ctx.beginPath();
+  ctx.arc(W*0.85, deskY-10, 25, 0, Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // Lamp pole
+  ctx.fillStyle = darken(pal.main, 40);
+  ctx.fillRect(W*0.85-2, deskY-10, 4, 10);
+
+  // Light pool on desk
+  const lampGrad = ctx.createRadialGradient(W*0.5, deskY, 0, W*0.5, deskY, W*0.45);
+  lampGrad.addColorStop(0, `rgba(255,220,150,0.25)`);
+  lampGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lampGrad;
+  ctx.fillRect(0, deskY-20, W, H*0.4);
+
+  // Plant in corner
+  ctx.fillStyle = '#1a3a1a';
+  ctx.beginPath();
+  ctx.ellipse(W-50, deskY-30, 25, 20, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = darken(pal.main, 45);
+  ctx.fillRect(W-65, deskY-15, 30, 18);
+
+  // Books on desk
+  ctx.fillStyle = pal.accent;
+  ctx.fillRect(W*0.1, deskY-15, 50, 8);
+  ctx.fillStyle = pal.trim;
+  ctx.fillRect(W*0.1+5, deskY-22, 40, 7);
+}
+
+// ====================================================================
+// === STUDY POSES (offset adjustments to drawCharacter) ===
+// ====================================================================
+function getPoseExpression(){
+  if(state.onBreak) return 'happy';
+  if(state.celebrating) return 'celebrating';
+  if(state.timerRunning && Math.floor(roomFrame/300)%2===0) return 'focused';
+  return 'neutral';
+}
+
+// ====================================================================
+// === STATE / TIMER / MUSIC ===
+// ====================================================================
+const state = {
+  screen: 'create',
+  studyMins: 25, breakMins: 5,
+  timerSeconds: 25*60, timerMax: 25*60,
+  timerRunning: false, onBreak: false,
+  sessionsCompleted: 0,
+  totalMinutes: 0, totalSessions:0, streak:0,
+  lastStudyDate:null, sessionsToday:0,
+  msgFreq: 5,
+  lastMsgTime: 0,
+  musicOn: true, musicVolume: 0.4,
+  celebrating: false, celebrateUntil: 0,
+  roomVariant: 0,
+  audioCtx: null, musicNodes: null,
+  timerEndsAt: 0, lastShownSecond: 25*60
+};
+
+// ====================================================================
+// === MESSAGES ===
+// ====================================================================
+function showMessage(text){
+  const bub = document.getElementById('speech-bubble');
+  bub.textContent = text;
+  bub.classList.add('visible');
+  if(character.expression==='neutral' || character.expression==='focused'){
+    character.expression = 'happy';
+    setTimeout(()=>{ if(!state.celebrating) character.expression='neutral'; }, 2000);
+  }
+  setTimeout(()=>bub.classList.remove('visible'), 5000);
+}
+
+function showWelcome(text){
+  const w = document.getElementById('welcome-msg');
+  w.textContent = text;
+  w.classList.add('visible');
+  setTimeout(()=>w.classList.remove('visible'), 4500);
+}
+
+let recentMessages = [];
+function randomMsg(){
+  const arr = studyMessages[character.personality] || studyMessages[0];
+  let available = arr.filter(m => !recentMessages.includes(m));
+  if(available.length === 0){ recentMessages = []; available = arr; }
+  const m = available[Math.floor(Math.random()*available.length)];
+  recentMessages.push(m);
+  if(recentMessages.length > 3) recentMessages.shift();
+  showMessage(m);
+}
+
+// ====================================================================
+// === CUSTOMIZATION UI ===
+// ====================================================================
+function buildCustomUI(){
+  const panel = document.getElementById('customization-panel');
+  panel.innerHTML = '';
+
+  panel.appendChild(makeSwatchCategory('Skin Tone', skinTones.map(s=>s.base), 'skinTone'));
+  panel.appendChild(makeOptCategory('Face Shape', faceShapes, 'faceShape'));
+  panel.appendChild(makeOptCategory('Eye Shape', eyeShapes, 'eyeShape'));
+  panel.appendChild(makeSwatchCategory('Eye Color', eyeColors, 'eyeColor', true));
+  panel.appendChild(makeOptCategory('Eyebrows', eyebrowStyles, 'eyebrowStyle'));
+  panel.appendChild(makeSwatchCategory('Lip Color', lipColors.map(l=>l.color), 'lipColor'));
+  panel.appendChild(makeSliderCategory('Blush Intensity', 0, 3, 'blushIntensity'));
+  panel.appendChild(makeToggleCategory('Freckles', 'freckles'));
+  panel.appendChild(makeOptCategory('Hair Style', hairStyles, 'hairStyle'));
+  panel.appendChild(makeSwatchCategory('Hair Color', hairColors.map(h=>h.base), 'hairColor'));
+  panel.appendChild(makeOptCategory('Outfit', outfits, 'outfit'));
+  panel.appendChild(makeSwatchCategory('Outfit Palette', outfitPalettes.map(p=>p.accent), 'outfitPalette'));
+  panel.appendChild(makeOptCategory('Accessory', accessories, 'accessory'));
+  panel.appendChild(makeOptCategory('Power / Aura', powers, 'power'));
+  panel.appendChild(makeOptCategory('Personality', personalities, 'personality'));
+}
+
+function makeSliderCategory(title, min, max, key){
+  const cat = document.createElement('div');
+  cat.className = 'category';
+  const h = document.createElement('h3'); h.textContent = title;
+  cat.appendChild(h);
+  const wrap = document.createElement('div');
+  wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.gap = '10px';
+  const slider = document.createElement('input');
+  slider.type = 'range'; slider.min = min; slider.max = max;
+  slider.value = character[key];
+  slider.style.flex = '1'; slider.style.accentColor = 'var(--gold)';
+  const valLabel = document.createElement('span');
+  valLabel.style.cssText = 'font-family:Press Start 2P,monospace;font-size:9px;color:var(--gold);min-width:14px;text-align:center';
+  valLabel.textContent = character[key];
+  slider.oninput = ()=>{
+    character[key] = parseInt(slider.value);
+    character.customized.add(key);
+    valLabel.textContent = character[key];
+    updateProgress();
+  };
+  wrap.appendChild(slider); wrap.appendChild(valLabel);
+  cat.appendChild(wrap);
+  return cat;
+}
+
+function makeToggleCategory(title, key){
+  const cat = document.createElement('div');
+  cat.className = 'category';
+  const h = document.createElement('h3'); h.textContent = title;
+  cat.appendChild(h);
+  const b = document.createElement('button');
+  b.className = 'opt-btn' + (character[key]?' selected':'');
+  b.textContent = character[key] ? '✓ ON' : '○ OFF';
+  b.onclick = ()=>{
+    character[key] = !character[key];
+    character.customized.add(key);
+    updateProgress();
+    buildCustomUI();
+  };
+  cat.appendChild(b);
+  return cat;
+}
+
+function makeSwatchCategory(title, colors, key, isDirectColor){
+  const cat = document.createElement('div');
+  cat.className = 'category';
+  const h = document.createElement('h3'); h.textContent = title;
+  cat.appendChild(h);
+  const wrap = document.createElement('div'); wrap.className = 'swatches';
+  colors.forEach((c,i)=>{
+    const sw = document.createElement('div');
+    sw.className = 'swatch';
+    sw.style.background = c;
+    sw.onclick = ()=>{
+      character[key] = isDirectColor ? c : i;
+      character.customized.add(key);
+      updateProgress();
+      buildCustomUI();
+      applyTheme();
+    };
+    const isSelected = isDirectColor ? (character[key]===c) : (character[key]===i);
+    if(isSelected) sw.classList.add('selected');
+    wrap.appendChild(sw);
+  });
+  cat.appendChild(wrap);
+  return cat;
+}
+
+function makeOptCategory(title, options, key){
+  const cat = document.createElement('div');
+  cat.className = 'category';
+  const h = document.createElement('h3'); h.textContent = title;
+  cat.appendChild(h);
+  const wrap = document.createElement('div'); wrap.className = 'opt-grid';
+  options.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn'+(character[key]===i?' selected':'');
+    b.textContent = opt;
+    b.onclick = ()=>{
+      character[key] = i;
+      character.customized.add(key);
+      if(key==='power') initPowerParticles(character);
+      updateProgress();
+      buildCustomUI();
+      applyTheme();
+    };
+    wrap.appendChild(b);
+  });
+  cat.appendChild(wrap);
+  return cat;
+}
+
+function updateProgress(){
+  document.getElementById('progress-text').textContent = `${character.customized.size}/15 customized`;
+}
+
+function randomizeAll(){
+  character.skinTone = Math.floor(Math.random()*skinTones.length);
+  character.faceShape = Math.floor(Math.random()*faceShapes.length);
+  character.eyeShape = Math.floor(Math.random()*eyeShapes.length);
+  character.eyeColor = eyeColors[Math.floor(Math.random()*eyeColors.length)];
+  character.eyebrowStyle = Math.floor(Math.random()*eyebrowStyles.length);
+  character.lipColor = Math.floor(Math.random()*lipColors.length);
+  character.blushIntensity = Math.floor(Math.random()*4);
+  character.freckles = Math.random()<0.4;
+  character.hairStyle = Math.floor(Math.random()*hairStyles.length);
+  character.hairColor = Math.floor(Math.random()*hairColors.length);
+  character.outfit = Math.floor(Math.random()*outfits.length);
+  character.outfitPalette = Math.floor(Math.random()*outfitPalettes.length);
+  character.accessory = Math.floor(Math.random()*accessories.length);
+  character.power = Math.floor(Math.random()*powers.length);
+  character.personality = Math.floor(Math.random()*personalities.length);
+  ['skinTone','faceShape','eyeShape','eyeColor','eyebrowStyle','lipColor','blushIntensity','freckles','hairStyle','hairColor','outfit','outfitPalette','accessory','power','personality'].forEach(k=>character.customized.add(k));
+  initPowerParticles(character);
+  updateProgress();
+  buildCustomUI();
+  applyTheme();
+}
+
+function applyTheme(){
+  const pal = outfitPalettes[character.outfitPalette];
+  document.documentElement.style.setProperty('--bg1', pal.room);
+  document.documentElement.style.setProperty('--bg2', darken(pal.main, -10));
+  document.documentElement.style.setProperty('--gold', pal.accent2);
+  document.documentElement.style.setProperty('--accent', pal.accent);
+}
+
+// ====================================================================
+// === SCREEN NAVIGATION ===
+// ====================================================================
+function switchScreen(s){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById(s+'-screen').classList.add('active');
+  state.screen = s;
+}
+
+function goToName(){ showNameScreen(); }
+function goToNameScreen(){ showNameScreen(); }
+function goToStudy(){ goDirectlyToStudyRoom(); }
+function goToStudyScreen(){ goDirectlyToStudyRoom(); }
+
+let nameAnimRunning = false;
+
+function showNameScreen(){
+  switchScreen('name');
+  // Draw + animate the character in the circular canvas
+  const canvas = document.getElementById('name-screen-canvas');
+  if(canvas){
+    const ctx = canvas.getContext('2d');
+    nameAnimRunning = true;
+    let nameFrame = 0;
+    const bgGrad = ctx.createRadialGradient(
+      canvas.width/2, canvas.height/2, 10,
+      canvas.width/2, canvas.height/2, canvas.width/2
+    );
+    bgGrad.addColorStop(0, '#1a1040');
+    bgGrad.addColorStop(1, '#0a0820');
+    function tick(){
+      const ns = document.getElementById('name-screen');
+      if(!ns || !ns.classList.contains('active')){ nameAnimRunning = false; return; }
+      nameFrame++;
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Clip to circle
+      ctx.beginPath();
+      ctx.arc(canvas.width/2, canvas.height/2, canvas.width/2 - 4, 0, Math.PI*2);
+      ctx.clip();
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Character
+      drawCharacter(ctx, character, nameFrame, 0.5, canvas.width/2, canvas.height*0.62);
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  // Focus the buddy name input
+  setTimeout(()=>{ document.getElementById('buddy-name-input')?.focus(); }, 120);
+}
+
+// Goes DIRECTLY into the study room — no overlay, no extra clicks
+function goDirectlyToStudyRoom(){
+  const buddyInput = document.getElementById('buddy-name-input');
+  const userInput  = document.getElementById('user-name-input');
+  character.name     = (buddyInput?.value.trim()) || 'Study Buddy';
+  character.userName = (userInput?.value.trim())  || 'friend';
+  saveData();
+
+  switchScreen('study');
+  setupRoomCanvas();
+
+  // Default the timer to 25 (or whatever was last selected) and reset state
+  if(!state.studyMins) state.studyMins = 25;
+  state.onBreak = false;
+  state.timerRunning = false;
+  state.timerSeconds = state.studyMins*60;
+  state.timerMax = state.timerSeconds;
+  updateTimerDisplay();
+  document.getElementById('session-label').textContent = `STUDY SESSION ${state.sessionsCompleted+1}`;
+
+  // Start music (the click was a user gesture)
+  initMusic();
+
+  // Start the timer immediately
+  timerStart();
+
+  // Notes
+  loadNotes();
+
+  // Welcome message after 2s
+  setTimeout(()=>{
+    const userName = character.userName || 'friend';
+    const welcomes = {
+      0: `Hi ${userName}!! Let's do this together!! 📚`,
+      1: `Ready, ${userName}. Let's begin.`,
+      2: `${userName}!! STUDY TIME!! This is going to be GREAT!!`,
+      3: `Focus time, ${userName}. Let's make it count.`,
+      4: `Hey ${userName} 💜 I'm right here with you.`,
+      5: `${userName}!! What are we going to discover today?? 🔍`,
+      6: `Let's make beautiful notes today, ${userName}!! 🎨`,
+      7: `INTO THE STUDYING, ${userName}!! Let's GO!! ⚔️`,
+    };
+    showMessage(`${character.name} says: ${welcomes[character.personality]||welcomes[0]}`);
+  }, 2000);
+}
+
+// Edit button on study screen — pause + return to creator
+function backToCreator(){
+  state.timerRunning = false;
+  // Pause music gently if running
+  if(state.musicNodes && state.audioCtx){
+    try{ state.musicNodes.master.gain.linearRampToValueAtTime(0, state.audioCtx.currentTime+0.4); }catch(e){}
+  }
+  switchScreen('create');
+  buildCustomUI();
+}
+
+// Enter key on name screen submits READY
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    const ns = document.getElementById('name-screen');
+    if(ns && ns.classList.contains('active')) goDirectlyToStudyRoom();
+  }
+});
+
+function editCharacter(){
+  switchScreen('create');
+  buildCustomUI();
+  toggleSettings();
+}
+
+function changeRoom(){
+  state.roomVariant = (state.roomVariant+1) % 6;
+  character.outfitPalette = state.roomVariant;
+  applyTheme();
+}
+
+// ====================================================================
+// === TIMER ===
+// ====================================================================
+function timerStart(){
+  if(!state.timerRunning){
+    state.timerEndsAt = Date.now() + state.timerSeconds*1000;
+    state.timerRunning = true;
+    state.lastShownSecond = state.timerSeconds;
+  }
+  if(!state.audioCtx) initMusic();
+  if(state.audioCtx && state.audioCtx.state==='suspended') state.audioCtx.resume();
+}
+function timerPause(){
+  if(state.timerRunning){
+    // capture remaining seconds at pause
+    state.timerSeconds = Math.max(0, Math.ceil((state.timerEndsAt - Date.now())/1000));
+  }
+  state.timerRunning = false;
+}
+function timerReset(){
+  state.timerRunning = false;
+  state.timerSeconds = (state.onBreak?state.breakMins:state.studyMins)*60;
+  state.timerMax = state.timerSeconds;
+  updateTimerDisplay();
+}
+function startBreak(){
+  state.onBreak = true;
+  state.timerSeconds = state.breakMins*60;
+  state.timerMax = state.timerSeconds;
+  state.timerEndsAt = Date.now() + state.timerSeconds*1000;
+  state.timerRunning = true;
+  state.lastShownSecond = state.timerSeconds;
+  updateTimerDisplay();
+  document.getElementById('session-label').textContent = 'BREAK TIME';
+  showMessage(`${character.name} says: ${breakSuggestions[Math.floor(Math.random()*breakSuggestions.length)]}`);
+}
+
+function timerComplete(){
+  state.timerRunning = false;
+  playChime();
+  if(!state.onBreak){
+    state.sessionsCompleted++;
+    state.totalSessions++;
+    state.totalMinutes += state.studyMins;
+    state.sessionsToday++;
+    updateStreak();
+    saveData();
+    state.celebrating = true;
+    character.expression = 'celebrating';
+    state.celebrateUntil = performance.now() + 10000;
+    showMessage(`${character.name} says: You did it!! Session complete!! ✨`);
+    setTimeout(()=>{
+      state.onBreak = true;
+      state.timerSeconds = state.breakMins*60;
+      state.timerMax = state.timerSeconds;
+      state.timerEndsAt = Date.now() + state.timerSeconds*1000;
+      state.timerRunning = true;
+      state.lastShownSecond = state.timerSeconds;
+      document.getElementById('session-label').textContent = 'BREAK TIME';
+      updateTimerDisplay();
+    }, 3000);
+  } else {
+    state.onBreak = false;
+    state.timerSeconds = state.studyMins*60;
+    state.timerMax = state.timerSeconds;
+    document.getElementById('session-label').textContent = `STUDY SESSION ${state.sessionsCompleted+1}`;
+    updateTimerDisplay();
+    showMessage(`${character.name} says: Ready for another session? Let's go!!`);
+  }
+  updateStats();
+}
+
+function updateTimerDisplay(){
+  const m = Math.floor(state.timerSeconds/60);
+  const s = state.timerSeconds%60;
+  document.getElementById('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function updateStats(){
+  document.getElementById('stat-minutes').textContent = state.totalMinutes;
+  document.getElementById('stat-sessions').textContent = state.sessionsToday;
+  document.getElementById('stat-streak').textContent = state.streak;
+}
+
+function updateStreak(){
+  const today = new Date().toDateString();
+  if(state.lastStudyDate !== today){
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    state.streak = state.lastStudyDate===yesterday ? state.streak+1 : 1;
+    state.lastStudyDate = today;
+    state.sessionsToday = 1;
+  }
+}
+
+// ====================================================================
+// === MUSIC (Web Audio - Billie Eilish inspired) ===
+// ====================================================================
+function initMusic(){
+  if(state.audioCtx) return;
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  state.audioCtx = ctx;
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+
+  // Reverb impulse
+  const impLen = ctx.sampleRate * 3;
+  const impulse = ctx.createBuffer(2, impLen, ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const data = impulse.getChannelData(ch);
+    for(let i=0;i<impLen;i++){
+      data[i] = (Math.random()*2-1) * Math.pow(1 - i/impLen, 3);
+    }
+  }
+  const reverb = ctx.createConvolver();
+  reverb.buffer = impulse;
+  const reverbGain = ctx.createGain();
+  reverbGain.gain.value = 0.6;
+  reverb.connect(reverbGain);
+  reverbGain.connect(master);
+
+  // Dry path
+  const dry = ctx.createGain();
+  dry.gain.value = 0.5;
+  dry.connect(master);
+
+  // 1. Bass pulse - slow heartbeat
+  const bassOsc = ctx.createOscillator();
+  bassOsc.type = 'sine';
+  bassOsc.frequency.value = 50;
+  const bassGain = ctx.createGain();
+  bassGain.gain.value = 0;
+  bassOsc.connect(bassGain);
+  bassGain.connect(dry);
+  bassOsc.start();
+  // LFO for bass
+  const bassLfo = ctx.createOscillator();
+  bassLfo.frequency.value = 0.4;
+  const bassLfoGain = ctx.createGain();
+  bassLfoGain.gain.value = 0.2;
+  bassLfo.connect(bassLfoGain);
+  bassLfoGain.connect(bassGain.gain);
+  bassLfo.start();
+
+  // 2. Atmospheric pad - detuned sines
+  const padFreqs = [220, 220.5, 219.8, 330, 329.5];
+  const padGain = ctx.createGain();
+  padGain.gain.value = 0;
+  const padFilter = ctx.createBiquadFilter();
+  padFilter.type = 'lowpass';
+  padFilter.frequency.value = 800;
+  padGain.connect(padFilter);
+  padFilter.connect(reverb);
+  padFilter.connect(dry);
+  padFreqs.forEach(f=>{
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.value = 0.04;
+    o.connect(g);
+    g.connect(padGain);
+    o.start();
+  });
+  // Pad LFO
+  const padLfo = ctx.createOscillator();
+  padLfo.frequency.value = 0.15;
+  const padLfoGain = ctx.createGain();
+  padLfoGain.gain.value = 0.15;
+  padLfo.connect(padLfoGain);
+  padLfoGain.connect(padGain.gain);
+  padLfo.start();
+
+  // 3. White noise breath texture
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for(let i=0;i<nd.length;i++) nd[i] = Math.random()*2-1;
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuf;
+  noise.loop = true;
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'bandpass';
+  noiseFilter.frequency.value = 2000;
+  noiseFilter.Q.value = 0.5;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.value = 0.015;
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.connect(reverb);
+  noise.start();
+
+  state.musicNodes = { master, bassGain, padGain, reverb, dry, ctx, noiseGain };
+
+  // Fade in master
+  const targetVol = state.musicOn ? state.musicVolume : 0;
+  master.gain.setValueAtTime(0, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(targetVol, ctx.currentTime + 3);
+
+  // Bass slow gain envelope
+  bassGain.gain.value = 0.3;
+  padGain.gain.value = 0.4;
+
+  // Schedule sparse high notes
+  scheduleNotes();
+}
+
+function scheduleNotes(){
+  if(!state.musicNodes) return;
+  const ctx = state.audioCtx;
+  const scale = [261.63, 311.13, 349.23, 392, 466.16, 523.25, 622.25];
+  const playNote = ()=>{
+    if(!state.musicOn) { setTimeout(playNote, 4000+Math.random()*4000); return; }
+    const now = ctx.currentTime;
+    const f = scale[Math.floor(Math.random()*scale.length)];
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.08, now+0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now+3);
+    o.connect(g);
+    g.connect(state.musicNodes.reverb);
+    g.connect(state.musicNodes.dry);
+    o.start(now);
+    o.stop(now+3.5);
+
+    // Power-based extras
+    if(character.power===1){ // star - bright high
+      const o2 = ctx.createOscillator();
+      o2.type='sine';
+      o2.frequency.value = f*2;
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0,now);
+      g2.gain.linearRampToValueAtTime(0.04, now+0.05);
+      g2.gain.exponentialRampToValueAtTime(0.001, now+2);
+      o2.connect(g2);
+      g2.connect(state.musicNodes.reverb);
+      o2.start(now);
+      o2.stop(now+2.5);
+    }
+    setTimeout(playNote, 4000+Math.random()*4000);
+  };
+  setTimeout(playNote, 2000);
+}
+
+function toggleMusic(){
+  state.musicOn = !state.musicOn;
+  document.getElementById('music-toggle').textContent = state.musicOn?'🎵 ON':'🎵 OFF';
+  if(state.musicNodes){
+    const v = state.musicOn ? state.musicVolume : 0;
+    state.musicNodes.master.gain.linearRampToValueAtTime(v, state.audioCtx.currentTime+0.5);
+  }
+}
+
+function playChime(){
+  if(!state.audioCtx) return;
+  const ctx = state.audioCtx;
+  const now = ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach((f,i)=>{
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0,now+i*0.15);
+    g.gain.linearRampToValueAtTime(0.15, now+i*0.15+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now+i*0.15+1.5);
+    o.connect(g);
+    if(state.musicNodes) g.connect(state.musicNodes.reverb);
+    g.connect(ctx.destination);
+    o.start(now+i*0.15);
+    o.stop(now+i*0.15+1.6);
+  });
+}
+
+// ====================================================================
+// === SAVE / LOAD ===
+// ====================================================================
+function saveData(){
+  const d = {
+    character: {
+      skinTone:character.skinTone, faceShape:character.faceShape,
+      eyeShape:character.eyeShape, eyeColor:character.eyeColor,
+      eyebrowStyle:character.eyebrowStyle, hairStyle:character.hairStyle,
+      hairColor:character.hairColor, outfit:character.outfit,
+      outfitPalette:character.outfitPalette, accessory:character.accessory,
+      power:character.power, personality:character.personality,
+      lipColor:character.lipColor, blushIntensity:character.blushIntensity,
+      freckles:character.freckles
+    },
+    buddyName: character.name,
+    userName: character.userName,
+    totalMinutes: state.totalMinutes,
+    sessionsToday: state.sessionsToday,
+    streak: state.streak,
+    lastStudyDate: state.lastStudyDate,
+    totalSessions: state.totalSessions
+  };
+  try{ localStorage.setItem('studyWithMe', JSON.stringify(d)); } catch(e){}
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem('studyWithMe');
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    Object.assign(character, d.character);
+    character.name = d.buddyName;
+    character.userName = d.userName;
+    state.totalMinutes = d.totalMinutes||0;
+    state.sessionsToday = d.sessionsToday||0;
+    state.streak = d.streak||0;
+    state.lastStudyDate = d.lastStudyDate;
+    state.totalSessions = d.totalSessions||0;
+    // Reset sessionsToday if new day
+    const today = new Date().toDateString();
+    if(state.lastStudyDate !== today) state.sessionsToday = 0;
+    initPowerParticles(character);
+    return true;
+  }catch(e){ return false; }
+}
+
+// ====================================================================
+// === RENDERING LOOP ===
+// ====================================================================
+let previewCtx, nameCtx, roomCtx;
+let frameCount = 0;
+
+function setupRoomCanvas(){
+  const c = document.getElementById('room-canvas');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  roomCtx = c.getContext('2d');
+}
+
+window.addEventListener('resize', ()=>{
+  if(document.getElementById('study-screen').classList.contains('active')) setupRoomCanvas();
+});
+
+function loop(){
+  frameCount++;
+  roomFrame++;
+
+  if(state.screen === 'create'){
+    previewCtx.clearRect(0,0,300,400);
+    drawCharacter(previewCtx, character, frameCount, 1, 150, 200);
+  }
+  else if(state.screen === 'name'){
+    nameCtx.clearRect(0,0,280,360);
+    character.expression = 'happy';
+    drawCharacter(nameCtx, character, frameCount, 0.85, 140, 180);
+  }
+  else if(state.screen === 'study'){
+    if(!roomCtx) setupRoomCanvas();
+    drawRoom(roomCtx, character.outfitPalette, frameCount);
+    // Character at desk
+    const cx = roomCtx.canvas.width * 0.5;
+    const cy = roomCtx.canvas.height * 0.62;
+    character.expression = state.celebrating ? 'celebrating' : (state.onBreak ? 'happy' : (state.timerRunning && Math.floor(frameCount/300)%2===0 ? 'focused' : 'neutral'));
+    if(state.celebrating && performance.now() > state.celebrateUntil){
+      state.celebrating = false;
+    }
+    drawCharacter(roomCtx, character, frameCount, 0.7, cx, cy);
+
+    // Timer tick — drift-free (computed from end timestamp)
+    if(state.timerRunning){
+      const remaining = Math.max(0, Math.ceil((state.timerEndsAt - Date.now())/1000));
+      if(remaining !== state.lastShownSecond){
+        state.timerSeconds = remaining;
+        state.lastShownSecond = remaining;
+        updateTimerDisplay();
+        // Periodic encouragement based on whole-minute elapsed
+        const elapsed = state.timerMax - remaining;
+        if(elapsed > 0 && elapsed % (state.msgFreq*60) === 0){
+          randomMsg();
+        }
+        if(remaining <= 0){ timerComplete(); }
+      }
+    }
+  }
+
+  requestAnimationFrame(loop);
+}
+
+// ====================================================================
+// === INIT ===
+// ====================================================================
+function init(){
+  previewCtx = document.getElementById('preview-canvas').getContext('2d');
+  nameCtx = document.getElementById('name-canvas').getContext('2d');
+
+  initPowerParticles(character);
+  buildCustomUI();
+  applyTheme();
+
+  // Timer presets
+  document.querySelectorAll('.preset-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.studyMins = parseInt(btn.dataset.s);
+      state.breakMins = parseInt(btn.dataset.b);
+      if(!state.timerRunning){
+        state.timerSeconds = state.studyMins*60;
+        state.timerMax = state.timerSeconds;
+        updateTimerDisplay();
+      }
+    };
+  });
+
+  document.getElementById('music-volume').addEventListener('input', (e)=>{
+    state.musicVolume = e.target.value/100;
+    if(state.musicNodes && state.musicOn){
+      state.musicNodes.master.gain.linearRampToValueAtTime(state.musicVolume, state.audioCtx.currentTime+0.2);
+    }
+  });
+
+  document.getElementById('msg-freq').addEventListener('change', e=>{
+    state.msgFreq = parseInt(e.target.value);
+  });
+
+  // Load saved
+  const hadSave = loadData();
+  if(hadSave && character.name){
+    switchScreen('study');
+    setupRoomCanvas();
+    loadNotes();
+    // Reset timer to default state but DO NOT auto-start (returning user picks)
+    if(!state.studyMins) state.studyMins = 25;
+    state.timerSeconds = state.studyMins*60;
+    state.timerMax = state.timerSeconds;
+    state.onBreak = false;
+    state.timerRunning = false;
+    updateTimerDisplay();
+    setTimeout(()=>{
+      // initMusic deferred until first user click — Web Audio requires gesture
+      showWelcome(`Welcome back ${character.userName}!! ${character.name} missed you!! 💜`);
+      updateStats();
+    }, 300);
+  } else if(hadSave){
+    // Returning user but no name (edge case) — still show return hint on creator
+    const hint = document.getElementById('return-hint');
+    if(hint) hint.style.display = 'block';
+  }
+  // If a saved character exists, surface the back-to-studying hint on the creator screen
+  if(hadSave && character.name){
+    const hint = document.getElementById('return-hint');
+    if(hint) hint.style.display = 'block';
+  }
+
+  updateStats();
+  loop();
+}
+
+function toggleSettings(){
+  document.getElementById('settings-panel').classList.toggle('active');
+}
+
+// === NOTEPAD ===
+let notepadOpen = false;
+function toggleNotepad(){
+  notepadOpen = !notepadOpen;
+  document.getElementById('notepad-panel').classList.toggle('open', notepadOpen);
+}
+function saveNotes(){
+  const text = document.getElementById('notepad-text')?.value || '';
+  const subject = document.getElementById('notepad-subject')?.value || '';
+  const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+  const wc = document.getElementById('notepad-word-count');
+  if(wc) wc.textContent = `${words} word${words!==1?'s':''}`;
+  const notes = JSON.parse(localStorage.getItem('studyNotes') || '{}');
+  const today = new Date().toDateString();
+  notes[today] = { text, subject, savedAt: Date.now() };
+  try{ localStorage.setItem('studyNotes', JSON.stringify(notes)); }catch(e){}
+}
+function loadNotes(){
+  const notes = JSON.parse(localStorage.getItem('studyNotes') || '{}');
+  const today = new Date().toDateString();
+  if(notes[today]){
+    const ta = document.getElementById('notepad-text');
+    const si = document.getElementById('notepad-subject');
+    if(ta) ta.value = notes[today].text || '';
+    if(si) si.value = notes[today].subject || '';
+    saveNotes();
+  }
+}
+function clearNotes(){
+  if(!confirm("Clear today's notes? This cannot be undone.")) return;
+  const ta = document.getElementById('notepad-text');
+  const si = document.getElementById('notepad-subject');
+  if(ta) ta.value = '';
+  if(si) si.value = '';
+  saveNotes();
+}
+function insertSymbol(sym){
+  const ta = document.getElementById('notepad-text');
+  if(!ta) return;
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  ta.value = ta.value.substring(0,start) + sym + ta.value.substring(end);
+  ta.selectionStart = ta.selectionEnd = start + sym.length;
+  ta.focus();
+  saveNotes();
+}
+function downloadNotes(){
+  const text = document.getElementById('notepad-text')?.value || '';
+  const subject = document.getElementById('notepad-subject')?.value || '';
+  const today = new Date().toLocaleDateString();
+  const buddyName = character.name || 'Study Buddy';
+  const sep = '─'.repeat(40);
+  const content = `STUDY NOTES\n${subject?'Subject: '+subject+'\n':''}Date: ${today}\nStudy buddy: ${buddyName}\n${sep}\n\n${text}\n\n${sep}\nMade with Study With Me ✨ by Nora's Gamer Studio`;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const link = document.createElement('a');
+  link.download = `study-notes-${today.replace(/\//g,'-')}.txt`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+}
+
+// Start audio on first interaction (Web Audio needs a user gesture)
+document.addEventListener('click', function(){
+  if(state.screen==='study' && !state.audioCtx) initMusic();
+  if(state.audioCtx && state.audioCtx.state==='suspended') state.audioCtx.resume();
+});
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>

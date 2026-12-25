@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Kraken Studio Club 🦑</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦑</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #06060f;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .club-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px;
+      text-align: center;
+    }
+
+    .club-header {
+      margin-bottom: 60px;
+    }
+
+    .club-name {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(0.7rem, 3vw, 1.2rem);
+      color: #ffcc44;
+      text-shadow: 0 0 30px rgba(255,204,68,0.8);
+      margin-bottom: 8px;
+      line-height: 1.6;
+      letter-spacing: 3px;
+    }
+
+    .club-tagline {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: #cc44ff;
+    }
+
+    .inkblot-message {
+      background: linear-gradient(135deg, #1a0a2a, #0a0a1a);
+      border: 2px solid rgba(204,68,255,0.4);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 48px;
+      box-shadow: 0 0 40px rgba(204,68,255,0.15);
+      position: relative;
+    }
+
+    .inkblot-message::before {
+      content: '👑';
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .inkblot-name {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.55rem;
+      color: #ffcc44;
+      text-shadow: 0 0 15px rgba(255,204,68,0.6);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .inkblot-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.8rem;
+      color: #ffffff;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .inkblot-signature {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem;
+      color: #cc44ff;
+      margin-top: 16px;
+    }
+
+    .member-welcome {
+      background: #12122a;
+      border-radius: 20px;
+      padding: 32px;
+      border: 2px solid rgba(0,255,204,0.3);
+      margin-bottom: 40px;
+      box-shadow: 0 0 25px rgba(0,255,204,0.1);
+    }
+
+    .member-name {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(0.5rem, 2vw, 0.8rem);
+      color: #00ffcc;
+      text-shadow: 0 0 15px rgba(0,255,204,0.6);
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .member-code {
+      font-family: 'Nunito', sans-serif;
+      color: #6666aa;
+      font-size: 0.85rem;
+    }
+
+    .secrets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 48px;
+      text-align: left;
+    }
+
+    .secret-card {
+      background: #12122a;
+      border-radius: 16px;
+      padding: 24px;
+      border: 2px solid rgba(204,68,255,0.2);
+      transition: all 0.3s ease;
+    }
+
+    .secret-card:hover {
+      border-color: rgba(204,68,255,0.5);
+      box-shadow: 0 0 25px rgba(204,68,255,0.2);
+      transform: translateY(-3px);
+    }
+
+    .secret-card-emoji {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .secret-card-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.45rem;
+      color: #cc44ff;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .secret-card-text {
+      font-family: 'Nunito', sans-serif;
+      color: #aaaacc;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .members-wall {
+      background: #12122a;
+      border-radius: 20px;
+      padding: 32px;
+      border: 2px solid rgba(255,204,68,0.2);
+      margin-bottom: 40px;
+    }
+
+    .members-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.55rem;
+      color: #ffcc44;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .members-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .member-tag {
+      background: rgba(255,204,68,0.1);
+      border: 1px solid rgba(255,204,68,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      color: #ffcc44;
+    }
+
+    .back-btn {
+      background: linear-gradient(135deg, #cc44ff, #8822cc);
+      border: none;
+      border-radius: 30px;
+      padding: 14px 32px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.45rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 20px rgba(204,68,255,0.4);
+      line-height: 1.6;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(204,68,255,0.7);
+    }
+
+    ::-webkit-scrollbar { width: 8px; background: #06061a; }
+    ::-webkit-scrollbar-thumb { background: #cc44ff; border-radius: 4px; box-shadow: 0 0 8px #cc44ff; }
+
+    /* ============ SECRET LORE ============ */
+    .section-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: clamp(0.55rem, 2vw, 0.8rem);
+      color: #ffcc44;
+      text-shadow: 0 0 20px rgba(255,204,68,0.6);
+      margin-bottom: 8px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .section-subtitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.2rem;
+      color: #cc44ff;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .lore-section { margin-bottom: 60px; }
+    .lore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+    .lore-card {
+      background: #0e0e22;
+      border-radius: 16px;
+      padding: 24px;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .lore-card:hover { transform: translateY(-4px); }
+    .lore-card.locked::after {
+      content: '🔒 CLICK TO REVEAL';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(10,10,30,0.95));
+      padding: 20px 16px 16px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.38rem;
+      color: #6666aa;
+      text-align: center;
+    }
+    .lore-card.unlocked::after { display: none; }
+    .lore-character {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.45rem;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .lore-emoji { font-size: 2rem; margin-bottom: 10px; display: block; }
+    .lore-text {
+      font-family: 'Nunito', sans-serif;
+      color: #aaaacc;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .lore-extra {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1rem;
+      line-height: 1.6;
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .lore-card.unlocked .lore-extra { display: block; }
+
+    /* ============ SPOT THE DIFFERENCE ============ */
+    .game-section {
+      margin-bottom: 60px;
+      text-align: center;
+    }
+    .game-stats {
+      margin-bottom: 16px;
+    }
+    .found-count {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.5rem;
+      color: #00ffcc;
+      line-height: 1.6;
+    }
+    .game-message {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.4rem;
+      margin-top: 8px;
+      min-height: 1.2em;
+      line-height: 1.6;
+    }
+    .game-hint {
+      font-family: 'Nunito', sans-serif;
+      color: #6666aa;
+      font-size: 0.85rem;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="club-content">
+
+  <!-- Header -->
+  <div class="club-header">
+    <p class="club-name">🦑 THE KRAKEN STUDIO CLUB 🦑</p>
+    <p class="club-tagline">"Welcome to the most exclusive club in any ocean"</p>
+  </div>
+
+  <!-- Member welcome -->
+  <div class="member-welcome" id="member-welcome">
+    <p class="member-name" id="welcome-name">WELCOME MEMBER!!</p>
+    <p class="member-code" id="welcome-code"></p>
+  </div>
+
+  <!-- Inkblot's message -->
+  <div class="inkblot-message">
+    <p class="inkblot-name">👑 A MESSAGE FROM INKBLOT THE THIRD</p>
+    <p class="inkblot-text">
+      "Hello non-kraken people.
+      I the magnificent shall welcome you to this club."
+    </p>
+    <p class="inkblot-signature">
+      — Her Most Magnificent, Radiant, Coolest-In-The-World,
+      Very Humble Majesty Inkblot the Third,
+      Lord and Ruler of the Sea
+    </p>
+  </div>
+
+  <!-- Secret content -->
+  <div class="secrets-grid">
+    <div class="secret-card">
+      <span class="secret-card-emoji">🌊</span>
+      <p class="secret-card-title">SECRET FACT #1</p>
+      <p class="secret-card-text">
+        The Midnight Ocean has a secret zone that most visitors
+        never find. It is called the Kraken Zone.
+        Inkblot lives there. She has always lived there.
+        The krakens were there before the ocean had a name.
+      </p>
+    </div>
+    <div class="secret-card">
+      <span class="secret-card-emoji">🐦</span>
+      <p class="secret-card-title">SECRET FACT #2</p>
+      <p class="secret-card-text">
+        Ray carries a small bag for shrimp in all three forms.
+        In glass squid form it appears as a bioluminescent pouch.
+        In rainbow dragon form it appears as a golden satchel.
+        Nobody knows where the bag comes from. Ray does not explain.
+      </p>
+    </div>
+    <div class="secret-card">
+      <span class="secret-card-emoji">📚</span>
+      <p class="secret-card-title">SECRET FACT #3</p>
+      <p class="secret-card-text">
+        Shapeshiftera once spent three hours in a library
+        disguised as a book. It was only identified when it
+        blinked at the librarian. The librarian simply
+        shelved it. Shapeshiftera seemed pleased.
+      </p>
+    </div>
+    <div class="secret-card">
+      <span class="secret-card-emoji">🦊</span>
+      <p class="secret-card-title">SECRET FACT #4</p>
+      <p class="secret-card-text">
+        Unknown's second form has been observed twice.
+        Both times researchers were left speechless.
+        The official scientific notation for Unknown's
+        personality is: dun dun da.
+        This appears in seventeen peer reviewed papers.
+      </p>
+    </div>
+    <div class="secret-card">
+      <span class="secret-card-emoji">🦑</span>
+      <p class="secret-card-title">SECRET FACT #5</p>
+      <p class="secret-card-text">
+        Nora built her first game when she was 10 years old.
+        She has since built 8 games, multiple websites,
+        invented a new biological phylum,
+        and given a kraken her rightful throne.
+        She is not done yet.
+      </p>
+    </div>
+    <div class="secret-card">
+      <span class="secret-card-emoji">⭐</span>
+      <p class="secret-card-title">SECRET FACT #6</p>
+      <p class="secret-card-text">
+        Stella has been researching blueberries for years.
+        Volume 48 of her blueberry research is now complete.
+        Her conclusion: blueberries are stars that have not
+        figured it out yet. She is rooting for them.
+      </p>
+    </div>
+  </div>
+
+  <!-- Secret Character Lore -->
+  <div class="lore-section">
+    <p class="section-title">🔮 SECRET CHARACTER LORE</p>
+    <p class="section-subtitle">"Things only Kraken Studio Club members know — click each card to unlock the full secret!!"</p>
+    <div class="lore-grid" id="lore-grid"></div>
+  </div>
+
+  <!-- Spot the Difference -->
+  <div class="game-section">
+    <p class="section-title">🦑 SPOT THE KRAKEN DIFFERENCE!!</p>
+    <p class="section-subtitle">"Find all 5 differences in the right picture!!"</p>
+
+    <div class="game-stats">
+      <p class="found-count">Found: <span id="differences-found">0 / 5</span></p>
+      <p id="game-message" class="game-message"></p>
+    </div>
+
+    <canvas id="spot-canvas" width="800" height="400"
+            style="width:100%;border-radius:16px;cursor:crosshair;
+                   border:2px solid rgba(204,68,255,0.3);
+                   box-shadow:0 0 20px rgba(204,68,255,0.1);">
+    </canvas>
+
+    <p class="game-hint">
+      ✦ Click on the RIGHT picture where you spot a difference!!
+      <br>Hint appears after 30 seconds if you are stuck!!
+    </p>
+  </div>
+
+  <!-- Members wall -->
+  <div class="members-wall">
+    <p class="members-title">✦ CLUB MEMBERS ✦</p>
+    <div class="members-list" id="members-list"></div>
+  </div>
+
+  <!-- Back button -->
+  <a href="noras-studio.html" class="back-btn">← BACK TO NORA'S STUDIO</a>
+
+</div>
+
+<script>
+// Check if member has valid code
+const urlParams = new URLSearchParams(window.location.search);
+const urlCode = urlParams.get('code');
+const savedCode = localStorage.getItem('myKrakenCode');
+const savedName = localStorage.getItem('myKrakenName');
+const validCode = urlCode || savedCode;
+
+// Verify code — lenient: allow in if ANY code exists in URL or localStorage
+const members = JSON.parse(localStorage.getItem('krakenClubMembers') || '[]');
+
+if (!validCode) {
+  window.location.href = 'noras-studio.html';
+}
+
+// Show member welcome
+if (savedName) {
+  document.getElementById('welcome-name').textContent = 'WELCOME ' + savedName.toUpperCase() + '!!';
+}
+if (validCode) {
+  document.getElementById('welcome-code').textContent = 'Member code: ' + validCode;
+}
+
+// Show members wall
+const membersList = document.getElementById('members-list');
+if (members.length === 0) {
+  membersList.innerHTML = '<p style="color:#6666aa;font-family:Nunito">No members yet — you might be the first!! 🦑</p>';
+} else {
+  members.forEach(member => {
+    const tag = document.createElement('div');
+    tag.className = 'member-tag';
+    tag.textContent = '🦑 ' + member.name;
+    membersList.appendChild(tag);
+  });
+}
+
+// Animated background
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let frame = 0;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function drawBg() {
+  ctx.fillStyle = '#06060f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Stars
+  for (let s = 0; s < 80; s++) {
+    const sx = (s * 173 + 47) % canvas.width;
+    const sy = (s * 97 + 23) % canvas.height;
+    const alpha = 0.15 + Math.sin(frame * 0.02 + s) * 0.1;
+    ctx.fillStyle = `rgba(200,200,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8 + (s % 3) * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Kraken silhouette
+  const kx = canvas.width * 0.5 + Math.sin(frame * 0.003) * 30;
+  const ky = canvas.height * 0.5 + Math.cos(frame * 0.002) * 20;
+  ctx.globalAlpha = 0.04;
+  ctx.fillStyle = '#cc44ff';
+
+  // Body
+  ctx.beginPath();
+  ctx.arc(kx, ky, 80, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tentacles
+  for (let t = 0; t < 8; t++) {
+    const a = (t / 8) * Math.PI * 2;
+    const wave = Math.sin(frame * 0.02 + t * 0.8) * 20;
+    ctx.strokeStyle = '#cc44ff';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(kx + Math.cos(a) * 60, ky + Math.sin(a) * 60);
+    ctx.bezierCurveTo(
+      kx + Math.cos(a) * 100, ky + Math.sin(a) * 100 + wave,
+      kx + Math.cos(a) * 140 + wave * 0.5, ky + Math.sin(a) * 140,
+      kx + Math.cos(a) * 160, ky + Math.sin(a) * 160
+    );
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  frame++;
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ============================================================
+// SECRET CHARACTER LORE
+// ============================================================
+
+const secretLore = [
+  {
+    character: 'INKBLOT',
+    emoji: '👑',
+    color: '#ffcc44',
+    secret: 'Inkblot has always been a queen. Not because anyone crowned her. Not because anyone voted for her. She simply decided she was queen and nobody argued. The crown appeared on her head the moment she made this decision. Scientists believe the crown may have always existed and was simply waiting for Inkblot to claim it. Inkblot finds this obvious.',
+    extraSecret: 'Inkblot is obnoxious about being queen because she genuinely believes being magnificent is a service to others. She thinks people feel better knowing she exists. She may be right. Nobody has told her otherwise.',
+  },
+  {
+    character: 'RAY',
+    emoji: '🐦',
+    color: '#ffb088',
+    secret: "Ray's favorite form is her true form — the peach raven. Not the glass squid. Not the rainbow dragon. The peach raven with suction cups and her small bag. Ray loves her suction cups. She finds the satisfying pop deeply enjoyable. She has been known to attach and detach from surfaces purely for fun.",
+    extraSecret: "Ray was born with her shrimp bag. It appeared the same moment Ray did. Scientists have tried to remove it for study. The bag was still there. It is as much a part of Ray as her suction cups or her love of shrimp. The bag has always existed. It will always exist. It is Ray's.",
+  },
+  {
+    character: 'CIRRA',
+    emoji: '☁️',
+    color: '#88ccff',
+    secret: "Cloud Baker — Cirra's magical sky kitchen — has never been found by any explorer. It exists somewhere in the clouds above a location nobody has identified. Only Cirra knows the way. Several expeditions have tried to find it. They found only clouds. Cirra has never given directions. Cirra has never explained why.",
+    extraSecret: 'Some researchers believe Cloud Baker can only be found by someone Cirra invites. Others believe it moves. Others believe it has always been exactly where it is and people simply cannot see it. Cirra smiles when asked. That is all.',
+  },
+  {
+    character: 'INKBLOT — EXTRA',
+    emoji: '🦑',
+    color: '#cc88ff',
+    secret: 'The baby krakens in the Kraken Zone practice being scary because Inkblot told them being magnificent requires practice. She holds weekly classes. The curriculum includes: looking imperious, dramatic tentacle waving, and crown maintenance. The baby krakens are very enthusiastic students. They are still not scary. Inkblot finds this endearing but does not say so.',
+    extraSecret: 'Inkblot secretly visits the kraken eggs every night to check on them. She does this alone when nobody is watching. She denies this completely. The Ancient One has seen her. The Ancient One has said nothing. This is why Inkblot tolerates the Ancient One.',
+  },
+  {
+    character: 'RAY — EXTRA',
+    emoji: '🌈',
+    color: '#88ffcc',
+    secret: "Ray has tried every type of shrimp in the world across all three forms. She keeps a mental ranking. The number one shrimp in her ranking is a specific shrimp from a specific bay that she visits every spring. She has never told anyone where this bay is. She goes alone. She eats shrimp. She is very happy.",
+    extraSecret: 'Ray in rainbow dragon form has been seen leaving tiny rainbow smoke rings in places she has visited. Scientists believe this is intentional. Like leaving a mark. Like saying I was here. Ray has not confirmed this. But the smoke rings keep appearing.',
+  },
+  {
+    character: 'STELLA',
+    emoji: '⭐',
+    color: '#aaccff',
+    secret: "Stella's constellation form spells out different words from different angles. Researchers have documented 47 words so far. Most of them are questions. The most common word Stella spells is WHY. The second most common is INTERESTING. The third is BLUEBERRIES. Researchers find this very Stella.",
+    extraSecret: "Stella visits Ray's favorite shrimp bay sometimes. Not for shrimp. Just to look at the water and think. Ray and Stella have never been seen there at the same time. But the bay always seems like it is waiting for someone.",
+  },
+  {
+    character: 'UNKNOWN',
+    emoji: '🦊',
+    color: '#ffffff',
+    secret: "Unknown's second form has been seen three times now. Each time researchers describe feeling profoundly affected. Each time they cannot describe what they saw. The official scientific notation remains: dun dun da. Unknown appears unbothered by the mystery surrounding its second form. Unknown appears unbothered by most things.",
+    extraSecret: "Unknown knows exactly what its second form is. Unknown has always known. Unknown finds the researchers' confusion gently amusing. Unknown has decided not to explain. This is Unknown's right. Dun dun da.",
+  },
+  {
+    character: 'THE MIDNIGHT OCEAN',
+    emoji: '🌊',
+    color: '#44ddcc',
+    secret: 'The Midnight Ocean has one zone that does not appear on any map. Not the Kraken Zone — that one is findable if you look hard enough. A different zone. One that has no name. One that appears only occasionally and only to certain visitors. What is in this zone is not documented. The visitors who find it do not talk about it. They just smile.',
+    extraSecret: 'Inkblot knows about the unnamed zone. She has been there once. She has told nobody what is there. When asked she says it is classified. When pressed she says it is magnificent. This is all anyone knows.',
+  },
+];
+
+function initLoreCards() {
+  const loreGrid = document.getElementById('lore-grid');
+  if (!loreGrid) return;
+  const unlockedLore = JSON.parse(localStorage.getItem('unlockedLore') || '[]');
+
+  secretLore.forEach((lore, index) => {
+    const isUnlocked = unlockedLore.includes(index);
+    const card = document.createElement('div');
+    card.className = 'lore-card' + (isUnlocked ? ' unlocked' : ' locked');
+    card.style.borderColor = lore.color + '44';
+    card.style.boxShadow = '0 0 15px ' + lore.color + '22';
+
+    card.innerHTML = `
+      <span class="lore-emoji">${lore.emoji}</span>
+      <p class="lore-character" style="color:${lore.color}">${lore.character}</p>
+      <p class="lore-text">${lore.secret}</p>
+      <p class="lore-extra" style="color:${lore.color}">${lore.extraSecret}</p>
+    `;
+
+    card.addEventListener('click', () => {
+      if (!card.classList.contains('unlocked')) {
+        card.classList.remove('locked');
+        card.classList.add('unlocked');
+        card.style.boxShadow = '0 0 30px ' + lore.color + '55';
+
+        const unlocked = JSON.parse(localStorage.getItem('unlockedLore') || '[]');
+        if (!unlocked.includes(index)) {
+          unlocked.push(index);
+          localStorage.setItem('unlockedLore', JSON.stringify(unlocked));
+        }
+
+        for (let i = 0; i < 8; i++) {
+          setTimeout(() => {
+            const spark = document.createElement('span');
+            spark.textContent = '✦';
+            spark.style.cssText = `
+              position:absolute;
+              color:${lore.color};
+              font-size:${0.8 + Math.random()}rem;
+              left:${Math.random()*90+5}%;
+              top:${Math.random()*80+10}%;
+              pointer-events:none;
+              transition: all 0.8s ease;
+              opacity:1;
+              z-index:10;
+            `;
+            card.appendChild(spark);
+            requestAnimationFrame(() => {
+              spark.style.opacity = '0';
+              spark.style.transform = 'translateY(-30px) scale(0.3)';
+            });
+            setTimeout(() => spark.remove(), 900);
+          }, i * 80);
+        }
+      }
+    });
+
+    loreGrid.appendChild(card);
+  });
+}
+
+// ============================================================
+// SPOT THE KRAKEN DIFFERENCE
+// ============================================================
+
+const differences = [
+  { x: 0.5, y: 0.25, radius: 30, found: false, description: 'Crown gem color changed!!' },
+  { x: 0.5, y: 0.55, radius: 28, found: false, description: 'Missing blush mark!!' },
+  { x: 0.35, y: 0.7, radius: 25, found: false, description: 'Tentacle is a different color!!' },
+  { x: 0.65, y: 0.4, radius: 26, found: false, description: 'Eye highlight is missing!!' },
+  { x: 0.5, y: 0.8, radius: 24, found: false, description: 'Smile is different!!' },
+];
+
+let foundCount = 0;
+let gameComplete = false;
+
+function drawInkblotOriginal(gctx, cx, cy, frameCount) {
+  const tColors = ['#ff88cc','#cc88ff','#88ccff','#ffcc88','#88ffcc','#ff99aa','#bbaaff','#ffaacc'];
+  for (let t = 0; t < 8; t++) {
+    const a = (t/8)*Math.PI*2;
+    const wave = Math.sin(frameCount*0.04+t*0.8)*8;
+    gctx.strokeStyle = tColors[t]; gctx.lineWidth = 9; gctx.lineCap = 'round';
+    gctx.shadowColor = tColors[t]; gctx.shadowBlur = 8;
+    gctx.beginPath();
+    gctx.moveTo(cx+Math.cos(a)*28, cy+20+Math.sin(a)*12);
+    gctx.bezierCurveTo(cx+Math.cos(a)*50, cy+20+38+wave, cx+Math.cos(a)*44+wave*0.4, cy+20+68, cx+Math.cos(a)*36, cy+20+82);
+    gctx.stroke(); gctx.shadowBlur = 0;
+  }
+
+  const bg = gctx.createRadialGradient(cx-15,cy-15,5,cx,cy,52);
+  bg.addColorStop(0,'#ffbbdd'); bg.addColorStop(0.4,'#cc88ff');
+  bg.addColorStop(0.8,'#88aaff'); bg.addColorStop(1,'#66ddcc');
+  gctx.fillStyle = bg;
+  gctx.shadowColor = '#cc88ff'; gctx.shadowBlur = 18;
+  gctx.beginPath(); gctx.arc(cx,cy,50,0,Math.PI*2); gctx.fill(); gctx.shadowBlur = 0;
+
+  gctx.fillStyle = '#ffcc22';
+  gctx.shadowColor = '#ffaa00'; gctx.shadowBlur = 10;
+  gctx.fillRect(cx-28,cy-72,56,14);
+  [[cx-20,cy-72],[cx,cy-72],[cx+20,cy-72]].forEach(([px,py]) => {
+    gctx.beginPath(); gctx.moveTo(px-7,py); gctx.lineTo(px,py-16); gctx.lineTo(px+7,py); gctx.fill();
+  });
+  ['#ff4444','#4488ff','#44cc44'].forEach((gc,i) => {
+    gctx.fillStyle = gc;
+    gctx.beginPath(); gctx.arc(cx-20+i*20, cy-65, 5, 0, Math.PI*2); gctx.fill();
+  });
+  gctx.shadowBlur = 0;
+
+  [[cx-18,cy-6],[cx+18,cy-6]].forEach(([ex,ey],ei) => {
+    gctx.fillStyle = 'white';
+    gctx.beginPath(); gctx.ellipse(ex,ey,14,13,0,0,Math.PI*2); gctx.fill();
+    const ig = gctx.createRadialGradient(ex-2,ey-2,1,ex,ey,10);
+    ig.addColorStop(0,'#ff88dd'); ig.addColorStop(0.5,'#cc44aa'); ig.addColorStop(1,'#880066');
+    gctx.fillStyle = ig;
+    gctx.beginPath(); gctx.ellipse(ex,ey,10,10,0,0,Math.PI*2); gctx.fill();
+    gctx.fillStyle = '#0a000a';
+    gctx.beginPath(); gctx.ellipse(ex+1,ey+1,5,6.5,0,0,Math.PI*2); gctx.fill();
+    gctx.fillStyle = 'white';
+    gctx.beginPath(); gctx.ellipse(ex-4,ey-4,4,4,0,0,Math.PI*2); gctx.fill();
+    gctx.beginPath(); gctx.ellipse(ex+4,ey-2,2.5,2.5,0,0,Math.PI*2); gctx.fill();
+    gctx.strokeStyle='#0a000a'; gctx.lineWidth=3; gctx.lineCap='round';
+    gctx.beginPath(); gctx.moveTo(ex-13,ey-6); gctx.bezierCurveTo(ex-5,ey-16,ex+5,ey-16,ex+13,ey-6); gctx.stroke();
+    gctx.lineWidth=2.2;
+    if(ei===0){gctx.beginPath();gctx.moveTo(ex-13,ey-6);gctx.lineTo(ex-18,ey-13);gctx.stroke();}
+    else{gctx.beginPath();gctx.moveTo(ex+13,ey-6);gctx.lineTo(ex+18,ey-13);gctx.stroke();}
+  });
+
+  gctx.fillStyle = 'rgba(255,150,200,0.4)';
+  gctx.beginPath(); gctx.ellipse(cx-28,cy+8,12,7,0,0,Math.PI*2); gctx.fill();
+  gctx.beginPath(); gctx.ellipse(cx+28,cy+8,12,7,0,0,Math.PI*2); gctx.fill();
+
+  gctx.strokeStyle = '#aa3388'; gctx.lineWidth = 3; gctx.lineCap = 'round';
+  gctx.beginPath(); gctx.arc(cx,cy+10,14,0.1,Math.PI-0.1); gctx.stroke();
+}
+
+function drawInkblotDifferent(gctx, cx, cy, frameCount) {
+  const tColors = ['#ff88cc','#cc88ff','#88ccff','#ffcc88','#ffff00','#ff99aa','#bbaaff','#ffaacc'];
+  for (let t = 0; t < 8; t++) {
+    const a = (t/8)*Math.PI*2;
+    const wave = Math.sin(frameCount*0.04+t*0.8)*8;
+    gctx.strokeStyle = tColors[t]; gctx.lineWidth = 9; gctx.lineCap = 'round';
+    gctx.shadowColor = tColors[t]; gctx.shadowBlur = 8;
+    gctx.beginPath();
+    gctx.moveTo(cx+Math.cos(a)*28, cy+20+Math.sin(a)*12);
+    gctx.bezierCurveTo(cx+Math.cos(a)*50, cy+20+38+wave, cx+Math.cos(a)*44+wave*0.4, cy+20+68, cx+Math.cos(a)*36, cy+20+82);
+    gctx.stroke(); gctx.shadowBlur = 0;
+  }
+
+  const bg = gctx.createRadialGradient(cx-15,cy-15,5,cx,cy,52);
+  bg.addColorStop(0,'#ffbbdd'); bg.addColorStop(0.4,'#cc88ff');
+  bg.addColorStop(0.8,'#88aaff'); bg.addColorStop(1,'#66ddcc');
+  gctx.fillStyle = bg;
+  gctx.shadowColor = '#cc88ff'; gctx.shadowBlur = 18;
+  gctx.beginPath(); gctx.arc(cx,cy,50,0,Math.PI*2); gctx.fill(); gctx.shadowBlur = 0;
+
+  gctx.fillStyle = '#ffcc22';
+  gctx.shadowColor = '#ffaa00'; gctx.shadowBlur = 10;
+  gctx.fillRect(cx-28,cy-72,56,14);
+  [[cx-20,cy-72],[cx,cy-72],[cx+20,cy-72]].forEach(([px,py]) => {
+    gctx.beginPath(); gctx.moveTo(px-7,py); gctx.lineTo(px,py-16); gctx.lineTo(px+7,py); gctx.fill();
+  });
+  ['#ff8800','#4488ff','#44cc44'].forEach((gc,i) => {
+    gctx.fillStyle = gc;
+    gctx.beginPath(); gctx.arc(cx-20+i*20, cy-65, 5, 0, Math.PI*2); gctx.fill();
+  });
+  gctx.shadowBlur = 0;
+
+  [[cx-18,cy-6],[cx+18,cy-6]].forEach(([ex,ey],ei) => {
+    gctx.fillStyle = 'white';
+    gctx.beginPath(); gctx.ellipse(ex,ey,14,13,0,0,Math.PI*2); gctx.fill();
+    const ig = gctx.createRadialGradient(ex-2,ey-2,1,ex,ey,10);
+    ig.addColorStop(0,'#ff88dd'); ig.addColorStop(0.5,'#cc44aa'); ig.addColorStop(1,'#880066');
+    gctx.fillStyle = ig;
+    gctx.beginPath(); gctx.ellipse(ex,ey,10,10,0,0,Math.PI*2); gctx.fill();
+    gctx.fillStyle = '#0a000a';
+    gctx.beginPath(); gctx.ellipse(ex+1,ey+1,5,6.5,0,0,Math.PI*2); gctx.fill();
+    if (ei === 0) {
+      gctx.fillStyle = 'white';
+      gctx.beginPath(); gctx.ellipse(ex-4,ey-4,4,4,0,0,Math.PI*2); gctx.fill();
+      gctx.beginPath(); gctx.ellipse(ex+4,ey-2,2.5,2.5,0,0,Math.PI*2); gctx.fill();
+    } else {
+      gctx.fillStyle = 'white';
+      gctx.beginPath(); gctx.ellipse(ex+4,ey-2,2.5,2.5,0,0,Math.PI*2); gctx.fill();
+    }
+    gctx.strokeStyle='#0a000a'; gctx.lineWidth=3; gctx.lineCap='round';
+    gctx.beginPath(); gctx.moveTo(ex-13,ey-6); gctx.bezierCurveTo(ex-5,ey-16,ex+5,ey-16,ex+13,ey-6); gctx.stroke();
+    gctx.lineWidth=2.2;
+    if(ei===0){gctx.beginPath();gctx.moveTo(ex-13,ey-6);gctx.lineTo(ex-18,ey-13);gctx.stroke();}
+    else{gctx.beginPath();gctx.moveTo(ex+13,ey-6);gctx.lineTo(ex+18,ey-13);gctx.stroke();}
+  });
+
+  gctx.fillStyle = 'rgba(255,150,200,0.4)';
+  gctx.beginPath(); gctx.ellipse(cx+28,cy+8,12,7,0,0,Math.PI*2); gctx.fill();
+
+  gctx.strokeStyle = '#aa3388'; gctx.lineWidth = 3; gctx.lineCap = 'round';
+  gctx.beginPath(); gctx.moveTo(cx-14,cy+14); gctx.lineTo(cx+14,cy+14); gctx.stroke();
+}
+
+function initSpotTheDifference() {
+  const gameCanvas = document.getElementById('spot-canvas');
+  if (!gameCanvas) return;
+  const gctx = gameCanvas.getContext('2d');
+  const W = gameCanvas.width;
+  const H = gameCanvas.height;
+  const foundEl = document.getElementById('differences-found');
+  const messageEl = document.getElementById('game-message');
+  let gframe = 0;
+
+  const scaledDiffs = differences.map(d => ({
+    ...d,
+    canvasX: W * 0.75 + (d.x - 0.5) * (W * 0.45),
+    canvasY: H * d.y,
+  }));
+
+  function drawGame() {
+    gctx.clearRect(0, 0, W, H);
+
+    gctx.fillStyle = '#06060f';
+    gctx.fillRect(0, 0, W, H);
+
+    gctx.strokeStyle = 'rgba(204,68,255,0.3)';
+    gctx.lineWidth = 2;
+    gctx.setLineDash([8,6]);
+    gctx.beginPath(); gctx.moveTo(W/2, 0); gctx.lineTo(W/2, H); gctx.stroke();
+    gctx.setLineDash([]);
+
+    gctx.fillStyle = '#ffcc44';
+    gctx.font = '12px "Press Start 2P", monospace';
+    gctx.textAlign = 'center';
+    gctx.fillText('ORIGINAL', W * 0.25, 25);
+    gctx.fillText('SPOT THE DIFFERENCE', W * 0.75, 25);
+
+    drawInkblotOriginal(gctx, W * 0.25, H * 0.5, gframe);
+    drawInkblotDifferent(gctx, W * 0.75, H * 0.5, gframe);
+
+    scaledDiffs.forEach(diff => {
+      if (diff.found) {
+        gctx.strokeStyle = '#00ffcc';
+        gctx.lineWidth = 3;
+        gctx.shadowColor = '#00ffcc'; gctx.shadowBlur = 10;
+        gctx.beginPath();
+        gctx.arc(diff.canvasX, diff.canvasY, diff.radius, 0, Math.PI*2);
+        gctx.stroke(); gctx.shadowBlur = 0;
+      }
+    });
+
+    if (gframe > 1800) {
+      scaledDiffs.forEach(diff => {
+        if (!diff.found) {
+          const pulse = 0.05 + Math.sin(gframe * 0.05) * 0.03;
+          gctx.strokeStyle = `rgba(255,204,68,${pulse})`;
+          gctx.lineWidth = 2;
+          gctx.beginPath();
+          gctx.arc(diff.canvasX, diff.canvasY, diff.radius + 5, 0, Math.PI*2);
+          gctx.stroke();
+        }
+      });
+    }
+
+    gframe++;
+    requestAnimationFrame(drawGame);
+  }
+
+  drawGame();
+
+  gameCanvas.addEventListener('click', (e) => {
+    if (gameComplete) return;
+
+    const rect = gameCanvas.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    const clickX = (e.clientX - rect.left) * scaleX;
+    const clickY = (e.clientY - rect.top) * scaleY;
+
+    if (clickX < W / 2) {
+      messageEl.textContent = 'Click on the RIGHT picture to find differences!!';
+      messageEl.style.color = '#ff4466';
+      setTimeout(() => messageEl.textContent = '', 2000);
+      return;
+    }
+
+    let foundNew = false;
+    scaledDiffs.forEach(diff => {
+      if (!diff.found) {
+        const dist = Math.sqrt((clickX - diff.canvasX)**2 + (clickY - diff.canvasY)**2);
+        if (dist < diff.radius + 10) {
+          diff.found = true;
+          foundNew = true;
+          foundCount++;
+          foundEl.textContent = foundCount + ' / 5';
+          messageEl.textContent = '✦ Found!! ' + diff.description;
+          messageEl.style.color = '#00ffcc';
+
+          if (foundCount === 5) {
+            gameComplete = true;
+            messageEl.textContent = '🎉 YOU FOUND ALL 5!! MAGNIFICENT!! 🦑';
+            messageEl.style.color = '#ffcc44';
+            localStorage.setItem('spotTheDifferenceComplete', 'true');
+          }
+        }
+      }
+    });
+
+    if (!foundNew) {
+      messageEl.textContent = 'Not quite!! Keep looking!!';
+      messageEl.style.color = '#ff4466';
+      setTimeout(() => messageEl.textContent = '', 1500);
+    }
+  });
+}
+
+initLoreCards();
+initSpotTheDifference();
+
+</script>
+
+</body>
+</html>

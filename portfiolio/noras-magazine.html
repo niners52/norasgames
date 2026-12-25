@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Studio Gazette — Issue 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;900&family=Dancing+Script:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0820;
+    --cream: #fafaf8;
+    --cream-warm: #f5f0e6;
+    --gold: #cc8800;
+    --gold-light: #e8a828;
+    --purple: #6644aa;
+    --purple-deep: #3a2270;
+    --ink: #1a1528;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--navy);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(2px 2px at 80% 20%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.3), transparent);
+    background-size: 400px 400px, 300px 300px, 500px 500px, 350px 350px, 450px 450px;
+  }
+  .back-link {
+    position: fixed; top: 16px; left: 16px; z-index: 100;
+    color: var(--gold-light); text-decoration: none;
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    padding: 8px 16px; background: rgba(10,8,32,0.8);
+    border: 1px solid var(--gold); border-radius: 4px;
+    font-size: 13px; transition: all 0.2s;
+  }
+  .back-link:hover { background: var(--gold); color: var(--navy); }
+
+  #magazine-wrapper {
+    max-width: 900px;
+    margin: 60px auto 120px;
+    padding: 0 20px;
+    position: relative;
+  }
+  #magazine-frame {
+    background: var(--cream);
+    border-radius: 4px;
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.6),
+      0 40px 120px rgba(102,68,170,0.3),
+      inset 0 0 0 1px rgba(204,136,0,0.1);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    min-height: 700px;
+  }
+  @media (min-width: 780px) {
+    #magazine-frame { aspect-ratio: 5/6; }
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    padding: 40px;
+    overflow-y: auto;
+    background: var(--cream);
+    display: none;
+    animation: pageSlideRight 0.5s ease-out;
+  }
+  .page.active { display: block; }
+  .page.sliding-out-left { animation: pageSlideLeft 0.4s ease-in forwards; }
+  .page.sliding-out-right { animation: pageSlideOutRight 0.4s ease-in forwards; }
+  .page.sliding-in-left { animation: pageSlideInLeft 0.5s ease-out; }
+
+  @keyframes pageSlideLeft {
+    from { transform: translateX(0) rotateY(0); opacity: 1; }
+    to { transform: translateX(-80px) rotateY(-8deg); opacity: 0; }
+  }
+  @keyframes pageSlideRight {
+    from { transform: translateX(80px) rotateY(8deg); opacity: 0; }
+    to { transform: translateX(0) rotateY(0); opacity: 1; }
+  }
+  @keyframes pageSlideOutRight {
+    from { transform: translateX(0) rotateY(0); opacity: 1; }
+    to { transform: translateX(80px) rotateY(8deg); opacity: 0; }
+  }
+  @keyframes pageSlideInLeft {
+    from { transform: translateX(-80px) rotateY(-8deg); opacity: 0; }
+    to { transform: translateX(0) rotateY(0); opacity: 1; }
+  }
+
+  /* Nav buttons */
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: rgba(204,136,0,0.85);
+    border: 2px solid var(--gold-light);
+    color: var(--navy);
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .nav-arrow:hover { background: var(--gold-light); transform: translateY(-50%) scale(1.1); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-arrow.left { left: max(10px, calc(50vw - 520px)); }
+  .nav-arrow.right { right: max(10px, calc(50vw - 520px)); }
+
+  .page-dots {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 10px;
+    z-index: 50;
+    background: rgba(10,8,32,0.85);
+    padding: 10px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(204,136,0,0.3);
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.active { background: var(--gold-light); transform: scale(1.3); box-shadow: 0 0 10px var(--gold-light); }
+
+  /* ============ COVER (page 0) ============ */
+  #page-0 {
+    padding: 0;
+    background: linear-gradient(180deg, #0a0820 0%, #1a1040 40%, #2a1a5a 100%);
+    color: var(--cream);
+  }
+  #page-0.active { display: flex; flex-direction: column; }
+  .cover-top {
+    padding: 30px 30px 10px;
+    text-align: center;
+    border-bottom: 2px double rgba(204,136,0,0.4);
+    background: rgba(0,0,0,0.25);
+    position: relative;
+    z-index: 2;
+  }
+  .cover-masthead {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 54px);
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-shadow: 0 2px 0 #000, 0 4px 20px rgba(204,136,0,0.6);
+    line-height: 1;
+  }
+  .cover-stars {
+    display: flex; justify-content: center; gap: 8px;
+    margin: 10px 0;
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 4px;
+  }
+  .cover-stars::before, .cover-stars::after {
+    content: '━━━';
+    color: rgba(204,136,0,0.5);
+    margin: 0 8px;
+  }
+  .cover-issue {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--cream);
+    letter-spacing: 3px;
+  }
+  .cover-art {
+    flex: 1;
+    position: relative;
+    min-height: 300px;
+    overflow: hidden;
+  }
+  #cover-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .cover-lines {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cover-line {
+    background: rgba(10,8,32,0.72);
+    border-left: 3px solid var(--gold);
+    padding: 6px 12px;
+    max-width: 65%;
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    text-shadow: 0 1px 2px #000;
+    backdrop-filter: blur(2px);
+  }
+  .cover-line.big {
+    font-size: clamp(16px, 3vw, 24px);
+    font-weight: 900;
+    color: var(--gold-light);
+    max-width: 70%;
+  }
+  .cover-line.italic { font-style: italic; font-size: 13px; }
+  .cover-line.right { align-self: flex-end; border-left: none; border-right: 3px solid var(--purple); text-align: right; }
+  .cover-line.boxed {
+    border: 2px solid var(--gold);
+    background: rgba(204,136,0,0.15);
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .cover-bottom {
+    padding: 14px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px double rgba(204,136,0,0.4);
+    background: rgba(0,0,0,0.35);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--cream);
+    position: relative;
+    z-index: 2;
+  }
+  .barcode {
+    display: inline-flex;
+    gap: 1px;
+    align-items: end;
+    height: 26px;
+  }
+  .barcode span {
+    display: block;
+    background: var(--cream);
+    width: 2px;
+    height: 100%;
+  }
+  .barcode span:nth-child(2n) { width: 1px; height: 80%; }
+  .barcode span:nth-child(3n) { width: 3px; }
+  .barcode span:nth-child(5n) { height: 60%; }
+  .open-btn {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 28px;
+    background: var(--gold);
+    color: var(--navy);
+    border: 2px solid var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 2px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 30px rgba(204,136,0,0.4);
+    animation: pulseGold 2s infinite;
+    z-index: 3;
+  }
+  .open-btn:hover { transform: translateX(-50%) scale(1.05); }
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 30px rgba(204,136,0,0.4); }
+    50% { box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 50px rgba(232,168,40,0.8); }
+  }
+
+  /* ============ Common editorial elements ============ */
+  h1.editorial {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 8vw, 72px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 0.95;
+    letter-spacing: -1px;
+  }
+  h2.editorial {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .subhead {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--purple);
+    margin: 12px 0 20px;
+    line-height: 1.4;
+  }
+  .pull-quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 26px;
+    color: var(--purple);
+    line-height: 1.3;
+    padding: 18px 24px;
+    border-left: 4px solid var(--gold);
+    margin: 20px 0;
+    background: linear-gradient(90deg, rgba(204,136,0,0.08), transparent);
+  }
+  .pull-quote .attrib {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+  .body-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #2a2538;
+  }
+  .body-text p { margin-bottom: 10px; }
+  .dropcap::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    float: left;
+    line-height: 0.85;
+    padding: 4px 8px 0 0;
+    color: var(--gold);
+  }
+  .rule-deco {
+    display: flex; align-items: center; gap: 10px;
+    margin: 16px 0;
+    color: var(--gold);
+    font-size: 10px;
+  }
+  .rule-deco::before, .rule-deco::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .page-number {
+    position: absolute;
+    bottom: 14px; right: 20px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--purple);
+  }
+  .page-header {
+    position: absolute;
+    top: 14px; left: 40px; right: 40px;
+    display: flex; justify-content: space-between;
+    font-family: 'Playfair Display', serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(204,136,0,0.3);
+    padding-bottom: 6px;
+  }
+
+  /* ============ PAGE 1 — LETTER ============ */
+  #page-1 { background: linear-gradient(180deg, var(--cream) 0%, var(--cream-warm) 100%); }
+  .letter-wrap { max-width: 620px; margin: 40px auto 0; position: relative; }
+  .editor-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 3px double var(--gold);
+  }
+  .editor-header canvas { width: 80px; height: 80px; flex-shrink: 0; }
+  .editor-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .editor-header .sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--purple);
+    margin-top: 4px;
+  }
+  .letter-body {
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .letter-body p { margin-bottom: 14px; }
+  .signature {
+    font-family: 'Dancing Script', cursive;
+    font-size: 46px;
+    color: var(--purple);
+    margin-top: 10px;
+    transform: rotate(-4deg);
+    display: inline-block;
+  }
+  .portrait-corner {
+    position: absolute;
+    top: 0; right: -20px;
+    width: 110px; height: 110px;
+  }
+  .toc-sidebar {
+    margin-top: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(204,136,0,0.08), rgba(102,68,170,0.06));
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+  }
+  .toc-sidebar h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .toc-item {
+    display: flex; justify-content: space-between;
+    padding: 6px 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    border-bottom: 1px dotted rgba(102,68,170,0.3);
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-item .pg { font-weight: 900; color: var(--purple); }
+
+  /* ============ PAGE 2 — SPOTLIGHT ============ */
+  #page-2 { background: var(--cream); }
+  .spotlight-header {
+    position: relative;
+    margin: 30px 0 20px;
+  }
+  .spotlight-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(50px, 12vw, 110px);
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -2px;
+    background: linear-gradient(180deg, #6b8bc4 0%, #a8c4e8 50%, #e8a828 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 4px 0 rgba(10,8,32,0.05);
+  }
+  .spotlight-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--purple);
+    margin-top: 10px;
+    max-width: 600px;
+    line-height: 1.4;
+  }
+  #kitchen-canvas {
+    width: 100%;
+    max-width: 700px;
+    aspect-ratio: 16/9;
+    margin: 20px auto;
+    display: block;
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    background: linear-gradient(180deg, #88aadd, #ddeeff);
+  }
+  .spotlight-columns {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 700px) {
+    .spotlight-columns { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .col-head {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-weight: 900;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .stat-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dotted rgba(102,68,170,0.25);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+  }
+  .stat-line .num { font-weight: 900; color: var(--purple); font-family: 'Playfair Display', serif; }
+  .char-card {
+    background: linear-gradient(180deg, #fff, var(--cream-warm));
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 14px;
+    text-align: center;
+  }
+  .char-card canvas { width: 100%; height: 140px; }
+  .char-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+  .char-card .role {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+  .char-card .quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 17px;
+    color: var(--gold);
+    margin: 8px 0;
+  }
+  .char-card .fact {
+    font-size: 11px;
+    color: #444;
+    font-style: italic;
+    border-top: 1px dotted var(--gold);
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+  .traits { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 6px 0; }
+  .trait {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--purple);
+    color: var(--cream);
+    border-radius: 20px;
+    font-weight: 700;
+  }
+
+  /* ============ PAGE 4 — INTERVIEWS ============ */
+  .interview-header { margin: 30px 0 20px; text-align: center; }
+  .interview-block {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 20px;
+    margin: 30px 0;
+    padding: 20px;
+    background: linear-gradient(180deg, #fff, var(--cream-warm));
+    border: 1px solid rgba(102,68,170,0.2);
+    border-left: 4px solid var(--gold);
+    border-radius: 2px;
+  }
+  @media (max-width: 600px) {
+    .interview-block { grid-template-columns: 1fr; text-align: center; }
+  }
+  .interview-portrait { width: 140px; height: 140px; margin: 0 auto; }
+  .interview-portrait canvas { width: 100%; height: 100%; }
+  .interview-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .interview-name .small {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    display: block;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .qa { margin: 10px 0; font-size: 13px; line-height: 1.5; }
+  .qa .q {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .qa .a {
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    font-weight: 600;
+    display: block;
+    padding-left: 12px;
+    border-left: 2px solid var(--purple);
+    margin: 4px 0 8px;
+  }
+
+  /* ============ PAGE 5 — BEHIND ============ */
+  .behind-step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 18px;
+    margin: 22px 0;
+    padding-bottom: 18px;
+    border-bottom: 1px dotted rgba(102,68,170,0.3);
+  }
+  .behind-step canvas { width: 80px; height: 80px; }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 900;
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 2px 0 8px;
+  }
+  .tools-sidebar {
+    margin-top: 24px;
+    padding: 18px;
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: 2px;
+  }
+  .tools-sidebar h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+  .tools-sidebar li {
+    list-style: none;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+
+  /* ============ PAGE 6 — FAN ============ */
+  .fan-section { margin: 24px 0; }
+  .fan-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .fan-section .fan-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--purple);
+    margin-bottom: 12px;
+  }
+  .fan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .fan-card {
+    background: #fff;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 10px;
+    font-size: 12px;
+  }
+  .fan-card .t {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--ink);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .fan-card .i {
+    font-style: italic;
+    color: var(--purple);
+    font-size: 11px;
+  }
+  .ticket {
+    background: linear-gradient(90deg, #fff 0%, #fff 85%, var(--cream-warm) 85%, var(--cream-warm) 100%);
+    border: 1px dashed var(--gold);
+    padding: 10px 14px;
+    font-size: 12px;
+    position: relative;
+  }
+  .ticket::before, .ticket::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--cream);
+    border-radius: 50%;
+    top: 50%; transform: translateY(-50%);
+  }
+  .ticket::before { left: -5px; }
+  .ticket::after { right: -5px; }
+  .fan-message {
+    margin-top: 30px;
+    padding: 20px;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px;
+    color: var(--purple);
+    line-height: 1.4;
+    border-top: 2px double var(--gold);
+    border-bottom: 2px double var(--gold);
+  }
+
+  /* ============ PAGE 7 — BACK COVER ============ */
+  #page-7 {
+    background: linear-gradient(180deg, #0a0820 0%, #2a1a5a 50%, #1a1040 100%);
+    color: var(--cream);
+  }
+  #back-canvas {
+    width: 100%;
+    aspect-ratio: 16/8;
+    display: block;
+    border-bottom: 2px solid var(--gold);
+  }
+  .back-teaser {
+    margin: 24px auto;
+    max-width: 480px;
+    padding: 20px;
+    background: rgba(250,250,248,0.08);
+    border: 2px solid var(--gold);
+    border-radius: 2px;
+    backdrop-filter: blur(4px);
+  }
+  .back-teaser h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold-light);
+    text-align: center;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .back-teaser ul { list-style: none; padding-left: 0; }
+  .back-teaser li {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    padding: 6px 0;
+    border-bottom: 1px dotted rgba(204,136,0,0.3);
+    color: var(--cream);
+  }
+  .back-teaser li:last-child { border-bottom: none; }
+  .back-teaser li::before { content: '✦ '; color: var(--gold-light); }
+  .back-sub {
+    text-align: center;
+    padding: 20px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .back-sub h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+  .back-sub a {
+    display: inline-block;
+    padding: 10px 20px;
+    margin: 10px 0;
+    background: var(--gold);
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 900;
+    letter-spacing: 2px;
+    font-size: 12px;
+    border: 2px solid var(--gold-light);
+  }
+  .back-sub p {
+    font-family: 'Dancing Script', cursive;
+    font-size: 18px;
+    margin: 8px 0;
+    color: var(--cream);
+  }
+  .back-footer {
+    margin-top: 20px;
+    padding: 14px;
+    border-top: 1px solid rgba(204,136,0,0.3);
+    text-align: center;
+    font-size: 10px;
+    color: rgba(250,250,248,0.6);
+  }
+  .back-footer .tiny { font-size: 7px; margin-top: 8px; display: block; color: rgba(250,250,248,0.4); }
+  .back-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+  }
+
+  /* Pixel art decorations */
+  .pixel-deco {
+    display: inline-block;
+    image-rendering: pixelated;
+    vertical-align: middle;
+  }
+  .press-start {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 30px 20px; }
+    .page-header { left: 20px; right: 20px; }
+    .nav-arrow { width: 44px; height: 44px; font-size: 22px; }
+    .nav-arrow.left { left: 4px; }
+    .nav-arrow.right { right: 4px; }
+    #magazine-wrapper { margin: 50px auto 100px; padding: 0 8px; }
+    .portrait-corner { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a href="noras-studio.html" class="back-link">← Back to Studio</a>
+
+<button class="nav-arrow left" id="prevBtn" aria-label="Previous page">‹</button>
+<button class="nav-arrow right" id="nextBtn" aria-label="Next page">›</button>
+
+<div id="magazine-wrapper">
+  <div id="magazine-frame">
+
+    <!-- ============ PAGE 0 — COVER ============ -->
+    <div class="page active" id="page-0">
+      <div class="cover-top">
+        <div class="cover-masthead">THE STUDIO GAZETTE</div>
+        <div class="cover-stars">★ ✦ ★ ✦ ★</div>
+        <div class="cover-issue">ISSUE 01 — SPRING 2026</div>
+      </div>
+      <div class="cover-art">
+        <canvas id="cover-canvas"></canvas>
+        <div class="cover-lines">
+          <div>
+            <div class="cover-line big">CLOUD BAKER</div>
+            <div class="cover-line italic">— The full story —</div>
+          </div>
+          <div>
+            <div class="cover-line boxed right">EXCLUSIVE: STORM EXPLAINS HIMSELF</div>
+            <div class="cover-line italic right" style="margin-top:8px;">"Obviously I am magnificent" — Inkblot</div>
+          </div>
+          <div>
+            <div class="cover-line" style="font-weight:700;">WOLF PACK — FIRST LOOK INSIDE</div>
+            <div class="cover-line italic" style="margin-top:6px;">PLUS: Make Your Own Dragon!!</div>
+          </div>
+        </div>
+        <button class="open-btn" id="openBtn">OPEN MAGAZINE ▶</button>
+      </div>
+      <div class="cover-bottom">
+        <span>MADE BY NORA — FREE INSIDE</span>
+        <div class="barcode" aria-label="barcode">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span>01 ✦</span>
+      </div>
+    </div>
+
+    <!-- ============ PAGE 1 — LETTER ============ -->
+    <div class="page" id="page-1">
+      <div class="page-header"><span>THE STUDIO GAZETTE</span><span>ISSUE 01 ✦ LETTER</span></div>
+      <div class="letter-wrap">
+        <div class="editor-header">
+          <canvas id="desk-canvas" width="80" height="80"></canvas>
+          <div>
+            <h2>FROM THE EDITOR'S DESK</h2>
+            <div class="sub">A few words from Nora, Editor-in-Chief</div>
+          </div>
+        </div>
+        <canvas id="portrait-canvas" class="portrait-corner" width="110" height="110"></canvas>
+        <div class="letter-body">
+          <p>Dear Reader,</p>
+          <p>Welcome to the very first issue of The Studio Gazette!!</p>
+          <p>I have been making games since I was little. I started with a simple platformer called Fantasy Land and somehow ended up with an entire universe of characters, worlds, and stories.</p>
+          <p>This magazine is a love letter to everything I have made and everyone who has played it.</p>
+          <p>Every character in here started as an idea I had. Every world was something I built from nothing. If you have played any of these games — thank you. You made them real.</p>
+          <p>This is Issue 01. There will be more.</p>
+          <p>With love and a little chaos,</p>
+          <div class="signature">Nora</div>
+          <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:12px;color:var(--purple);margin-top:4px;">Editor-in-Chief, Nora's Gamer Studio ✨</p>
+        </div>
+        <div class="toc-sidebar">
+          <h3>✦ WHAT'S INSIDE THIS ISSUE ✦</h3>
+          <div class="toc-item"><span>💌 From the Editor's Desk</span><span class="pg">01</span></div>
+          <div class="toc-item"><span>☁️ Cloud Baker — Full Spotlight</span><span class="pg">02</span></div>
+          <div class="toc-item"><span>📊 By the Numbers + Cirra</span><span class="pg">03</span></div>
+          <div class="toc-item"><span>🎤 Character Interviews</span><span class="pg">04</span></div>
+          <div class="toc-item"><span>🎮 How a Game is Born</span><span class="pg">05</span></div>
+          <div class="toc-item"><span>💜 Your Studio — Fan Section</span><span class="pg">06</span></div>
+          <div class="toc-item"><span>🌙 Back Cover & Next Issue</span><span class="pg">07</span></div>
+        </div>
+      </div>
+      <div class="page-number">— 01 —</div>
+    </div>
+
+    <!-- ============ PAGE 2 — CLOUD BAKER SPOTLIGHT ============ -->
+    <div class="page" id="page-2">
+      <div class="page-header"><span>GAME SPOTLIGHT</span><span>ISSUE 01 ✦ FEATURE</span></div>
+      <div class="spotlight-header">
+        <div class="col-head">✦ EXCLUSIVE FEATURE ✦</div>
+        <div class="spotlight-title">CLOUD<br>BAKER</div>
+        <div class="spotlight-sub">The sky kitchen that started with a simple question: what if weather was something you could bake?</div>
+      </div>
+      <canvas id="kitchen-canvas"></canvas>
+      <div class="pull-quote">
+        "Every customer has a story. Every order matters. And sometimes a cloud cat sits in the mixing bowl."
+        <span class="attrib">— Nora, on Cloud Baker</span>
+      </div>
+      <div class="rule-deco">✦ ✦ ✦</div>
+      <div class="spotlight-columns">
+        <div>
+          <div class="col-head">THE STORY</div>
+          <div class="body-text dropcap">
+            <p>Cloud Baker began as the simplest possible idea: a girl in a sky kitchen baking weather for customers.</p>
+            <p>What it became was something much bigger. Twenty recipes. Twelve customers each with their own personality. A full story arc about a weather crisis threatening the sky world. Night mode. Costumes. A dragon crossover.</p>
+            <p>And Cumulus. Always Cumulus.</p>
+          </div>
+        </div>
+        <div>
+          <div class="col-head">BY THE NUMBERS</div>
+          <div class="stat-line"><span>☁️ Weather Recipes</span><span class="num">20+</span></div>
+          <div class="stat-line"><span>👥 Unique Customers</span><span class="num">12</span></div>
+          <div class="stat-line"><span>🌙 Night Mode</span><span class="num">1</span></div>
+          <div class="stat-line"><span>👗 Cirra Costumes</span><span class="num">8</span></div>
+          <div class="stat-line"><span>🐱 Cloud Cats (unhelpful)</span><span class="num">1</span></div>
+          <div class="stat-line"><span>📖 Story Chapters</span><span class="num">10</span></div>
+          <div class="stat-line"><span>🌟 Quality Stars</span><span class="num">5</span></div>
+          <div class="stat-line"><span>🏡 Cirra's Full Home</span><span class="num">✓</span></div>
+        </div>
+        <div>
+          <div class="col-head">CHARACTER SPOTLIGHT</div>
+          <div class="char-card">
+            <canvas id="cirra-card" width="150" height="150"></canvas>
+            <h4>CIRRA</h4>
+            <div class="role">Sky Baker ✦ Cloud Baker</div>
+            <div class="traits">
+              <span class="trait">kind</span><span class="trait">brave</span><span class="trait">curious</span>
+            </div>
+            <div class="quote">"Let's bake some weather!! ✨"</div>
+            <div class="fact">Her cloud dress is made of actual clouds. She sewed it herself.</div>
+          </div>
+        </div>
+      </div>
+      <div class="page-number">— 02 / 03 —</div>
+    </div>
+
+    <!-- ============ PAGE 3 — INTERVIEWS ============ -->
+    <div class="page" id="page-3">
+      <div class="page-header"><span>EXCLUSIVE INTERVIEWS</span><span>ISSUE 01 ✦ Q&amp;A</span></div>
+      <div class="interview-header">
+        <h2 class="editorial">WE ASKED.<br>THEY ANSWERED.</h2>
+        <div class="subhead">Exclusive interviews with the residents of Nora's universe.</div>
+        <div class="rule-deco">✦</div>
+      </div>
+
+      <!-- INKBLOT -->
+      <div class="interview-block">
+        <div class="interview-portrait"><canvas id="inkblot-int" width="140" height="140"></canvas></div>
+        <div>
+          <div class="interview-name"><span class="small">INTERVIEW 01</span>INKBLOT</div>
+          <div class="qa"><span class="q">TSG:</span> How would you describe yourself in three words?<br><span class="a">Magnificent. Obviously. Magnificent.</span></div>
+          <div class="qa"><span class="q">TSG:</span> That is technically one word repeated twice.<br><span class="a">I contain multitudes.</span></div>
+          <div class="qa"><span class="q">TSG:</span> What is your relationship with SPLATTER?<br><span class="a">[long pause] We are rivals.</span></div>
+          <div class="qa"><span class="q">TSG:</span> You were seen sharing snacks with SPLATTER last Tuesday.<br><span class="a">That never happened.</span></div>
+          <div class="qa"><span class="q">TSG:</span> We have photographic evidence.<br><span class="a">That never happened.</span></div>
+          <div class="qa"><span class="q">TSG:</span> Any final message for your fans?<br><span class="a">Obviously I have fans. Obviously they made the right choice. This interview is over.</span></div>
+        </div>
+      </div>
+
+      <!-- STORM -->
+      <div class="interview-block">
+        <div class="interview-portrait"><canvas id="storm-int" width="140" height="140"></canvas></div>
+        <div>
+          <div class="interview-name"><span class="small">INTERVIEW 02</span>STORM</div>
+          <div class="qa"><span class="q">TSG:</span> STORM, you are known for causing a significant number of electrical incidents. Would you like to address this?<br><span class="a">I would like to say for the record that every single incident was intentional.</span></div>
+          <div class="qa"><span class="q">TSG:</span> The weather vane?<br><span class="a">Intentional.</span></div>
+          <div class="qa"><span class="q">TSG:</span> The mixing bowl?<br><span class="a">Intentional.</span></div>
+          <div class="qa"><span class="q">TSG:</span> Your own hat?<br><span class="a">...also intentional.</span></div>
+          <div class="qa"><span class="q">TSG:</span> It is on fire right now.<br><span class="a">I know. I meant to do that.</span></div>
+          <div class="qa"><span class="q">TSG:</span> What would you say to people who doubt your abilities?<br><span class="a">I would ask them to please stand slightly further away during my next demonstration.</span></div>
+        </div>
+      </div>
+
+      <!-- FANG -->
+      <div class="interview-block">
+        <div class="interview-portrait"><canvas id="fang-int" width="140" height="140"></canvas></div>
+        <div>
+          <div class="interview-name"><span class="small">INTERVIEW 03</span>FANG</div>
+          <div class="qa"><span class="q">TSG:</span> Fang, you are famously private. Thank you for agreeing to this interview.<br><span class="a">Moon made me.</span></div>
+          <div class="qa"><span class="q">TSG:</span> The wolf pup?<br><span class="a">She sat on my foot for three hours.</span></div>
+          <div class="qa"><span class="q">TSG:</span> What does it mean to find your place in a pack?<br><span class="a">[long pause] It means someone sits on your foot and you let them.</span></div>
+          <div class="qa"><span class="q">TSG:</span> That is surprisingly moving.<br><span class="a">Do not make it weird.</span></div>
+          <div class="qa"><span class="q">TSG:</span> One final question. Are you and the pack family?<br><span class="a">[very long pause] ...yes.</span></div>
+        </div>
+      </div>
+      <div class="page-number">— 04 —</div>
+    </div>
+
+    <!-- ============ PAGE 4 — BEHIND THE SCENES ============ -->
+    <div class="page" id="page-4">
+      <div class="page-header"><span>BEHIND THE SCENES</span><span>ISSUE 01 ✦ PROCESS</span></div>
+      <div style="margin-top:30px;">
+        <h1 class="editorial">HOW A<br>GAME IS BORN</h1>
+        <div class="subhead">Behind the scenes at Nora's Gamer Studio — from first idea to finished game.</div>
+      </div>
+      <div class="rule-deco">✦ ✦ ✦</div>
+
+      <div class="behind-step">
+        <canvas id="step1" width="80" height="80"></canvas>
+        <div>
+          <div class="step-num">STEP ONE</div>
+          <div class="step-title">THE IDEA</div>
+          <div class="body-text">
+            <p>Every game starts with a single question. Cloud Baker: what if weather was something you baked? Inkblot: what if your pet was a tiny rainbow kraken with feelings? Wolf Pack: what if you were the werewolf trying to find your pack?</p>
+            <p>The question comes first. Everything else follows.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="behind-step">
+        <canvas id="step2" width="80" height="80"></canvas>
+        <div>
+          <div class="step-num">STEP TWO</div>
+          <div class="step-title">THE CHARACTER</div>
+          <div class="body-text">
+            <p>Before any code is written the main character needs to exist. Who are they? What do they look like? What do they want? Why does the player care about them?</p>
+            <p>Cirra got her lime green hair first. Everything else about her grew from that detail.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="behind-step">
+        <canvas id="step3" width="80" height="80"></canvas>
+        <div>
+          <div class="step-num">STEP THREE</div>
+          <div class="step-title">THE FIRST VERSION</div>
+          <div class="body-text">
+            <p>The first version of any game is always rough. Cirra's cloud dress used to just be a white oval. Inkblot was once just a purple circle with two dots.</p>
+            <p>The first version proves the idea works. Everything after that is making it real.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="behind-step">
+        <canvas id="step4" width="80" height="80"></canvas>
+        <div>
+          <div class="step-num">STEP FOUR</div>
+          <div class="step-title">ADDING DETAILS</div>
+          <div class="body-text">
+            <p>This is the part that takes the longest. Adding expressions. Writing dialogue. Building the story. Making Cumulus sit in the bowl exactly right.</p>
+            <p>Details are what turn a game into a world.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="behind-step">
+        <canvas id="step5" width="80" height="80"></canvas>
+        <div>
+          <div class="step-num">STEP FIVE</div>
+          <div class="step-title">FINISHING</div>
+          <div class="body-text">
+            <p>A game is finished when it feels like the thing you imagined at the beginning.</p>
+            <p>Cloud Baker took weeks. So did Inkblot. Wolf Pack is still becoming what it needs to be.</p>
+            <p>They all finish eventually.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools-sidebar">
+        <h3>✦ TOOLS OF THE TRADE ✦</h3>
+        <ul>
+          <li>🖥️ Claude Code (VS Code)</li>
+          <li>🎨 HTML5 Canvas</li>
+          <li>💻 Plain JavaScript</li>
+          <li>📐 Graph paper for planning</li>
+          <li>✏️ Lots of sketches</li>
+          <li>💜 A very patient imagination</li>
+        </ul>
+      </div>
+      <div class="page-number">— 05 —</div>
+    </div>
+
+    <!-- ============ PAGE 5 — FAN SECTION ============ -->
+    <div class="page" id="page-5">
+      <div class="page-header"><span>FROM THE READERS</span><span>ISSUE 01 ✦ COMMUNITY</span></div>
+      <div style="margin-top:30px;">
+        <h1 class="editorial">YOUR STUDIO</h1>
+        <div class="subhead">The creative tools visitors have used to build in Nora's world.</div>
+      </div>
+      <div class="rule-deco">✦ ✦ ✦</div>
+
+      <div class="fan-section">
+        <h3>☁️ VISITOR RECIPES</h3>
+        <div class="fan-sub">Weather recipes submitted by readers of the Studio.</div>
+        <div class="fan-grid" id="recipes-grid"></div>
+      </div>
+
+      <div class="fan-section">
+        <h3>🐉 VISITOR DRAGONS</h3>
+        <div class="fan-sub">Dragons designed in the Sanctuary creator.</div>
+        <div class="fan-grid" id="dragons-grid"></div>
+      </div>
+
+      <div class="fan-section">
+        <h3>📜 WEATHER ORDERS</h3>
+        <div class="fan-sub">Orders placed through Cirra's sky kitchen.</div>
+        <div class="fan-grid" id="orders-grid"></div>
+      </div>
+
+      <div class="fan-message">
+        "Every recipe, dragon, and order<br>
+        that visitors design becomes part<br>
+        of Nora's world. Thank you for<br>
+        playing in it. 💜"
+      </div>
+      <div class="page-number">— 06 —</div>
+    </div>
+
+    <!-- ============ PAGE 6 — placeholder so 8 pages ============ -->
+    <div class="page" id="page-6">
+      <div class="page-header"><span>THE STUDIO GAZETTE</span><span>ISSUE 01 ✦ GALLERY</span></div>
+      <div style="margin-top:30px;">
+        <h1 class="editorial">THE GALLERY</h1>
+        <div class="subhead">A walk through the worlds Nora has built.</div>
+      </div>
+      <div class="rule-deco">✦ ✦ ✦</div>
+      <div class="body-text" style="columns:2;column-gap:30px;margin-top:20px;">
+        <p class="dropcap"><strong>Nora's universe</strong> began with one small game and kept growing. Cloud Baker's sky kitchen was first. Then Inkblot, the tiny rainbow kraken. Then dragons, wolves, volcanoes, entire worlds.</p>
+        <p>Each game is its own story, but they all share the same feeling: the world is kind, and the characters matter, and every detail was drawn by someone who loves them.</p>
+        <p>The Gallery on the next issue will feature concept art, early sketches, and a full field guide to every character who has ever appeared in a Nora's Gamer Studio production.</p>
+        <p>For now, here's a small taste of what's coming. Turn the page for the back cover and the teaser for Issue 02. Stay chaotic. ✨</p>
+      </div>
+      <canvas id="gallery-canvas" style="width:100%;aspect-ratio:16/7;margin-top:20px;border:2px solid var(--gold);border-radius:4px;"></canvas>
+      <div class="page-number">— 07 —</div>
+    </div>
+
+    <!-- ============ PAGE 7 — BACK COVER ============ -->
+    <div class="page" id="page-7">
+      <canvas id="back-canvas"></canvas>
+      <div class="back-teaser">
+        <h3>NEXT ISSUE:</h3>
+        <ul>
+          <li>Wolf Pack — Full Game Feature</li>
+          <li>Exclusive: SPLATTER's Secret</li>
+          <li>The Dragon Sanctuary Field Guide</li>
+          <li>New Storybook Preview</li>
+          <li>AND MORE CHAOS FROM STORM</li>
+        </ul>
+      </div>
+      <div class="back-sub">
+        <h4>✦ VISIT NORA'S GAMER STUDIO ✦</h4>
+        <a href="noras-studio.html">ENTER THE STUDIO ▶</a>
+        <p>Play all the games.</p>
+        <p>Meet all the characters.</p>
+        <p>Read all the storybooks.</p>
+      </div>
+      <div class="back-footer">
+        <div class="back-logo">THE STUDIO GAZETTE</div>
+        <div style="margin-top:6px;">Made with 💜 by Nora</div>
+        <div>Issue 01 — Spring 2026</div>
+        <div class="barcode" style="margin-top:10px;display:inline-flex;">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="tiny">All characters and games created by Nora. The Studio Gazette is published whenever Nora feels like it.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-dots" id="pageDots"></div>
+
+<script>
+/* ============ PAGE NAVIGATION ============ */
+const TOTAL_PAGES = 8;
+let currentPage = 0;
+
+const pages = Array.from({length: TOTAL_PAGES}, (_, i) => document.getElementById('page-' + i));
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const dotsContainer = document.getElementById('pageDots');
+
+// Build dots
+for (let i = 0; i < TOTAL_PAGES; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goToPage(i));
+  dotsContainer.appendChild(d);
+}
+const dots = dotsContainer.children;
+
+function goToPage(n) {
+  if (n < 0 || n >= TOTAL_PAGES || n === currentPage) return;
+  const outClass = n > currentPage ? 'sliding-out-left' : 'sliding-out-right';
+  pages[currentPage].classList.add(outClass);
+  setTimeout(() => {
+    pages[currentPage].classList.remove('active', outClass);
+    dots[currentPage].classList.remove('active');
+    currentPage = n;
+    pages[currentPage].classList.add('active');
+    dots[currentPage].classList.add('active');
+    pages[currentPage].scrollTop = 0;
+    updateNav();
+  }, 380);
+}
+
+function updateNav() {
+  prevBtn.disabled = currentPage === 0;
+  nextBtn.disabled = currentPage === TOTAL_PAGES - 1;
+}
+
+prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+document.getElementById('openBtn').addEventListener('click', () => goToPage(1));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
+  if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+});
+
+// Swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 60) {
+    if (dx < 0) goToPage(currentPage + 1);
+    else goToPage(currentPage - 1);
+  }
+});
+
+updateNav();
+
+/* ============ CANVAS HELPERS ============ */
+function setup(id, w, h) {
+  const c = document.getElementById(id);
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const cw = w || rect.width || c.width;
+  const ch = h || rect.height || c.height;
+  c.width = cw * dpr;
+  c.height = ch * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, w: cw, h: ch };
+}
+
+function star(ctx, x, y, r, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ============ COVER CANVAS ============ */
+function drawCover() {
+  const s = setup('cover-canvas');
+  if (!s) return;
+  const { ctx, w, h } = s;
+  // Sky gradient
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#0a0820');
+  g.addColorStop(0.4, '#2a1a5a');
+  g.addColorStop(0.8, '#4a2a7a');
+  g.addColorStop(1, '#6a3a9a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Stars
+  for (let i = 0; i < 60; i++) {
+    const x = (i * 137.5) % w;
+    const y = (i * 73.3) % (h * 0.6);
+    const r = (i % 5 === 0) ? 1.5 : 0.8;
+    ctx.fillStyle = `rgba(255,255,255,${0.4 + (i%7)*0.08})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Big stars
+  star(ctx, w*0.15, h*0.15, 6, '#e8a828');
+  star(ctx, w*0.85, h*0.2, 4, '#e8a828');
+  star(ctx, w*0.75, h*0.1, 3, '#fff');
+
+  // Moon
+  ctx.fillStyle = '#fff4c0';
+  ctx.beginPath();
+  ctx.arc(w*0.82, h*0.25, 22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(204,136,0,0.3)';
+  ctx.beginPath();
+  ctx.arc(w*0.82, h*0.25, 28, 0, Math.PI*2);
+  ctx.fill();
+
+  // Distant sky kitchen on cloud
+  ctx.fillStyle = 'rgba(250,250,248,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(w*0.5, h*0.45, 90, 22, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#c8a0e8';
+  ctx.fillRect(w*0.45, h*0.35, 60, 25);
+  // roof
+  ctx.fillStyle = '#9966cc';
+  ctx.beginPath();
+  ctx.moveTo(w*0.44, h*0.35);
+  ctx.lineTo(w*0.475, h*0.3);
+  ctx.lineTo(w*0.51, h*0.35);
+  ctx.closePath();
+  ctx.fill();
+  // window
+  ctx.fillStyle = '#e8a828';
+  ctx.fillRect(w*0.465, h*0.39, 8, 8);
+
+  // Clouds
+  ctx.fillStyle = 'rgba(200,160,232,0.5)';
+  for (let i = 0; i < 5; i++) {
+    const cx = (i * 0.22 + 0.1) * w;
+    const cy = h * (0.55 + (i%2)*0.08);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI*2);
+    ctx.arc(cx+14, cy-4, 14, 0, Math.PI*2);
+    ctx.arc(cx-14, cy-2, 12, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // CIRRA center foreground
+  drawCirraFigure(ctx, w*0.5, h*0.78, 1);
+
+  // INKBLOT left
+  drawInkblotFigure(ctx, w*0.15, h*0.72, 0.85);
+
+  // STORM upper right
+  drawStormFigure(ctx, w*0.85, h*0.5, 0.7);
+
+  // FANG lower right
+  drawFangFigure(ctx, w*0.82, h*0.82, 0.75);
+
+  // NOVA lower left
+  drawNovaFigure(ctx, w*0.13, h*0.88, 0.7);
+
+  // Small dragons in background
+  drawMiniDragon(ctx, w*0.3, h*0.2, '#cc4422');
+  drawMiniDragon(ctx, w*0.65, h*0.15, '#2266aa');
+}
+
+function drawCirraFigure(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Dress (cloud)
+  ctx.fillStyle = '#fafaf8';
+  ctx.beginPath();
+  ctx.arc(-18, 10, 18, 0, Math.PI*2);
+  ctx.arc(18, 10, 18, 0, Math.PI*2);
+  ctx.arc(0, -4, 22, 0, Math.PI*2);
+  ctx.arc(0, 18, 20, 0, Math.PI*2);
+  ctx.fill();
+  // Body
+  ctx.fillStyle = '#f4d4b0';
+  ctx.beginPath();
+  ctx.arc(0, -35, 18, 0, Math.PI*2); // head
+  ctx.fill();
+  // Hair (lime green)
+  ctx.fillStyle = '#a8e05f';
+  ctx.beginPath();
+  ctx.arc(0, -42, 20, Math.PI, 0);
+  ctx.fill();
+  ctx.fillRect(-20, -44, 6, 20);
+  ctx.fillRect(14, -44, 6, 20);
+  // Eyes
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(-7, -38, 3, 4);
+  ctx.fillRect(4, -38, 3, 4);
+  // Smile
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, -32, 4, 0, Math.PI);
+  ctx.stroke();
+  // Wand
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(22, -12);
+  ctx.lineTo(40, -38);
+  ctx.stroke();
+  star(ctx, 42, -40, 7, '#e8a828');
+  ctx.restore();
+}
+
+function drawInkblotFigure(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // body
+  ctx.fillStyle = '#6644aa';
+  ctx.beginPath();
+  ctx.arc(0, 0, 28, 0, Math.PI*2);
+  ctx.fill();
+  // tentacles
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i*7, 20);
+    ctx.quadraticCurveTo(i*10, 40, i*12, 45);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#6644aa';
+    ctx.stroke();
+  }
+  // eyes
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-8, -4, 5, 0, Math.PI*2);
+  ctx.arc(8, -4, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#1a1528';
+  ctx.beginPath();
+  ctx.arc(-8, -4, 2.5, 0, Math.PI*2);
+  ctx.arc(8, -4, 2.5, 0, Math.PI*2);
+  ctx.fill();
+  // Crown
+  ctx.fillStyle = '#e8a828';
+  ctx.beginPath();
+  ctx.moveTo(-16, -24);
+  ctx.lineTo(-10, -34);
+  ctx.lineTo(-4, -26);
+  ctx.lineTo(2, -36);
+  ctx.lineTo(8, -26);
+  ctx.lineTo(14, -34);
+  ctx.lineTo(18, -24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStormFigure(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // cloud body
+  ctx.fillStyle = '#555';
+  ctx.beginPath();
+  ctx.arc(-12, 0, 14, 0, Math.PI*2);
+  ctx.arc(12, 0, 14, 0, Math.PI*2);
+  ctx.arc(0, -8, 16, 0, Math.PI*2);
+  ctx.fill();
+  // grin
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 2, 6, 0, Math.PI);
+  ctx.stroke();
+  // eyes
+  ctx.fillStyle = '#e8a828';
+  ctx.beginPath();
+  ctx.arc(-6, -5, 2, 0, Math.PI*2);
+  ctx.arc(6, -5, 2, 0, Math.PI*2);
+  ctx.fill();
+  // hat
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(-14, -30, 28, 6);
+  ctx.fillRect(-10, -42, 20, 14);
+  // FIRE on hat
+  ctx.fillStyle = '#ff6622';
+  ctx.beginPath();
+  ctx.moveTo(-6, -42);
+  ctx.quadraticCurveTo(-4, -50, 0, -48);
+  ctx.quadraticCurveTo(4, -54, 8, -46);
+  ctx.quadraticCurveTo(10, -42, 6, -42);
+  ctx.fill();
+  ctx.fillStyle = '#ffcc00';
+  ctx.beginPath();
+  ctx.arc(2, -46, 3, 0, Math.PI*2);
+  ctx.fill();
+  // lightning bolt
+  ctx.fillStyle = '#ffee00';
+  ctx.beginPath();
+  ctx.moveTo(14, 8);
+  ctx.lineTo(22, 20);
+  ctx.lineTo(18, 22);
+  ctx.lineTo(26, 34);
+  ctx.lineTo(14, 20);
+  ctx.lineTo(18, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFangFigure(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // wolf body
+  ctx.fillStyle = '#c0c0d0';
+  ctx.beginPath();
+  ctx.ellipse(0, 8, 22, 14, 0, 0, Math.PI*2);
+  ctx.fill();
+  // head
+  ctx.beginPath();
+  ctx.arc(14, -6, 14, 0, Math.PI*2);
+  ctx.fill();
+  // ears
+  ctx.beginPath();
+  ctx.moveTo(6, -14); ctx.lineTo(4, -24); ctx.lineTo(12, -16); ctx.closePath();
+  ctx.moveTo(20, -14); ctx.lineTo(24, -24); ctx.lineTo(26, -14); ctx.closePath();
+  ctx.fill();
+  // snout
+  ctx.fillStyle = '#888';
+  ctx.beginPath();
+  ctx.ellipse(22, -4, 6, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+  // eye
+  ctx.fillStyle = '#1a1528';
+  ctx.beginPath();
+  ctx.arc(14, -8, 1.5, 0, Math.PI*2);
+  ctx.fill();
+  // legs
+  ctx.fillStyle = '#c0c0d0';
+  ctx.fillRect(-14, 14, 4, 10);
+  ctx.fillRect(-4, 16, 4, 10);
+  ctx.fillRect(8, 16, 4, 10);
+  ctx.fillRect(16, 14, 4, 10);
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(-20, 4);
+  ctx.quadraticCurveTo(-34, -4, -30, -14);
+  ctx.lineTo(-26, -12);
+  ctx.quadraticCurveTo(-28, -2, -18, 8);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawNovaFigure(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Volcanic aura
+  ctx.fillStyle = 'rgba(255,102,34,0.3)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 30, 0, Math.PI*2);
+  ctx.fill();
+  // head
+  ctx.fillStyle = '#f4b090';
+  ctx.beginPath();
+  ctx.arc(0, -10, 14, 0, Math.PI*2);
+  ctx.fill();
+  // fire hair
+  ctx.fillStyle = '#ff6622';
+  ctx.beginPath();
+  ctx.moveTo(-14, -14);
+  ctx.lineTo(-10, -28);
+  ctx.lineTo(-4, -18);
+  ctx.lineTo(0, -30);
+  ctx.lineTo(6, -20);
+  ctx.lineTo(12, -28);
+  ctx.lineTo(14, -14);
+  ctx.closePath();
+  ctx.fill();
+  // eyes determined
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(-6, -11, 3, 2);
+  ctx.fillRect(3, -11, 3, 2);
+  // body
+  ctx.fillStyle = '#aa2200';
+  ctx.fillRect(-12, 4, 24, 20);
+  ctx.restore();
+}
+
+function drawMiniDragon(ctx, x, y, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+  // wings
+  ctx.beginPath();
+  ctx.moveTo(-2, -2);
+  ctx.lineTo(-10, -8);
+  ctx.lineTo(-4, 0);
+  ctx.closePath();
+  ctx.moveTo(2, -2);
+  ctx.lineTo(10, -8);
+  ctx.lineTo(4, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ============ LETTER PAGE CANVASES ============ */
+function drawDesk() {
+  const s = setup('desk-canvas', 80, 80);
+  if (!s) return;
+  const { ctx, w, h } = s;
+  ctx.fillStyle = '#fafaf8';
+  ctx.fillRect(0, 0, w, h);
+  // desk
+  ctx.fillStyle = '#8b4513';
+  ctx.fillRect(4, 50, 72, 20);
+  ctx.fillStyle = '#6b3410';
+  ctx.fillRect(4, 50, 72, 3);
+  // monitor
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(16, 18, 36, 26);
+  ctx.fillStyle = '#6644aa';
+  ctx.fillRect(18, 20, 32, 22);
+  // stand
+  ctx.fillStyle = '#555';
+  ctx.fillRect(30, 44, 8, 6);
+  // code lines
+  ctx.fillStyle = '#a8e05f';
+  ctx.fillRect(21, 24, 14, 2);
+  ctx.fillStyle = '#e8a828';
+  ctx.fillRect(24, 28, 18, 2);
+  ctx.fillStyle = '#a8e05f';
+  ctx.fillRect(21, 32, 10, 2);
+  // coffee
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(58, 42, 10, 10);
+  ctx.fillStyle = '#6b3410';
+  ctx.fillRect(60, 44, 6, 2);
+  // sketchbook
+  ctx.fillStyle = '#e8a828';
+  ctx.fillRect(6, 54, 10, 8);
+  // star
+  star(ctx, 62, 14, 4, '#e8a828');
+}
+
+function drawPortrait() {
+  const s = setup('portrait-canvas', 110, 110);
+  if (!s) return;
+  const { ctx, w, h } = s;
+  // circle bg
+  ctx.fillStyle = '#fafaf8';
+  ctx.beginPath();
+  ctx.arc(55, 55, 50, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  // face
+  ctx.fillStyle = '#f4d4b0';
+  ctx.beginPath();
+  ctx.arc(55, 58, 24, 0, Math.PI*2);
+  ctx.fill();
+  // hair (dark purple)
+  ctx.fillStyle = '#3a2270';
+  ctx.beginPath();
+  ctx.arc(55, 48, 28, Math.PI*1.1, Math.PI*1.9);
+  ctx.fill();
+  ctx.fillRect(28, 40, 8, 30);
+  ctx.fillRect(74, 40, 8, 30);
+  // eyes
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(45, 55, 3, 4);
+  ctx.fillRect(62, 55, 3, 4);
+  // smile
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(55, 64, 5, 0, Math.PI);
+  ctx.stroke();
+  // cheek
+  ctx.fillStyle = 'rgba(232,168,40,0.4)';
+  ctx.beginPath();
+  ctx.arc(42, 62, 3, 0, Math.PI*2);
+  ctx.arc(68, 62, 3, 0, Math.PI*2);
+  ctx.fill();
+  // stars
+  star(ctx, 20, 30, 3, '#cc8800');
+  star(ctx, 90, 25, 2, '#cc8800');
+}
+
+/* ============ KITCHEN CANVAS ============ */
+function drawKitchen() {
+  const s = setup('kitchen-canvas');
+  if (!s) return;
+  const { ctx, w, h } = s;
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#88aadd');
+  g.addColorStop(1, '#ddeeff');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // sun rays
+  ctx.fillStyle = 'rgba(255,230,150,0.3)';
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.translate(w*0.85, h*0.2);
+    ctx.rotate((i/6)*Math.PI*2);
+    ctx.fillRect(0, 0, 50, 3);
+    ctx.restore();
+  }
+  ctx.fillStyle = '#ffee88';
+  ctx.beginPath();
+  ctx.arc(w*0.85, h*0.2, 20, 0, Math.PI*2);
+  ctx.fill();
+
+  // Clouds floor
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) {
+    const cx = (i/3)*w;
+    ctx.beginPath();
+    ctx.arc(cx, h*0.85, 40, 0, Math.PI*2);
+    ctx.arc(cx+30, h*0.88, 30, 0, Math.PI*2);
+    ctx.arc(cx-30, h*0.88, 28, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Kitchen counter
+  ctx.fillStyle = '#c8a0e8';
+  ctx.fillRect(w*0.2, h*0.55, w*0.6, h*0.25);
+  ctx.fillStyle = '#9966cc';
+  ctx.fillRect(w*0.2, h*0.55, w*0.6, 6);
+
+  // Mixing bowl
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.ellipse(w*0.45, h*0.55, 40, 12, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#e8d8ff';
+  ctx.beginPath();
+  ctx.ellipse(w*0.45, h*0.55, 40, 20, 0, 0, Math.PI);
+  ctx.fill();
+  // Cumulus in bowl
+  ctx.fillStyle = '#fafaf8';
+  ctx.beginPath();
+  ctx.arc(w*0.45, h*0.52, 14, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(w*0.43, h*0.5, 2, 2);
+  ctx.fillRect(w*0.46, h*0.5, 2, 2);
+  // ears
+  ctx.fillStyle = '#fafaf8';
+  ctx.beginPath();
+  ctx.moveTo(w*0.43, h*0.46); ctx.lineTo(w*0.42, h*0.42); ctx.lineTo(w*0.445, h*0.445); ctx.closePath();
+  ctx.moveTo(w*0.47, h*0.46); ctx.lineTo(w*0.48, h*0.42); ctx.lineTo(w*0.455, h*0.445); ctx.closePath();
+  ctx.fill();
+
+  // Ingredients
+  ctx.fillStyle = '#e8a828';
+  ctx.beginPath(); ctx.arc(w*0.65, h*0.58, 8, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#a8e05f';
+  ctx.fillRect(w*0.68, h*0.56, 12, 10);
+  ctx.fillStyle = '#ff6688';
+  ctx.beginPath(); ctx.arc(w*0.72, h*0.62, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#6644aa';
+  ctx.beginPath(); ctx.arc(w*0.28, h*0.6, 7, 0, Math.PI*2); ctx.fill();
+
+  // Cirra standing at the bowl
+  drawCirraFigure(ctx, w*0.32, h*0.52, 1.1);
+
+  // Title label
+  ctx.fillStyle = 'rgba(10,8,32,0.7)';
+  ctx.fillRect(w*0.02, h*0.05, 130, 24);
+  ctx.fillStyle = '#e8a828';
+  ctx.font = 'bold 12px "Playfair Display", serif';
+  ctx.fillText('THE SKY KITCHEN', w*0.03, h*0.13);
+}
+
+/* ============ CIRRA CARD ============ */
+function drawCirraCard() {
+  const s = setup('cirra-card', 150, 150);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#e8ddf0';
+  ctx.fillRect(0, 0, 150, 150);
+  // clouds
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(30, 130, 20, 0, Math.PI*2);
+  ctx.arc(60, 134, 18, 0, Math.PI*2);
+  ctx.arc(100, 130, 22, 0, Math.PI*2);
+  ctx.arc(130, 134, 16, 0, Math.PI*2);
+  ctx.fill();
+  drawCirraFigure(ctx, 75, 100, 1.6);
+  // stars
+  star(ctx, 20, 20, 3, '#cc8800');
+  star(ctx, 130, 25, 4, '#cc8800');
+  star(ctx, 125, 55, 2, '#cc8800');
+}
+
+/* ============ INTERVIEW PORTRAITS ============ */
+function drawInkblotPortrait() {
+  const s = setup('inkblot-int', 140, 140);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#2a1a4a';
+  ctx.fillRect(0, 0, 140, 140);
+  // frame
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 134, 134);
+  drawInkblotFigure(ctx, 70, 80, 1.8);
+  // "tentacles crossed" implied by extra tentacle lines
+  ctx.fillStyle = 'rgba(232,168,40,0.2)';
+  ctx.fillRect(0, 110, 140, 30);
+}
+
+function drawStormPortrait() {
+  const s = setup('storm-int', 140, 140);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#4a4a22';
+  ctx.fillRect(0, 0, 140, 140);
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 134, 134);
+  drawStormFigure(ctx, 70, 80, 2);
+}
+
+function drawFangPortrait() {
+  const s = setup('fang-int', 140, 140);
+  if (!s) return;
+  const { ctx } = s;
+  // night forest bg
+  ctx.fillStyle = '#1a2a1a';
+  ctx.fillRect(0, 0, 140, 140);
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 134, 134);
+  // moon
+  ctx.fillStyle = '#fff4c0';
+  ctx.beginPath();
+  ctx.arc(110, 30, 12, 0, Math.PI*2);
+  ctx.fill();
+  // Fang human form
+  // head
+  ctx.fillStyle = '#d4b090';
+  ctx.beginPath();
+  ctx.arc(70, 55, 18, 0, Math.PI*2);
+  ctx.fill();
+  // hair (dark, wolf-like streaks)
+  ctx.fillStyle = '#2a2020';
+  ctx.beginPath();
+  ctx.arc(70, 48, 22, Math.PI, 0);
+  ctx.fill();
+  ctx.fillRect(50, 40, 8, 24);
+  ctx.fillRect(82, 40, 8, 24);
+  // silver streak
+  ctx.fillStyle = '#c0c0d0';
+  ctx.fillRect(66, 35, 3, 18);
+  // eyes (intense)
+  ctx.fillStyle = '#ffcc00';
+  ctx.fillRect(60, 54, 3, 3);
+  ctx.fillRect(77, 54, 3, 3);
+  // mouth flat
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(64, 66);
+  ctx.lineTo(76, 66);
+  ctx.stroke();
+  // body with crossed arms
+  ctx.fillStyle = '#1a2a1a';
+  ctx.fillRect(50, 72, 40, 50);
+  // arms crossed
+  ctx.fillStyle = '#d4b090';
+  ctx.fillRect(48, 85, 44, 8);
+  ctx.fillRect(56, 78, 28, 8);
+}
+
+/* ============ BEHIND THE SCENES STEPS ============ */
+function drawStep1() {
+  const s = setup('step1', 80, 80);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#fafaf8';
+  ctx.fillRect(0, 0, 80, 80);
+  // lightbulb
+  ctx.fillStyle = '#ffee88';
+  ctx.beginPath();
+  ctx.arc(40, 38, 20, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#cc8800';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // base
+  ctx.fillStyle = '#888';
+  ctx.fillRect(32, 56, 16, 8);
+  ctx.fillRect(30, 60, 20, 3);
+  // stars inside
+  star(ctx, 34, 34, 3, '#cc8800');
+  star(ctx, 44, 40, 2, '#cc8800');
+  star(ctx, 40, 28, 2, '#cc8800');
+  // rays
+  ctx.strokeStyle = '#e8a828';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 8; i++) {
+    const a = (i/8)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(40 + Math.cos(a)*26, 38 + Math.sin(a)*26);
+    ctx.lineTo(40 + Math.cos(a)*32, 38 + Math.sin(a)*32);
+    ctx.stroke();
+  }
+}
+
+function drawStep2() {
+  const s = setup('step2', 80, 80);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#fafaf8';
+  ctx.fillRect(0, 0, 80, 80);
+  // paper
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(10, 10, 60, 60);
+  ctx.strokeStyle = '#ccc';
+  ctx.strokeRect(10, 10, 60, 60);
+  // sketch character
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(40, 32, 10, 0, Math.PI*2);
+  ctx.stroke();
+  // lime hair sketch
+  ctx.strokeStyle = '#a8e05f';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(40, 28, 12, Math.PI, 0);
+  ctx.stroke();
+  // body
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(40, 42);
+  ctx.lineTo(40, 58);
+  ctx.moveTo(30, 48);
+  ctx.lineTo(50, 48);
+  ctx.stroke();
+  // arrows/notes
+  ctx.strokeStyle = '#cc8800';
+  ctx.beginPath();
+  ctx.moveTo(55, 28); ctx.lineTo(64, 24);
+  ctx.stroke();
+}
+
+function drawStep3() {
+  const s = setup('step3', 80, 80);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(0, 0, 80, 80);
+  // blocky pixel shapes
+  ctx.fillStyle = '#6644aa';
+  ctx.fillRect(20, 20, 10, 10);
+  ctx.fillRect(30, 20, 10, 10);
+  ctx.fillRect(40, 20, 10, 10);
+  ctx.fillStyle = '#a8e05f';
+  ctx.fillRect(20, 30, 10, 10);
+  ctx.fillRect(50, 30, 10, 10);
+  ctx.fillStyle = '#e8a828';
+  ctx.fillRect(30, 40, 20, 10);
+  ctx.fillStyle = '#c0c0d0';
+  ctx.fillRect(10, 60, 60, 4);
+}
+
+function drawStep4() {
+  const s = setup('step4', 80, 80);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#fafaf8';
+  ctx.fillRect(0, 0, 80, 80);
+  // polished character
+  drawCirraFigure(ctx, 40, 58, 0.9);
+  // sparkles
+  star(ctx, 14, 16, 3, '#cc8800');
+  star(ctx, 66, 18, 2, '#cc8800');
+  star(ctx, 68, 40, 2, '#cc8800');
+  star(ctx, 12, 44, 2, '#cc8800');
+}
+
+function drawStep5() {
+  const s = setup('step5', 80, 80);
+  if (!s) return;
+  const { ctx } = s;
+  ctx.fillStyle = '#fafaf8';
+  ctx.fillRect(0, 0, 80, 80);
+  // screen
+  ctx.fillStyle = '#1a1528';
+  ctx.fillRect(8, 12, 64, 44);
+  ctx.fillStyle = '#88aadd';
+  ctx.fillRect(10, 14, 60, 40);
+  // cloud on screen
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(30, 34, 8, 0, Math.PI*2);
+  ctx.arc(42, 34, 10, 0, Math.PI*2);
+  ctx.arc(52, 36, 7, 0, Math.PI*2);
+  ctx.fill();
+  // star
+  star(ctx, 20, 22, 3, '#e8a828');
+  // stand
+  ctx.fillStyle = '#888';
+  ctx.fillRect(34, 56, 12, 6);
+  ctx.fillRect(26, 62, 28, 4);
+  // checkmark "done"
+  ctx.strokeStyle = '#a8e05f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(54, 68);
+  ctx.lineTo(60, 74);
+  ctx.lineTo(72, 62);
+  ctx.stroke();
+}
+
+/* ============ GALLERY CANVAS ============ */
+function drawGallery() {
+  const s = setup('gallery-canvas');
+  if (!s) return;
+  const { ctx, w, h } = s;
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, '#6644aa');
+  g.addColorStop(0.5, '#88aadd');
+  g.addColorStop(1, '#e8a828');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // polaroids
+  const worlds = [
+    {c: '#9966cc', label: 'CLOUD BAKER'},
+    {c: '#6644aa', label: 'INKBLOT'},
+    {c: '#2a5a2a', label: 'WOLF PACK'},
+    {c: '#aa2200', label: 'DRAGONS'},
+    {c: '#e8a828', label: 'STUDIO'},
+  ];
+  worlds.forEach((world, i) => {
+    const pw = w / 5.5;
+    const px = w*0.05 + i*(pw+10);
+    const py = h*0.2;
+    const ph = h*0.7;
+    ctx.save();
+    ctx.translate(px + pw/2, py + ph/2);
+    ctx.rotate((i - 2) * 0.04);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(-pw/2, -ph/2, pw, ph);
+    ctx.fillStyle = world.c;
+    ctx.fillRect(-pw/2 + 6, -ph/2 + 6, pw - 12, ph - 30);
+    ctx.fillStyle = '#1a1528';
+    ctx.font = 'bold 10px "Playfair Display", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(world.label, 0, ph/2 - 8);
+    ctx.restore();
+  });
+}
+
+/* ============ BACK COVER ============ */
+function drawBack() {
+  const s = setup('back-canvas');
+  if (!s) return;
+  const { ctx, w, h } = s;
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1a1040');
+  g.addColorStop(1, '#4a2a7a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // stars
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.3 + (i%5)*0.12})`;
+    ctx.beginPath();
+    ctx.arc((i*91)%w, (i*43)%(h*0.7), (i%3===0)?1.5:0.8, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // moon
+  ctx.fillStyle = '#fff4c0';
+  ctx.beginPath();
+  ctx.arc(w*0.88, h*0.22, 18, 0, Math.PI*2);
+  ctx.fill();
+  // ground clouds
+  ctx.fillStyle = 'rgba(200,160,232,0.7)';
+  ctx.beginPath();
+  ctx.ellipse(w*0.5, h*0.9, w*0.6, 30, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Characters relaxed
+  drawCirraFigure(ctx, w*0.5, h*0.75, 0.8);
+  // Inkblot on left
+  drawInkblotFigure(ctx, w*0.25, h*0.75, 0.7);
+  // Splatter next to inkblot (pink version)
+  ctx.save();
+  ctx.translate(w*0.36, h*0.78);
+  ctx.scale(0.6, 0.6);
+  ctx.fillStyle = '#cc4488';
+  ctx.beginPath();
+  ctx.arc(0, 0, 24, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-6, -3, 4, 0, Math.PI*2);
+  ctx.arc(6, -3, 4, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#1a1528';
+  ctx.beginPath();
+  ctx.arc(-6, -3, 2, 0, Math.PI*2);
+  ctx.arc(6, -3, 2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  // Both pretending not to notice — look opposite directions shown above
+
+  // Fang lower right
+  drawFangFigure(ctx, w*0.78, h*0.8, 0.7);
+  // Cumulus asleep on Fang
+  ctx.fillStyle = '#fafaf8';
+  ctx.beginPath();
+  ctx.arc(w*0.78, h*0.72, 10, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#1a1528';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(w*0.776, h*0.72, 1, 0, Math.PI*2);
+  ctx.arc(w*0.785, h*0.72, 1, 0, Math.PI*2);
+  ctx.stroke();
+  // Z
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('z', w*0.79, h*0.65);
+  ctx.fillText('Z', w*0.805, h*0.6);
+
+  // Storm upper right, still on fire
+  drawStormFigure(ctx, w*0.9, h*0.5, 0.55);
+}
+
+/* ============ FAN CONTENT LOADER ============ */
+function loadFanContent() {
+  let recipes = [];
+  let dragons = [];
+  let orders = [];
+  try { recipes = JSON.parse(localStorage.getItem('noraSubmittedRecipes') || '[]'); } catch(e) {}
+  try { dragons = JSON.parse(localStorage.getItem('noraDragonWall') || '[]'); } catch(e) {}
+  try { orders = JSON.parse(localStorage.getItem('noraWeatherOrders') || '[]'); } catch(e) {}
+
+  const recipesGrid = document.getElementById('recipes-grid');
+  const dragonsGrid = document.getElementById('dragons-grid');
+  const ordersGrid = document.getElementById('orders-grid');
+
+  // Recipes
+  const placeholderRecipes = [
+    { name: 'Midnight Rainbow', ingredients: 'Moon Dust + Rain Crystals + Glitter Frost' },
+    { name: 'Summer Eternal', ingredients: 'Sunshine Drops ×3 + Petal Powder' },
+    { name: 'The STORM Special', ingredients: 'Thunder Powder ×5 + everything else' },
+  ];
+  const useRecipes = recipes.length > 0 ? recipes.slice(-6).reverse() : placeholderRecipes;
+  recipesGrid.innerHTML = useRecipes.map(r => {
+    const name = r.name || r.title || 'Untitled Recipe';
+    const ing = r.ingredients || (Array.isArray(r.items) ? r.items.join(', ') : (r.description || ''));
+    return `<div class="fan-card"><div class="t">☁️ ${escape(name)}</div><div class="i">${escape(ing)}</div></div>`;
+  }).join('');
+
+  // Dragons
+  const placeholderDragons = [
+    { name: 'Starwhisper', type: 'Cosmic', habitat: 'Sky' },
+    { name: 'Emberthorn', type: 'Fire', habitat: 'Volcano' },
+    { name: 'Glaciel', type: 'Ice', habitat: 'Tundra' },
+  ];
+  const useDragons = dragons.length > 0 ? dragons.slice(-6).reverse() : placeholderDragons;
+  dragonsGrid.innerHTML = useDragons.map(d => {
+    const name = d.name || 'Unnamed Dragon';
+    const type = d.type || d.element || 'Mystery';
+    const hab = d.habitat || d.home || '';
+    return `<div class="fan-card"><div class="t">🐉 ${escape(name)}</div><div class="i">${escape(type)}${hab ? ' ✦ ' + escape(hab) : ''}</div></div>`;
+  }).join('');
+
+  // Orders
+  const placeholderOrders = [
+    { customer: 'Mila Rainshadow', order: 'One gentle spring mist' },
+    { customer: 'Finn Cloudsworth', order: 'A dramatic thunderstorm' },
+    { customer: 'Lyra Sunfield', order: 'Rainbow after light rain' },
+  ];
+  const useOrders = orders.length > 0 ? orders.slice(-6).reverse() : placeholderOrders;
+  ordersGrid.innerHTML = useOrders.map(o => {
+    const cust = o.customer || o.name || 'A customer';
+    const ord = o.order || o.recipe || o.description || '';
+    return `<div class="ticket"><strong>${escape(cust)}</strong><br><span class="i">${escape(ord)}</span></div>`;
+  }).join('');
+}
+
+function escape(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ INIT ============ */
+function drawAll() {
+  drawCover();
+  drawDesk();
+  drawPortrait();
+  drawKitchen();
+  drawCirraCard();
+  drawInkblotPortrait();
+  drawStormPortrait();
+  drawFangPortrait();
+  drawStep1(); drawStep2(); drawStep3(); drawStep4(); drawStep5();
+  drawGallery();
+  drawBack();
+  loadFanContent();
+}
+
+// Delay a tick so layout settles
+requestAnimationFrame(() => requestAnimationFrame(drawAll));
+window.addEventListener('resize', () => {
+  clearTimeout(window._r);
+  window._r = setTimeout(drawAll, 200);
+});
+</script>
+</body>
+</html>

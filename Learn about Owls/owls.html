@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Owl Observer 🦉</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060e08;
+    --bg-green: #0a1a12;
+    --bg-blue: #0a1220;
+    --gold: #ffcc22;
+    --mint: #88ffcc;
+    --orange: #ff9944;
+    --warm-white: #fff4e0;
+    --soft-text: #d8e8d8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--soft-text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  /* Background glow patches */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 20% 10%, rgba(255, 204, 34, 0.05), transparent),
+      radial-gradient(ellipse 500px 300px at 80% 60%, rgba(136, 255, 204, 0.04), transparent),
+      radial-gradient(ellipse 700px 500px at 50% 90%, rgba(255, 153, 68, 0.04), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(6, 14, 8, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 204, 34, 0.2);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  nav a {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    color: var(--gold);
+    text-decoration: none;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  nav a:hover { color: var(--mint); text-shadow: 0 0 10px var(--mint); }
+
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  section.alt-green { background: linear-gradient(180deg, transparent, rgba(10, 26, 18, 0.6), transparent); max-width: 100%; }
+  section.alt-blue  { background: linear-gradient(180deg, transparent, rgba(10, 18, 32, 0.6), transparent); max-width: 100%; }
+  section.alt-green > .inner, section.alt-blue > .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  h1.hero-title {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--gold);
+    font-size: clamp(1.4rem, 4vw, 2.8rem);
+    text-align: center;
+    margin: 30px 0 14px;
+    text-shadow: 0 0 20px rgba(255, 204, 34, 0.4), 0 0 40px rgba(255, 204, 34, 0.2);
+    line-height: 1.4;
+  }
+  h2.section-title {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--gold);
+    font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+    text-align: center;
+    margin-bottom: 14px;
+    text-shadow: 0 0 15px rgba(255, 204, 34, 0.4);
+    line-height: 1.5;
+  }
+  .subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.7rem;
+    color: var(--mint);
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 40px 20px 60px;
+  }
+  .hero-canvas-wrap {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(255, 204, 34, 0.15), 0 0 120px rgba(136, 255, 204, 0.08);
+    border: 2px solid rgba(255, 204, 34, 0.25);
+  }
+  #heroCanvas { display: block; width: 100%; height: auto; }
+  .hero-text {
+    max-width: 640px;
+    margin: 30px auto 0;
+  }
+  .hero-text p {
+    color: var(--warm-white);
+    font-size: 1.15rem;
+    margin: 16px auto;
+    white-space: pre-line;
+  }
+  .scroll-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 14px 28px;
+    background: rgba(255, 204, 34, 0.1);
+    border: 2px solid var(--gold);
+    border-radius: 30px;
+    color: var(--gold);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .scroll-btn:hover {
+    background: var(--gold);
+    color: var(--bg);
+    box-shadow: 0 0 30px var(--gold);
+    transform: translateY(-2px);
+  }
+
+  /* OWL CARDS */
+  .owl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .owl-card {
+    background: linear-gradient(160deg, rgba(10, 26, 18, 0.8), rgba(10, 18, 32, 0.6));
+    border: 1px solid rgba(255, 204, 34, 0.2);
+    border-radius: 18px;
+    padding: 22px;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+  .owl-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 10px 40px rgba(255, 204, 34, 0.2);
+  }
+  .owl-card .canvas-wrap {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .owl-card canvas {
+    border-radius: 12px;
+    background: radial-gradient(circle, rgba(255, 204, 34, 0.08), transparent 70%);
+  }
+  .owl-card h3 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.8rem;
+    color: var(--gold);
+    text-align: center;
+    margin: 8px 0;
+    line-height: 1.4;
+  }
+  .owl-common {
+    text-align: center;
+    color: var(--warm-white);
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .size-dots {
+    text-align: center;
+    margin: 8px 0;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+  }
+  .size-dots .filled { color: var(--orange); }
+  .size-dots .empty { color: rgba(255, 255, 255, 0.2); }
+  .quick-facts {
+    list-style: none;
+    margin: 14px 0;
+  }
+  .quick-facts li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+    font-size: 0.95rem;
+  }
+  .quick-facts li::before {
+    content: '✦';
+    position: absolute;
+    left: 4px;
+    color: var(--mint);
+  }
+  .learn-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .learn-btn:hover { background: rgba(255, 204, 34, 0.15); }
+  .expanded {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .expanded.open { max-height: 2000px; }
+  .expanded p {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(6, 14, 8, 0.6);
+    border-left: 3px solid var(--mint);
+    border-radius: 6px;
+    white-space: pre-line;
+    color: var(--warm-white);
+    font-size: 1rem;
+  }
+
+  /* FACTS GRID */
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+  }
+  .fact-card {
+    background: linear-gradient(140deg, rgba(255, 204, 34, 0.08), rgba(136, 255, 204, 0.04));
+    border: 1px solid rgba(255, 204, 34, 0.25);
+    border-radius: 16px;
+    padding: 22px;
+    transition: transform 0.3s;
+  }
+  .fact-card:hover { transform: scale(1.03); }
+  .fact-card .icon {
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .fact-card h4 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .fact-card p {
+    font-size: 1rem;
+    color: var(--warm-white);
+  }
+  .category {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 10px;
+    background: rgba(136, 255, 204, 0.15);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: var(--mint);
+  }
+
+  /* HUNT */
+  .hunt-canvas-wrap {
+    text-align: center;
+    margin: 30px 0;
+  }
+  #huntCanvas {
+    max-width: 100%;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 204, 34, 0.3);
+    background: #050a08;
+    box-shadow: 0 0 50px rgba(136, 255, 204, 0.1);
+  }
+  .hunt-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .hunt-fact {
+    background: rgba(10, 18, 32, 0.7);
+    padding: 18px;
+    border-radius: 12px;
+    border-top: 3px solid var(--orange);
+  }
+  .hunt-fact h5 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.65rem;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+
+  /* SOUNDS */
+  .sounds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+  }
+  .sound-card {
+    background: linear-gradient(160deg, rgba(10, 18, 32, 0.85), rgba(10, 26, 18, 0.6));
+    border: 1px solid rgba(136, 255, 204, 0.25);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+  }
+  .sound-card canvas { margin: 0 auto 10px; display: block; }
+  .sound-name {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--gold);
+    font-size: 0.7rem;
+    margin: 6px 0;
+  }
+  .phonetic {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    color: var(--mint);
+    margin: 10px 0;
+    text-shadow: 0 0 12px rgba(136, 255, 204, 0.4);
+  }
+  .sound-desc {
+    font-size: 0.95rem;
+    color: var(--warm-white);
+    margin: 10px 0;
+  }
+  .play-btn {
+    margin-top: 8px;
+    padding: 12px 22px;
+    background: var(--gold);
+    border: none;
+    border-radius: 24px;
+    color: var(--bg);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .play-btn:hover {
+    background: var(--mint);
+    box-shadow: 0 0 20px var(--mint);
+  }
+
+  /* QUIZ */
+  .quiz-box {
+    max-width: 720px;
+    margin: 30px auto 0;
+    background: linear-gradient(160deg, rgba(10, 26, 18, 0.9), rgba(10, 18, 32, 0.8));
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: 0 0 50px rgba(255, 204, 34, 0.15);
+  }
+  .progress-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--mint));
+    width: 0%;
+    transition: width 0.4s;
+  }
+  .q-num {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--mint);
+    font-size: 0.7rem;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 1.3rem;
+    color: var(--warm-white);
+    margin-bottom: 24px;
+    min-height: 60px;
+  }
+  .q-options {
+    display: grid;
+    gap: 12px;
+  }
+  .q-option {
+    padding: 14px 18px;
+    background: rgba(6, 14, 8, 0.6);
+    border: 2px solid rgba(255, 204, 34, 0.3);
+    border-radius: 12px;
+    color: var(--warm-white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .q-option:hover:not(:disabled) {
+    background: rgba(255, 204, 34, 0.15);
+    border-color: var(--gold);
+    transform: translateX(4px);
+  }
+  .q-option.correct {
+    background: rgba(136, 255, 204, 0.25);
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .q-option.wrong {
+    background: rgba(255, 80, 80, 0.25);
+    border-color: #ff5050;
+    color: #ffaaaa;
+  }
+  .q-fact {
+    margin-top: 18px;
+    padding: 16px;
+    background: rgba(255, 204, 34, 0.1);
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    color: var(--warm-white);
+    font-style: italic;
+    display: none;
+  }
+  .q-fact.show { display: block; animation: fadeIn 0.5s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .next-btn {
+    margin-top: 18px;
+    padding: 14px 30px;
+    background: var(--gold);
+    border: none;
+    border-radius: 24px;
+    color: var(--bg);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: inline-block; }
+  .quiz-final {
+    text-align: center;
+    display: none;
+  }
+  .quiz-final h3 {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--gold);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin: 20px 0;
+  }
+  .quiz-final p {
+    font-size: 1.4rem;
+    color: var(--mint);
+    margin: 16px 0;
+  }
+
+  /* OWL OF DAY */
+  .otd {
+    max-width: 700px;
+    margin: 30px auto 0;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 204, 34, 0.08), rgba(136, 255, 204, 0.05));
+    border: 2px solid rgba(255, 204, 34, 0.3);
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: 0 0 60px rgba(255, 204, 34, 0.1);
+  }
+  .otd canvas { display: block; margin: 10px auto 18px; border-radius: 14px; }
+  .otd .today {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.2rem;
+    color: var(--gold);
+    margin: 14px 0;
+  }
+  .otd p { color: var(--warm-white); margin: 14px 0; text-align: left; }
+  .didyouknow {
+    margin-top: 24px;
+    padding: 20px;
+    background: rgba(136, 255, 204, 0.1);
+    border: 1px solid var(--mint);
+    border-radius: 12px;
+  }
+  .didyouknow strong {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: var(--mint);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid rgba(255, 204, 34, 0.2);
+    margin-top: 40px;
+    background: rgba(6, 14, 8, 0.8);
+    position: relative;
+    z-index: 1;
+  }
+  footer h3 {
+    font-family: 'Press Start 2P', monospace;
+    color: var(--gold);
+    font-size: 1rem;
+    margin-bottom: 18px;
+  }
+  footer .quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    color: var(--mint);
+    margin: 14px auto;
+    max-width: 500px;
+  }
+  footer .small {
+    font-size: 0.9rem;
+    color: var(--warm-white);
+    margin: 8px 0;
+    opacity: 0.85;
+  }
+  footer .made {
+    margin-top: 20px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+
+  /* ===== REAL OWL PHOTOS ===== */
+  .owl-photo-container {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0a1a0a;
+    aspect-ratio: 4/3;
+  }
+  .owl-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.4s ease;
+    filter: brightness(1.05) saturate(1.1);
+  }
+  .owl-photo-container:hover .owl-photo { transform: scale(1.06); }
+  .owl-photo-credit {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 4px 8px;
+    background: rgba(0,0,0,0.5);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.5);
+    text-align: right;
+    z-index: 2;
+  }
+  .owl-photo-fallback {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: linear-gradient(135deg, #0a1a0a, #1a3a1a);
+  }
+  .owl-photo-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .owl-photo-container.loading {
+    background: linear-gradient(90deg, #0a1a0a 0%, #1a3a1a 50%, #0a1a0a 100%);
+    background-size: 200% 100%;
+    animation: imageShimmer 1.5s ease infinite;
+  }
+  @keyframes imageShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  /* Owl card photo size override (top of card) */
+  .owl-card .owl-photo-container {
+    height: 200px;
+    aspect-ratio: unset;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  /* Sound card smaller photo */
+  .sound-card .owl-photo-container {
+    width: 120px;
+    height: 100px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    aspect-ratio: unset;
+  }
+  /* Owl of the day large photo */
+  .owl-day-photo-container {
+    width: 280px;
+    max-width: 100%;
+    height: 320px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 0 auto 24px;
+    border: 3px solid rgba(255,204,34,0.4);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,204,34,0.15);
+    position: relative;
+  }
+  .owl-day-photo-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    filter: brightness(1.05) saturate(1.15);
+  }
+  /* ===== GALLERY ===== */
+  .owl-gallery-section {
+    padding: 60px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .owl-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 200px;
+    gap: 12px;
+    margin: 30px 0 12px;
+  }
+  .gallery-item {
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: #0a1a0a;
+    cursor: pointer;
+  }
+  .gallery-item-large { grid-row: span 2; }
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease, filter 0.3s ease;
+    filter: brightness(0.9) saturate(1.1);
+  }
+  .gallery-item:hover img {
+    transform: scale(1.08);
+    filter: brightness(1.05) saturate(1.2);
+  }
+  .gallery-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 8px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.75));
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.85);
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .gallery-item:hover .gallery-caption { transform: translateY(0); }
+  .gallery-credit-note {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    font-style: italic;
+  }
+  @media (max-width: 600px) {
+    h1.hero-title { font-size: 1.3rem; }
+    .phonetic { font-size: 1.6rem; }
+    nav a { font-size: 0.5rem; }
+    .quiz-box, .otd { padding: 22px; }
+    .owl-gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 160px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="#hero">🦉 HOME</a>
+  <a href="#meet">MEET OWLS</a>
+  <a href="#gallery">GALLERY</a>
+  <a href="#facts">FACTS</a>
+  <a href="#hunt">HUNT</a>
+  <a href="#sounds">SOUNDS</a>
+  <a href="#quiz">QUIZ</a>
+  <a href="#otd">OWL OF DAY</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero" class="hero">
+  <div class="hero-canvas-wrap">
+    <canvas id="heroCanvas" width="700" height="320"></canvas>
+  </div>
+  <h1 class="hero-title">THE OWL OBSERVER</h1>
+  <p class="subtitle">Everything wonderful about the world's most magical birds</p>
+  <div class="hero-text">
+    <p>Owls are one of the most extraordinary creatures on Earth. They can turn their heads almost all the way around. They fly in complete silence. They can see in almost total darkness.
+
+And they have been watching us for a very long time.
+
+Welcome to The Owl Observer — your complete guide to the world of owls. 🦉</p>
+    <a href="#meet" class="scroll-btn">Meet the Owls ▼</a>
+  </div>
+</section>
+
+<!-- Meet the Owls -->
+<section id="meet" class="alt-green">
+  <div class="inner">
+    <h2 class="section-title">MEET THE OWLS</h2>
+    <p class="subtitle">Eight amazing species from around the world</p>
+    <div class="owl-grid" id="owlGrid"></div>
+  </div>
+</section>
+
+<!-- Owl Gallery -->
+<section class="owl-gallery-section" id="gallery">
+  <h2 class="section-title">OWL GALLERY 📸</h2>
+  <p class="subtitle">Real owls in the wild</p>
+  <div class="owl-gallery-grid" id="owl-gallery-grid"></div>
+  <p class="gallery-credit-note">All photos from Wikimedia Commons — freely available educational images</p>
+</section>
+
+<!-- Amazing Facts -->
+<section id="facts">
+  <h2 class="section-title">THINGS THAT WILL AMAZE YOU</h2>
+  <p class="subtitle">Discoveries that feel like magic</p>
+  <div class="facts-grid" id="factsGrid"></div>
+</section>
+
+<!-- How Owls Hunt -->
+<section id="hunt" class="alt-blue">
+  <div class="inner">
+    <h2 class="section-title">THE PERFECT HUNT</h2>
+    <p class="subtitle">Watch the silent hunter at work</p>
+    <div class="hunt-canvas-wrap">
+      <canvas id="huntCanvas" width="600" height="200"></canvas>
+    </div>
+    <div class="hunt-facts">
+      <div class="hunt-fact"><h5>🎯 TARGETING</h5><p>An owl can hear a mouse squeak from 75 metres away — that is about the length of a swimming pool.</p></div>
+      <div class="hunt-fact"><h5>🤫 SILENCE</h5><p>An owl's flight feathers create no turbulence whatsoever. The mouse hears nothing until it is too late.</p></div>
+      <div class="hunt-fact"><h5>⚡ SPEED</h5><p>A hunting owl can go from perfectly still to full dive in less than a second.</p></div>
+      <div class="hunt-fact"><h5>💪 GRIP</h5><p>Owl talons are designed to grip and not let go. The more prey struggles, the tighter the grip becomes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Owl Sounds -->
+<section id="sounds">
+  <h2 class="section-title">WHAT OWLS SOUND LIKE</h2>
+  <p class="subtitle">Every owl sounds completely different — listen and learn</p>
+  <div class="sounds-grid" id="soundsGrid"></div>
+</section>
+
+<!-- Quiz -->
+<section id="quiz" class="alt-green">
+  <div class="inner">
+    <h2 class="section-title">TEST YOUR OWL KNOWLEDGE</h2>
+    <p class="subtitle">Ten questions to discover how much you know</p>
+    <div class="quiz-box" id="quizBox">
+      <div id="quizActive">
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        <div class="q-num" id="qNum">QUESTION 1 / 10</div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-options" id="qOptions"></div>
+        <div class="q-fact" id="qFact"></div>
+        <button class="next-btn" id="nextBtn">NEXT ▶</button>
+      </div>
+      <div class="quiz-final" id="quizFinal">
+        <h3 id="finalMsg"></h3>
+        <p id="finalScore"></p>
+        <button class="next-btn show" id="retakeBtn">RETAKE QUIZ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Owl of the Day -->
+<section id="otd">
+  <h2 class="section-title">OWL OF THE DAY</h2>
+  <p class="subtitle">A different magical owl every day</p>
+  <div class="otd" id="otdBox"></div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <h3>🦉 THE OWL OBSERVER</h3>
+  <p class="quote">"The world's most magical birds deserve the world's best website about them."</p>
+  <p class="small">All owl facts are real and accurate.</p>
+  <p class="small">All illustrations made with love.</p>
+  <p class="made">Made with 🦉 and wonder by Nora</p>
+</footer>
+
+<script>
+/* ============== OWL DATA ============== */
+const owls = [
+  {
+    key: 'barn', name: 'BARN OWL', emoji: '🦉',
+    common: 'Tyto alba', size: 3,
+    facts: [
+      'Heart-shaped white face',
+      'Can locate prey in total darkness using sound alone',
+      'Makes no sound at all when flying'
+    ],
+    expanded: `The barn owl is one of the most widespread birds on Earth — found on every continent except Antarctica.
+
+That beautiful heart-shaped face is not just pretty — it works like a satellite dish, collecting sound and directing it toward the owl's ears. Each ear is at a slightly different height, which allows the owl to pinpoint exactly where a sound is coming from in three dimensions.
+
+A barn owl can catch a mouse hiding under 30cm of snow just by listening to its heartbeat.
+
+They are also completely silent in flight. The edges of their feathers have a special comb-like structure that breaks up the air flow and removes almost all turbulence sound. They are nature's most perfect silent flier.`,
+    colors: { body: '#e8d8b8', face: '#fff8e8', accent: '#9a7a55', eye: '#1a1a1a' }
+  },
+  {
+    key: 'snowy', name: 'SNOWY OWL', emoji: '❄️',
+    common: 'Bubo scandiacus', size: 5,
+    facts: [
+      'Lives in the Arctic tundra',
+      'Males become whiter as they age',
+      'Can eat up to 1,600 lemmings a year'
+    ],
+    expanded: `The snowy owl is one of the largest owls in the world and one of the most striking birds on Earth.
+
+Unlike most owls, snowy owls are active during the day — because in the Arctic summer, the sun never sets. They have adapted to hunt in full daylight, which makes them unique among owls.
+
+Their thick white feathers are not just for warmth — they provide perfect camouflage against Arctic snow. A snowy owl sitting still in a snowfield is almost completely invisible.
+
+Males get whiter as they get older. The whitest males are the oldest — and most experienced hunters.`,
+    colors: { body: '#fdfdfd', face: '#ffffff', accent: '#3a3a3a', eye: '#ffcc22' }
+  },
+  {
+    key: 'horned', name: 'GREAT HORNED OWL', emoji: '🦅',
+    common: 'Bubo virginianus', size: 5,
+    facts: [
+      'The most widespread owl in the Americas',
+      'Can rotate its head 270 degrees',
+      'Has the strongest grip of any North American bird'
+    ],
+    expanded: `The great horned owl is often called the tiger of the sky — and for good reason. It is one of the most powerful predators in North America.
+
+Its talons can exert 300 pounds of pressure per square inch — stronger than the bite of a large dog. Once a great horned owl grips something, almost nothing can make it let go.
+
+Those ear tufts are not actually ears — they are just feathers that help with camouflage and communication. The owl's actual ears are hidden under feathers on the sides of its head, set at different heights for perfect sound location.
+
+Great horned owls are one of the few predators that will hunt skunks regularly. Owls have almost no sense of smell.`,
+    colors: { body: '#7a5a3a', face: '#c8a070', accent: '#3a2818', eye: '#ff9944' },
+    tufts: true
+  },
+  {
+    key: 'little', name: 'LITTLE OWL', emoji: '🐥',
+    common: 'Athene noctua', size: 1,
+    facts: [
+      'Only about 20cm tall — smaller than a can of soup',
+      'Has been associated with wisdom since ancient Greece',
+      'Bobs its head up and down when curious'
+    ],
+    expanded: `The little owl is tiny but fierce. Despite being smaller than most people's hands, little owls are confident and bold — they will stand their ground against much larger birds.
+
+They are one of the owls most closely associated with human civilization, often living in old farm buildings, orchards, and gardens. In ancient Greece, the little owl was the symbol of Athena, goddess of wisdom — which is why we still think of owls as wise.
+
+The adorable head-bobbing you see in owls is not showing off — it helps them judge distance and depth. Because owl eyes cannot move in their sockets, owls must move their whole head to look around. The bobbing gives them multiple angles on the same object to help them understand exactly where it is.`,
+    colors: { body: '#8a6a4a', face: '#d8b888', accent: '#fff8e8', eye: '#ffcc22' }
+  },
+  {
+    key: 'tawny', name: 'TAWNY OWL', emoji: '🌙',
+    common: 'Strix aluco', size: 3,
+    facts: [
+      'Makes the classic "twit twoo" sound',
+      'Strictly nocturnal — almost never seen in daylight',
+      'Has been in Britain for 10,000 years'
+    ],
+    expanded: `The tawny owl is the most familiar owl in Britain and one of the most recognised bird calls in the world.
+
+The classic 'twit twoo' is actually two owls talking to each other — the 'twit' or 'ke-wick' sound is made by one owl, and the long 'hooo' is the reply from another. When you hear the full call you are eavesdropping on a conversation.
+
+Tawny owls are fiercely territorial and will defend their nesting sites aggressively — even against humans. The naturalist Eric Hosking lost his left eye to a protective tawny owl in 1937. He still became one of the most famous wildlife photographers in history.
+
+They are so strictly nocturnal that seeing one in daylight usually means something has disturbed it from its roost.`,
+    colors: { body: '#6a4520', face: '#a87850', accent: '#2a1808', eye: '#1a1a1a' }
+  },
+  {
+    key: 'elf', name: 'ELF OWL', emoji: '🌵',
+    common: 'Micrathene whitneyi', size: 1,
+    facts: [
+      "The world's smallest owl — lighter than a golf ball",
+      'Lives in cacti in the American desert',
+      'Plays dead when caught by predators'
+    ],
+    expanded: `The elf owl is extraordinary — it is the smallest owl in the world, weighing only about 40 grams. That is lighter than a golf ball.
+
+Despite its tiny size, the elf owl is a skilled hunter. It catches scorpions by biting off the stinger first — a behavior that suggests surprising intelligence for such a small creature.
+
+Elf owls nest inside holes carved into cacti by woodpeckers — a perfect desert home that stays cool during hot days and warm during cold desert nights.
+
+When threatened and unable to escape, the elf owl will go completely limp and play dead — a behavior called thanatosis that tricks predators into thinking it is no longer worth eating.`,
+    colors: { body: '#9a7a5a', face: '#d8c098', accent: '#5a4028', eye: '#ffcc22' }
+  },
+  {
+    key: 'spectacled', name: 'SPECTACLED OWL', emoji: '👓',
+    common: 'Pulsatrix perspicillata', size: 4,
+    facts: [
+      'Named for the white markings around its eyes',
+      'One of the largest tropical owls',
+      'Young birds are white with a dark face — the opposite of adults'
+    ],
+    expanded: `The spectacled owl is one of the most visually striking owls in the world. Those bold white markings around the eyes look exactly like a pair of spectacles — which is how it got its name.
+
+What makes spectacled owls even more remarkable is what they look like as chicks. Young spectacled owls are almost entirely white with a dark face — the complete opposite of their parents. As they grow up, the colors slowly reverse until they develop the striking adult pattern.
+
+They live in the rainforests of Central and South America and are powerful hunters — they are large enough to catch bats, mice, and large insects, and they have been known to catch crabs and small sloths.`,
+    colors: { body: '#3a2818', face: '#3a2818', accent: '#fff8e8', eye: '#ffe888' },
+    spectacles: true
+  },
+  {
+    key: 'burrow', name: 'BURROWING OWL', emoji: '🏠',
+    common: 'Athene cunicularia', size: 2,
+    facts: [
+      'Lives underground in burrows',
+      'Active during the day — unlike most owls',
+      'Mimics rattlesnake sounds to scare predators'
+    ],
+    expanded: `The burrowing owl breaks all the rules. Most owls: live in trees, hunt at night, avoid people. The burrowing owl: lives underground, hunts during the day, and has been known to make its home in golf courses, airports, and city parks.
+
+Their most remarkable defense mechanism is extraordinary: when a predator reaches into their burrow, burrowing owls produce a hissing sound that closely mimics the warning sound of a rattlesnake. Many predators immediately back away.
+
+They have unusually long legs for an owl — which helps them run across open ground and see over tall grass while standing at the entrance to their burrow.
+
+They often decorate the entrance to their burrow with bits of dung, which attracts dung beetles — a favorite food. Burrowing owls effectively set traps.`,
+    colors: { body: '#8a6840', face: '#c8a070', accent: '#fff8e8', eye: '#ffcc22' },
+    longLegs: true
+  }
+];
+
+/* ============== REAL OWL PHOTOS ============== */
+const owlImages = {
+  barn_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Tyto_alba_close_up.jpg/400px-Tyto_alba_close_up.jpg',
+  snowy_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Snowy_Owl_-_Bubo_scandiacus.jpg/400px-Snowy_Owl_-_Bubo_scandiacus.jpg',
+  great_horned_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Bubo_virginianus_06.jpg/400px-Bubo_virginianus_06.jpg',
+  little_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Athene_noctua_-_A_pequena_coruja.jpg/400px-Athene_noctua_-_A_pequena_coruja.jpg',
+  tawny_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Strix_aluco_Wildlife_Photographer.jpg/400px-Strix_aluco_Wildlife_Photographer.jpg',
+  elf_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Micrathene_whitneyi_SCZ.jpg/400px-Micrathene_whitneyi_SCZ.jpg',
+  spectacled_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Pulsatrix_perspicillata_-Belize_Zoo-8.jpg/400px-Pulsatrix_perspicillata_-Belize_Zoo-8.jpg',
+  burrowing_owl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Burrowing_Owl_-_Athene_cunicularia.jpg/400px-Burrowing_Owl_-_Athene_cunicularia.jpg',
+};
+const owlKeyToImage = {
+  barn: 'barn_owl',
+  snowy: 'snowy_owl',
+  horned: 'great_horned_owl',
+  little: 'little_owl',
+  tawny: 'tawny_owl',
+  elf: 'elf_owl',
+  spectacled: 'spectacled_owl',
+  burrow: 'burrowing_owl',
+};
+function owlPhotoHTML(owlKey, alt) {
+  const url = owlImages[owlKeyToImage[owlKey]];
+  return `<div class="owl-photo-container loading">
+    <img src="${url}" alt="${alt}" class="owl-photo" loading="lazy"
+         onload="this.parentElement.classList.remove('loading')"
+         onerror="this.parentElement.classList.remove('loading');this.parentElement.innerHTML='<div class=&quot;owl-photo-fallback&quot;>🦉</div>'">
+    <div class="owl-photo-credit">Photo: Wikimedia Commons</div>
+  </div>`;
+}
+
+/* ============== DRAW OWL ============== */
+function drawOwl(ctx, w, h, owl, opts = {}) {
+  const cx = w / 2;
+  const scale = opts.scale || 1;
+
+  // Soft glow background
+  const glow = ctx.createRadialGradient(cx, h * 0.5, 10, cx, h * 0.5, w * 0.6);
+  glow.addColorStop(0, 'rgba(255, 204, 34, 0.12)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  const cy = h * 0.55;
+  const bodyW = w * 0.42 * scale;
+  const bodyH = h * 0.4 * scale;
+
+  // Body
+  ctx.save();
+  const bodyGrad = ctx.createRadialGradient(cx - bodyW * 0.2, cy, 0, cx, cy, bodyW * 1.6);
+  bodyGrad.addColorStop(0, owl.colors.body);
+  bodyGrad.addColorStop(1, shade(owl.colors.body, -30));
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + bodyH * 0.2, bodyW, bodyH, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Feather speckles on body
+  ctx.fillStyle = shade(owl.colors.accent, 0) + 'aa';
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * bodyW * 0.85;
+    const sx = cx + Math.cos(a) * r;
+    const sy = cy + bodyH * 0.2 + Math.sin(a) * r * 0.7;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 1.5 + Math.random() * 1.5, 0.8, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Wings hint
+  ctx.fillStyle = shade(owl.colors.body, -20);
+  ctx.beginPath();
+  ctx.ellipse(cx - bodyW * 0.7, cy + bodyH * 0.25, bodyW * 0.35, bodyH * 0.65, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + bodyW * 0.7, cy + bodyH * 0.25, bodyW * 0.35, bodyH * 0.65, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head
+  const headR = w * 0.28 * scale;
+  const headY = cy - bodyH * 0.55;
+
+  // Ear tufts (Great Horned)
+  if (owl.tufts) {
+    ctx.fillStyle = shade(owl.colors.body, -40);
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.7, headY - headR * 0.3);
+    ctx.lineTo(cx - headR * 0.95, headY - headR * 1.3);
+    ctx.lineTo(cx - headR * 0.45, headY - headR * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx + headR * 0.7, headY - headR * 0.3);
+    ctx.lineTo(cx + headR * 0.95, headY - headR * 1.3);
+    ctx.lineTo(cx + headR * 0.45, headY - headR * 0.6);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Head circle
+  const headGrad = ctx.createRadialGradient(cx - headR * 0.2, headY - headR * 0.2, 0, cx, headY, headR * 1.4);
+  headGrad.addColorStop(0, shade(owl.colors.body, 10));
+  headGrad.addColorStop(1, shade(owl.colors.body, -25));
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Face disc
+  ctx.fillStyle = owl.colors.face;
+  if (owl.key === 'barn') {
+    // Heart-shaped face
+    ctx.beginPath();
+    ctx.moveTo(cx, headY + headR * 0.7);
+    ctx.bezierCurveTo(cx - headR * 1.1, headY + headR * 0.3, cx - headR * 0.9, headY - headR * 0.7, cx - headR * 0.3, headY - headR * 0.4);
+    ctx.bezierCurveTo(cx - headR * 0.1, headY - headR * 0.55, cx + headR * 0.1, headY - headR * 0.55, cx + headR * 0.3, headY - headR * 0.4);
+    ctx.bezierCurveTo(cx + headR * 0.9, headY - headR * 0.7, cx + headR * 1.1, headY + headR * 0.3, cx, headY + headR * 0.7);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(cx, headY + headR * 0.05, headR * 0.85, headR * 0.78, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Eyes - HUGE
+  const eyeR = headR * 0.35;
+  const eyeY = headY - headR * 0.05;
+  const eyeOff = headR * 0.38;
+
+  // Eye whites/colored ring
+  ctx.fillStyle = '#fff8e8';
+  ctx.beginPath();
+  ctx.arc(cx - eyeOff, eyeY, eyeR, 0, Math.PI * 2);
+  ctx.arc(cx + eyeOff, eyeY, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Iris
+  ctx.fillStyle = owl.colors.eye;
+  ctx.beginPath();
+  ctx.arc(cx - eyeOff, eyeY, eyeR * 0.85, 0, Math.PI * 2);
+  ctx.arc(cx + eyeOff, eyeY, eyeR * 0.85, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pupils
+  ctx.fillStyle = '#0a0a0a';
+  ctx.beginPath();
+  ctx.arc(cx - eyeOff, eyeY, eyeR * 0.5, 0, Math.PI * 2);
+  ctx.arc(cx + eyeOff, eyeY, eyeR * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eye shine
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx - eyeOff + eyeR * 0.18, eyeY - eyeR * 0.18, eyeR * 0.18, 0, Math.PI * 2);
+  ctx.arc(cx + eyeOff + eyeR * 0.18, eyeY - eyeR * 0.18, eyeR * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Spectacles (Spectacled Owl)
+  if (owl.spectacles) {
+    ctx.strokeStyle = '#fff8e8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx - eyeOff, eyeY, eyeR * 1.25, 0, Math.PI * 2);
+    ctx.arc(cx + eyeOff, eyeY, eyeR * 1.25, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Beak
+  ctx.fillStyle = '#ffcc66';
+  ctx.beginPath();
+  ctx.moveTo(cx, eyeY + eyeR * 0.6);
+  ctx.lineTo(cx - eyeR * 0.25, eyeY + eyeR * 1.3);
+  ctx.lineTo(cx + eyeR * 0.25, eyeY + eyeR * 1.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = shade('#ffcc66', -40);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Long legs (Burrowing Owl)
+  if (owl.longLegs) {
+    ctx.strokeStyle = '#ffcc66';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, cy + bodyH * 0.6);
+    ctx.lineTo(cx - 6, h - 5);
+    ctx.moveTo(cx + 8, cy + bodyH * 0.6);
+    ctx.lineTo(cx + 6, h - 5);
+    ctx.stroke();
+  }
+}
+
+function shade(hex, percent) {
+  const num = parseInt(hex.slice(1), 16);
+  let r = (num >> 16) + percent;
+  let g = ((num >> 8) & 0x00FF) + percent;
+  let b = (num & 0x0000FF) + percent;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
+/* ============== HERO CANVAS ============== */
+const heroCanvas = document.getElementById('heroCanvas');
+const hctx = heroCanvas.getContext('2d');
+const stars = [];
+const fireflies = [];
+for (let i = 0; i < 80; i++) {
+  stars.push({ x: Math.random() * 700, y: Math.random() * 200, r: Math.random() * 1.2 + 0.3, p: Math.random() * Math.PI * 2 });
+}
+for (let i = 0; i < 25; i++) {
+  fireflies.push({ x: Math.random() * 700, y: 150 + Math.random() * 150, p: Math.random() * Math.PI * 2, sp: 0.005 + Math.random() * 0.01 });
+}
+
+function drawHero(t) {
+  const w = 700, h = 320;
+  // Sky
+  const sky = hctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#0a1530');
+  sky.addColorStop(0.5, '#1a2050');
+  sky.addColorStop(1, '#060e1a');
+  hctx.fillStyle = sky;
+  hctx.fillRect(0, 0, w, h);
+
+  // Stars
+  stars.forEach(s => {
+    const tw = 0.5 + 0.5 * Math.sin(t * 0.002 + s.p);
+    hctx.fillStyle = `rgba(255, 248, 220, ${tw})`;
+    hctx.beginPath();
+    hctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    hctx.fill();
+  });
+
+  // Moon
+  const moonX = 540, moonY = 80, moonR = 50;
+  const moonGlow = hctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 3);
+  moonGlow.addColorStop(0, 'rgba(255, 248, 220, 0.4)');
+  moonGlow.addColorStop(1, 'rgba(255, 248, 220, 0)');
+  hctx.fillStyle = moonGlow;
+  hctx.fillRect(0, 0, w, h);
+  const moonGrad = hctx.createRadialGradient(moonX - 10, moonY - 10, 5, moonX, moonY, moonR);
+  moonGrad.addColorStop(0, '#fff8e0');
+  moonGrad.addColorStop(1, '#e8d8a0');
+  hctx.fillStyle = moonGrad;
+  hctx.beginPath();
+  hctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+  hctx.fill();
+  // Moon craters
+  hctx.fillStyle = 'rgba(180, 160, 100, 0.3)';
+  hctx.beginPath(); hctx.arc(moonX - 15, moonY - 5, 6, 0, Math.PI * 2); hctx.fill();
+  hctx.beginPath(); hctx.arc(moonX + 10, moonY + 12, 4, 0, Math.PI * 2); hctx.fill();
+  hctx.beginPath(); hctx.arc(moonX + 18, moonY - 18, 3, 0, Math.PI * 2); hctx.fill();
+
+  // Distant trees silhouette
+  hctx.fillStyle = '#040a06';
+  hctx.beginPath();
+  for (let x = 0; x <= w; x += 20) {
+    hctx.lineTo(x, 200 + Math.sin(x * 0.05) * 15 + Math.cos(x * 0.02) * 10);
+  }
+  hctx.lineTo(w, h);
+  hctx.lineTo(0, h);
+  hctx.closePath();
+  hctx.fill();
+
+  // Big tree on left
+  hctx.fillStyle = '#020604';
+  // Trunk
+  hctx.fillRect(80, 180, 30, 140);
+  // Branches
+  hctx.strokeStyle = '#020604';
+  hctx.lineWidth = 8;
+  hctx.beginPath();
+  hctx.moveTo(95, 200); hctx.lineTo(180, 170);
+  hctx.moveTo(95, 230); hctx.lineTo(40, 210);
+  hctx.moveTo(95, 250); hctx.lineTo(220, 230);
+  hctx.stroke();
+  // Foliage blobs
+  for (let i = 0; i < 12; i++) {
+    hctx.beginPath();
+    hctx.arc(70 + Math.random() * 80, 150 + Math.random() * 60, 18 + Math.random() * 10, 0, Math.PI * 2);
+    hctx.fill();
+  }
+
+  // Three owl silhouettes on branches
+  drawOwlSilhouette(150, 165, 18);
+  drawOwlSilhouette(200, 225, 14);
+  drawOwlSilhouette(450, 195, 16);
+
+  // Fireflies
+  fireflies.forEach(f => {
+    f.p += f.sp;
+    const fy = f.y + Math.sin(f.p) * 8;
+    const fx = f.x + Math.cos(f.p * 0.7) * 10;
+    const glow = hctx.createRadialGradient(fx, fy, 0, fx, fy, 6);
+    glow.addColorStop(0, 'rgba(255, 220, 120, 0.9)');
+    glow.addColorStop(1, 'rgba(255, 220, 120, 0)');
+    hctx.fillStyle = glow;
+    hctx.beginPath();
+    hctx.arc(fx, fy, 6, 0, Math.PI * 2);
+    hctx.fill();
+  });
+
+  requestAnimationFrame(drawHero);
+}
+
+function drawOwlSilhouette(x, y, size) {
+  hctx.fillStyle = '#000';
+  // Body
+  hctx.beginPath();
+  hctx.ellipse(x, y, size * 0.8, size, 0, 0, Math.PI * 2);
+  hctx.fill();
+  // Head
+  hctx.beginPath();
+  hctx.arc(x, y - size * 0.7, size * 0.65, 0, Math.PI * 2);
+  hctx.fill();
+  // Tufts
+  hctx.beginPath();
+  hctx.moveTo(x - size * 0.4, y - size * 1.1);
+  hctx.lineTo(x - size * 0.6, y - size * 1.6);
+  hctx.lineTo(x - size * 0.2, y - size * 1.2);
+  hctx.fill();
+  hctx.beginPath();
+  hctx.moveTo(x + size * 0.4, y - size * 1.1);
+  hctx.lineTo(x + size * 0.6, y - size * 1.6);
+  hctx.lineTo(x + size * 0.2, y - size * 1.2);
+  hctx.fill();
+  // Glowing eyes
+  hctx.fillStyle = 'rgba(255, 204, 34, 0.8)';
+  hctx.beginPath();
+  hctx.arc(x - size * 0.22, y - size * 0.7, size * 0.13, 0, Math.PI * 2);
+  hctx.arc(x + size * 0.22, y - size * 0.7, size * 0.13, 0, Math.PI * 2);
+  hctx.fill();
+}
+requestAnimationFrame(drawHero);
+
+/* ============== BUILD OWL CARDS ============== */
+const owlGrid = document.getElementById('owlGrid');
+owls.forEach((owl, i) => {
+  const card = document.createElement('div');
+  card.className = 'owl-card';
+  let dots = '';
+  for (let d = 0; d < 5; d++) {
+    dots += d < owl.size ? '<span class="filled">●</span>' : '<span class="empty">●</span>';
+  }
+  card.innerHTML = `
+    ${owlPhotoHTML(owl.key, owl.name)}
+    <h3>${owl.name} ${owl.emoji}</h3>
+    <div class="owl-common">${owl.common}</div>
+    <div class="size-dots">${dots}</div>
+    <ul class="quick-facts">
+      ${owl.facts.map(f => `<li>${f}</li>`).join('')}
+    </ul>
+    <button class="learn-btn">LEARN MORE ▼</button>
+    <div class="expanded"><p>${owl.expanded}</p></div>
+  `;
+  owlGrid.appendChild(card);
+  const btn = card.querySelector('.learn-btn');
+  const exp = card.querySelector('.expanded');
+  btn.addEventListener('click', () => {
+    exp.classList.toggle('open');
+    btn.textContent = exp.classList.contains('open') ? 'SHOW LESS ▲' : 'LEARN MORE ▼';
+  });
+});
+
+/* ============== FACTS ============== */
+const facts = [
+  { icon: '🔄', title: 'ALMOST 270°', text: 'Owls can rotate their heads 270 degrees — but NOT all the way around. The myth of 360 degrees is not true. 270 degrees is still extraordinary.', cat: '🧠 Brain' },
+  { icon: '👁️', title: 'FIXED EYES', text: 'Owl eyes cannot move. At all. They are fixed in the skull. This is why owls must turn their whole head to look sideways.', cat: '👁️ Eyes' },
+  { icon: '🌑', title: 'DARKNESS VISION', text: 'A barn owl can hunt in light levels 100 times dimmer than a human needs to see anything at all.', cat: '👁️ Eyes' },
+  { icon: '🔇', title: 'SILENT FLIGHT', text: 'Owl feathers have a comb-like serrated edge that breaks up airflow turbulence and makes flight almost completely silent.', cat: '🪶 Feathers' },
+  { icon: '👂', title: 'DIFFERENT EARS', text: 'Most owls have ears at different heights on their head. This asymmetry allows them to pinpoint sounds in 3D space with terrifying accuracy.', cat: '👂 Ears' },
+  { icon: '🧊', title: 'NO STORAGE', text: 'Owls have no crop to store food. They swallow prey whole and then regurgitate the indigestible parts as a neat compact pellet.', cat: '🧠 Brain' },
+  { icon: '🌍', title: 'EVERYWHERE', text: 'Owls live on every continent on Earth except Antarctica. There are 200-plus known species. They have been around for at least 60 million years.', cat: '🧠 Brain' },
+  { icon: '🐭', title: 'HEARING A HEARTBEAT', text: "Some barn owls can detect and catch mice moving under 30cm of snow, guided entirely by the sound of the mouse's heartbeat.", cat: '👂 Ears' },
+  { icon: '😴', title: 'HIDDEN IN PLAIN SIGHT', text: 'Owls sleep during the day. Their camouflage is so effective that you can walk directly under one in a tree and never know it is there.', cat: '🪶 Feathers' },
+  { icon: '🦴', title: 'ANCIENT HUNTERS', text: 'Owl fossils have been found dating back 60 million years. They were hunting in forests before most modern mammals existed.', cat: '🧠 Brain' },
+  { icon: '🍽️', title: 'THE WHOLE THING', text: 'Most owls swallow small prey completely whole. The bones and fur are compressed into a pellet — scientists study these to learn what owls eat.', cat: '🏃 Hunting' },
+  { icon: '❤️', title: 'FOR LIFE', text: 'Many owl species mate for life. Barn owls form strong pair bonds and return to the same nest site year after year.', cat: '🧠 Brain' }
+];
+const factsGrid = document.getElementById('factsGrid');
+facts.forEach(f => {
+  const el = document.createElement('div');
+  el.className = 'fact-card';
+  el.innerHTML = `<div class="icon">${f.icon}</div><h4>${f.title}</h4><p>${f.text}</p><span class="category">${f.cat}</span>`;
+  factsGrid.appendChild(el);
+});
+
+/* ============== HUNT ANIMATION ============== */
+const huntCanvas = document.getElementById('huntCanvas');
+const xctx = huntCanvas.getContext('2d');
+let huntStage = 0;
+let huntT = 0;
+const stages = ['LISTEN', 'LOCATE', 'DIVE', 'CATCH'];
+
+function drawHunt() {
+  const w = 600, h = 200;
+  // Background
+  const bg = xctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0a1530');
+  bg.addColorStop(1, '#1a2818');
+  xctx.fillStyle = bg;
+  xctx.fillRect(0, 0, w, h);
+
+  // Moon glow
+  const mg = xctx.createRadialGradient(500, 30, 5, 500, 30, 80);
+  mg.addColorStop(0, 'rgba(255, 248, 220, 0.4)');
+  mg.addColorStop(1, 'rgba(255, 248, 220, 0)');
+  xctx.fillStyle = mg;
+  xctx.fillRect(0, 0, w, h);
+  xctx.fillStyle = '#fff8e0';
+  xctx.beginPath();
+  xctx.arc(500, 30, 18, 0, Math.PI * 2);
+  xctx.fill();
+
+  // Ground / grass
+  xctx.fillStyle = '#0a1808';
+  xctx.fillRect(0, 160, w, 40);
+  xctx.strokeStyle = '#1a3010';
+  xctx.lineWidth = 1;
+  for (let i = 0; i < 60; i++) {
+    const gx = (i * 12) % w;
+    xctx.beginPath();
+    xctx.moveTo(gx, 160);
+    xctx.lineTo(gx + 2, 150);
+    xctx.stroke();
+  }
+
+  // Tree on left
+  xctx.fillStyle = '#020604';
+  xctx.fillRect(60, 60, 14, 110);
+  xctx.beginPath();
+  xctx.arc(67, 50, 30, 0, Math.PI * 2);
+  xctx.fill();
+
+  // Stage progression
+  huntT += 1;
+  if (huntT > 120) {
+    huntT = 0;
+    huntStage = (huntStage + 1) % 4;
+  }
+  const progress = huntT / 120;
+
+  // Mouse position
+  const mouseX = 480;
+  const mouseY = 160;
+
+  // Owl position based on stage
+  let owlX = 80, owlY = 80, owlScale = 1;
+  if (huntStage === 2) {
+    owlX = 80 + (mouseX - 80) * progress;
+    owlY = 80 + (mouseY - 80) * progress;
+  } else if (huntStage === 3) {
+    owlX = mouseX;
+    owlY = mouseY - 5;
+  }
+
+  // Draw mouse
+  if (huntStage < 3) {
+    xctx.fillStyle = '#888';
+    xctx.beginPath();
+    xctx.ellipse(mouseX, mouseY, 8, 5, 0, 0, Math.PI * 2);
+    xctx.fill();
+    xctx.fillStyle = '#666';
+    xctx.beginPath();
+    xctx.arc(mouseX + 6, mouseY - 2, 4, 0, Math.PI * 2);
+    xctx.fill();
+    // Tail
+    xctx.strokeStyle = '#888';
+    xctx.lineWidth = 1.5;
+    xctx.beginPath();
+    xctx.moveTo(mouseX - 7, mouseY);
+    xctx.lineTo(mouseX - 16, mouseY + 3);
+    xctx.stroke();
+    // Eye
+    xctx.fillStyle = '#000';
+    xctx.beginPath();
+    xctx.arc(mouseX + 7, mouseY - 2, 0.8, 0, Math.PI * 2);
+    xctx.fill();
+  }
+
+  // Stage 0: LISTEN - sound waves from mouse
+  if (huntStage === 0) {
+    for (let i = 0; i < 3; i++) {
+      const r = (huntT + i * 30) % 90;
+      xctx.strokeStyle = `rgba(136, 255, 204, ${1 - r / 90})`;
+      xctx.lineWidth = 1.5;
+      xctx.beginPath();
+      xctx.arc(mouseX, mouseY, r, 0, Math.PI * 2);
+      xctx.stroke();
+    }
+  }
+
+  // Stage 1: LOCATE - targeting circle
+  if (huntStage === 1) {
+    xctx.strokeStyle = `rgba(255, 153, 68, ${0.6 + 0.4 * Math.sin(huntT * 0.2)})`;
+    xctx.lineWidth = 2;
+    xctx.beginPath();
+    xctx.arc(mouseX, mouseY, 18, 0, Math.PI * 2);
+    xctx.stroke();
+    xctx.beginPath();
+    xctx.moveTo(mouseX - 25, mouseY); xctx.lineTo(mouseX - 12, mouseY);
+    xctx.moveTo(mouseX + 25, mouseY); xctx.lineTo(mouseX + 12, mouseY);
+    xctx.moveTo(mouseX, mouseY - 25); xctx.lineTo(mouseX, mouseY - 12);
+    xctx.moveTo(mouseX, mouseY + 25); xctx.lineTo(mouseX, mouseY + 12);
+    xctx.stroke();
+  }
+
+  // Stage 2: DIVE - motion lines
+  if (huntStage === 2) {
+    xctx.strokeStyle = 'rgba(255, 204, 34, 0.5)';
+    xctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      xctx.beginPath();
+      xctx.moveTo(80 + i * 6, 80 + i * 8);
+      xctx.lineTo(owlX - 10 + i * 4, owlY - 10 + i * 6);
+      xctx.stroke();
+    }
+  }
+
+  // Stage 3: CATCH - flash
+  if (huntStage === 3) {
+    const flash = Math.max(0, 1 - huntT / 30);
+    xctx.fillStyle = `rgba(255, 204, 34, ${flash * 0.4})`;
+    xctx.beginPath();
+    xctx.arc(mouseX, mouseY, 30, 0, Math.PI * 2);
+    xctx.fill();
+  }
+
+  // Draw owl (simple stylized)
+  xctx.save();
+  xctx.translate(owlX, owlY);
+  if (huntStage === 2) {
+    const ang = Math.atan2(mouseY - 80, mouseX - 80);
+    xctx.rotate(ang - Math.PI / 2);
+  }
+  // Body
+  xctx.fillStyle = '#d8b888';
+  xctx.beginPath();
+  xctx.ellipse(0, 5, 18, 22, 0, 0, Math.PI * 2);
+  xctx.fill();
+  // Wings (spread when diving)
+  xctx.fillStyle = '#a88858';
+  if (huntStage >= 2) {
+    xctx.beginPath();
+    xctx.ellipse(-22, 0, 18, 8, -0.4, 0, Math.PI * 2);
+    xctx.fill();
+    xctx.beginPath();
+    xctx.ellipse(22, 0, 18, 8, 0.4, 0, Math.PI * 2);
+    xctx.fill();
+  } else {
+    xctx.beginPath();
+    xctx.ellipse(-14, 5, 8, 16, -0.2, 0, Math.PI * 2);
+    xctx.fill();
+    xctx.beginPath();
+    xctx.ellipse(14, 5, 8, 16, 0.2, 0, Math.PI * 2);
+    xctx.fill();
+  }
+  // Head
+  xctx.fillStyle = '#e8c898';
+  xctx.beginPath();
+  xctx.arc(0, -14, 14, 0, Math.PI * 2);
+  xctx.fill();
+  // Face
+  xctx.fillStyle = '#fff8e8';
+  xctx.beginPath();
+  xctx.ellipse(0, -12, 11, 11, 0, 0, Math.PI * 2);
+  xctx.fill();
+  // Eyes
+  xctx.fillStyle = '#000';
+  xctx.beginPath();
+  xctx.arc(-5, -13, 3, 0, Math.PI * 2);
+  xctx.arc(5, -13, 3, 0, Math.PI * 2);
+  xctx.fill();
+  xctx.fillStyle = '#ffcc22';
+  xctx.beginPath();
+  xctx.arc(-5, -13, 1.5, 0, Math.PI * 2);
+  xctx.arc(5, -13, 1.5, 0, Math.PI * 2);
+  xctx.fill();
+  // Beak
+  xctx.fillStyle = '#ffcc66';
+  xctx.beginPath();
+  xctx.moveTo(0, -8);
+  xctx.lineTo(-2, -4);
+  xctx.lineTo(2, -4);
+  xctx.fill();
+  xctx.restore();
+
+  // Stage label
+  xctx.fillStyle = '#ffcc22';
+  xctx.font = 'bold 16px "Press Start 2P", monospace';
+  xctx.textAlign = 'center';
+  xctx.fillText(`STEP ${huntStage + 1}: ${stages[huntStage]}`, w / 2, 25);
+
+  requestAnimationFrame(drawHunt);
+}
+requestAnimationFrame(drawHunt);
+
+/* ============== SOUNDS ============== */
+const soundsData = [
+  { owlKey: 'barn', name: 'BARN OWL', phonetic: 'SHREEEEEE', desc: 'A long, rasping, eerie screech — not a hoot at all. If you hear this outside at night it sounds like a scream coming from the darkness.', sound: 'screech' },
+  { owlKey: 'tawny', name: 'TAWNY OWL', phonetic: 'TWI-WIT...HOOOOO', desc: 'The classic owl call. The sharp twit from one owl answered by the long gentle hoot from another. Two owls having a conversation.', sound: 'twitwoo' },
+  { owlKey: 'horned', name: 'GREAT HORNED', phonetic: 'HOO HOO HOOO', desc: 'A deep, slow, powerful hoot. The most authoritative-sounding owl call.', sound: 'deephoot' },
+  { owlKey: 'little', name: 'LITTLE OWL', phonetic: 'KIEW! KIEW!', desc: 'A sharp, surprised bark repeated over and over. Sounds nothing like what you would expect from such a tiny owl.', sound: 'bark' },
+  { owlKey: 'snowy', name: 'SNOWY OWL', phonetic: 'HOOOOOO', desc: 'A deep, muffled, far-carrying hoot. In the Arctic you can hear a snowy owl from miles away.', sound: 'longhoot' },
+  { owlKey: 'elf', name: 'ELF OWL', phonetic: 'WEEP-WEEP-WEEP', desc: 'A rapid high series of notes — sounds more like a puppy than an owl. The smallest owl has the most surprising voice.', sound: 'weep' }
+];
+const soundsGrid = document.getElementById('soundsGrid');
+soundsData.forEach(s => {
+  const owl = owls.find(o => o.key === s.owlKey);
+  const card = document.createElement('div');
+  card.className = 'sound-card';
+  card.innerHTML = `
+    ${owlPhotoHTML(owl.key, owl.name)}
+    <div class="sound-name">${s.name}</div>
+    <div class="phonetic">${s.phonetic}</div>
+    <div class="sound-desc">${s.desc}</div>
+    <button class="play-btn">🔊 PLAY SOUND</button>
+  `;
+  soundsGrid.appendChild(card);
+  card.querySelector('.play-btn').addEventListener('click', () => playOwlSound(s.sound));
+});
+
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playOwlSound(type) {
+  const ctx = getAudio();
+  const now = ctx.currentTime;
+  if (type === 'screech') {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(1200, now);
+    o.frequency.exponentialRampToValueAtTime(800, now + 1.5);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.15, now + 0.1);
+    g.gain.linearRampToValueAtTime(0, now + 1.5);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 1.6);
+  } else if (type === 'twitwoo') {
+    // twit
+    const o1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    o1.type = 'sine';
+    o1.frequency.setValueAtTime(900, now);
+    o1.frequency.exponentialRampToValueAtTime(700, now + 0.15);
+    g1.gain.setValueAtTime(0, now);
+    g1.gain.linearRampToValueAtTime(0.2, now + 0.02);
+    g1.gain.linearRampToValueAtTime(0, now + 0.18);
+    o1.connect(g1); g1.connect(ctx.destination);
+    o1.start(now); o1.stop(now + 0.2);
+    // hooo
+    setTimeout(() => {
+      const t = ctx.currentTime;
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(280, t);
+      o2.frequency.linearRampToValueAtTime(260, t + 0.8);
+      g2.gain.setValueAtTime(0, t);
+      g2.gain.linearRampToValueAtTime(0.25, t + 0.1);
+      g2.gain.linearRampToValueAtTime(0, t + 0.9);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(t); o2.stop(t + 1);
+    }, 400);
+  } else if (type === 'deephoot') {
+    [0, 0.5, 1.1].forEach((delay, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(180, now + delay);
+      o.frequency.linearRampToValueAtTime(160, now + delay + 0.4);
+      g.gain.setValueAtTime(0, now + delay);
+      g.gain.linearRampToValueAtTime(0.3, now + delay + 0.05);
+      g.gain.linearRampToValueAtTime(0, now + delay + 0.45);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + delay); o.stop(now + delay + 0.5);
+    });
+  } else if (type === 'bark') {
+    [0, 0.3, 0.6].forEach(delay => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(700, now + delay);
+      o.frequency.exponentialRampToValueAtTime(500, now + delay + 0.12);
+      g.gain.setValueAtTime(0, now + delay);
+      g.gain.linearRampToValueAtTime(0.12, now + delay + 0.02);
+      g.gain.linearRampToValueAtTime(0, now + delay + 0.14);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + delay); o.stop(now + delay + 0.15);
+    });
+  } else if (type === 'longhoot') {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, now);
+    o.frequency.linearRampToValueAtTime(140, now + 1.5);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.3, now + 0.2);
+    g.gain.linearRampToValueAtTime(0, now + 1.6);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 1.7);
+  } else if (type === 'weep') {
+    for (let i = 0; i < 6; i++) {
+      const t = now + i * 0.15;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(1400, t);
+      o.frequency.exponentialRampToValueAtTime(1100, t + 0.1);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.15, t + 0.02);
+      g.gain.linearRampToValueAtTime(0, t + 0.12);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.13);
+    }
+  }
+}
+
+/* ============== QUIZ ============== */
+const owlQuizQuestions = [
+  { q: "How far can an owl rotate its head?", options: ["180°", "270°", "360°", "90°"], answer: 1, fact: "270 degrees — not all the way around like the myth says, but still extraordinary!" },
+  { q: "Why can owls fly silently?", options: ["They are very small", "Their feathers have special serrated edges", "They fly very slowly", "They hold their breath"], answer: 1, fact: "The comb-like edges on owl feathers break up air turbulence and eliminate almost all sound." },
+  { q: "What is the world's smallest owl?", options: ["Little Owl", "Pygmy Owl", "Elf Owl", "Burrowing Owl"], answer: 2, fact: "The elf owl weighs about 40 grams — lighter than a golf ball!" },
+  { q: "Why do owls bob their heads up and down?", options: ["To show off", "To help judge distance since their eyes cannot move", "To scare prey", "To clean their feathers"], answer: 1, fact: "Owl eyes are fixed in their skulls — they cannot move. Bobbing gives multiple angles for depth perception." },
+  { q: "What does a barn owl eat?", options: ["Fish only", "Insects only", "Small mammals like mice and voles", "Seeds and berries"], answer: 2, fact: "Barn owls eat mostly small mammals. They can hear a mouse moving under 30cm of snow!" },
+  { q: "What is an owl pellet?", options: ["A baby owl", "An owl's egg", "Undigested bones and fur the owl coughs up", "A type of feather"], answer: 2, fact: "Owls swallow prey whole and regurgitate the indigestible parts as a neat compact pellet. Scientists study these!" },
+  { q: "Which owl lives underground?", options: ["Barn Owl", "Snowy Owl", "Burrowing Owl", "Tawny Owl"], answer: 2, fact: "Burrowing owls live in underground burrows and are even active during the day — very unusual for owls!" },
+  { q: "What do snowy owls eat most of?", options: ["Fish", "Lemmings", "Insects", "Other birds"], answer: 1, fact: "A single snowy owl can eat up to 1,600 lemmings in a year!" },
+  { q: "Why are barn owl faces heart-shaped?", options: ["For attracting mates", "It is just decorative", "The shape collects sound like a satellite dish", "For camouflage"], answer: 2, fact: "The heart-shaped facial disc collects and focuses sound toward the ears — a perfect natural hearing device." },
+  { q: "How long have owls existed on Earth?", options: ["10,000 years", "1 million years", "60 million years", "200 years"], answer: 2, fact: "Owl fossils have been found dating back 60 million years. They were hunting before most modern mammals existed!" }
+];
+
+let qIndex = 0, qScore = 0, qLocked = false;
+const qNum = document.getElementById('qNum');
+const qText = document.getElementById('qText');
+const qOptions = document.getElementById('qOptions');
+const qFact = document.getElementById('qFact');
+const nextBtn = document.getElementById('nextBtn');
+const progFill = document.getElementById('progFill');
+const quizActive = document.getElementById('quizActive');
+const quizFinal = document.getElementById('quizFinal');
+
+function showQuestion() {
+  qLocked = false;
+  const q = owlQuizQuestions[qIndex];
+  qNum.textContent = `QUESTION ${qIndex + 1} / ${owlQuizQuestions.length}`;
+  qText.textContent = q.q;
+  qOptions.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-option';
+    b.textContent = opt;
+    b.addEventListener('click', () => answer(i, b));
+    qOptions.appendChild(b);
+  });
+  qFact.classList.remove('show');
+  qFact.textContent = '';
+  nextBtn.classList.remove('show');
+  progFill.style.width = `${(qIndex / owlQuizQuestions.length) * 100}%`;
+}
+function answer(i, btn) {
+  if (qLocked) return;
+  qLocked = true;
+  const q = owlQuizQuestions[qIndex];
+  const buttons = qOptions.querySelectorAll('.q-option');
+  if (i === q.answer) {
+    btn.classList.add('correct');
+    qScore += 10;
+  } else {
+    btn.classList.add('wrong');
+    buttons[q.answer].classList.add('correct');
+  }
+  buttons.forEach(b => b.disabled = true);
+  qFact.textContent = '✨ ' + q.fact;
+  qFact.classList.add('show');
+  nextBtn.classList.add('show');
+}
+nextBtn.addEventListener('click', () => {
+  qIndex++;
+  if (qIndex >= owlQuizQuestions.length) {
+    showFinal();
+  } else {
+    showQuestion();
+  }
+});
+function showFinal() {
+  quizActive.style.display = 'none';
+  quizFinal.style.display = 'block';
+  progFill.style.width = '100%';
+  const correct = qScore / 10;
+  let msg;
+  if (correct === 10) msg = 'MASTER OWL OBSERVER!! 🦉✨ You know everything!!';
+  else if (correct >= 8) msg = 'EXPERT OWL WATCHER!! You really know your owls!!';
+  else if (correct >= 6) msg = 'GOOD OWL SPOTTER! You know a lot!!';
+  else if (correct >= 4) msg = 'OWL APPRENTICE! Keep learning!';
+  else msg = 'OWL BEGINNER! The owls believe in you!! Read more above!!';
+  document.getElementById('finalMsg').textContent = msg;
+  document.getElementById('finalScore').textContent = `You scored ${correct} out of 10`;
+}
+document.getElementById('retakeBtn').addEventListener('click', () => {
+  qIndex = 0; qScore = 0;
+  quizActive.style.display = 'block';
+  quizFinal.style.display = 'none';
+  showQuestion();
+});
+showQuestion();
+
+/* ============== OWL OF THE DAY ============== */
+const today = new Date().getDay();
+const todayOwl = owls[today % owls.length];
+const otdBox = document.getElementById('otdBox');
+otdBox.innerHTML = `
+  <div class="owl-day-photo-container">
+    <img src="${owlImages[owlKeyToImage[todayOwl.key]]}" alt="${todayOwl.name}"
+         onerror="this.parentElement.innerHTML='<div style=&quot;font-size:6rem;text-align:center;padding:60px&quot;>🦉</div>'">
+  </div>
+  <div class="today">Today's Owl: ${todayOwl.name}</div>
+  <p>${todayOwl.expanded.split('\n\n').slice(0, 3).join('\n\n')}</p>
+  <div class="didyouknow">
+    <strong>✨ DID YOU KNOW?</strong>
+    <p>${todayOwl.facts[Math.floor(Math.random() * todayOwl.facts.length)]}</p>
+  </div>
+`;
+
+/* ============== GALLERY ============== */
+const galleryPhotos = [
+  { url: owlImages.barn_owl, caption: 'Barn Owl close-up', size: 'large' },
+  { url: owlImages.snowy_owl, caption: 'Snowy Owl in the Arctic', size: 'normal' },
+  { url: owlImages.burrowing_owl, caption: 'Burrowing Owl standing guard', size: 'normal' },
+  { url: owlImages.great_horned_owl, caption: 'Great Horned Owl perched', size: 'normal' },
+  { url: owlImages.spectacled_owl, caption: 'Spectacled Owl with striking markings', size: 'large' },
+  { url: owlImages.little_owl, caption: 'Little Owl — tiny but fierce', size: 'normal' },
+  { url: owlImages.tawny_owl, caption: 'Tawny Owl in the woodland', size: 'normal' },
+  { url: owlImages.elf_owl, caption: 'Elf Owl — the worlds smallest', size: 'normal' },
+];
+function renderGallery() {
+  const grid = document.getElementById('owl-gallery-grid');
+  if (!grid) return;
+  galleryPhotos.forEach(photo => {
+    const item = document.createElement('div');
+    item.className = `gallery-item ${photo.size === 'large' ? 'gallery-item-large' : ''}`;
+    item.innerHTML = `
+      <img src="${photo.url}" alt="${photo.caption}" loading="lazy"
+           onerror="this.parentElement.style.display='none'">
+      <div class="gallery-caption">${photo.caption}</div>
+    `;
+    grid.appendChild(item);
+  });
+}
+renderGallery();
+</script>
+</body>
+</html>

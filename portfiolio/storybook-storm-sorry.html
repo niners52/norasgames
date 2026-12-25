@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Day STORM Learned to Say Sorry ⚡</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Press+Start+2P&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fdf6e8;
+    background-image:
+      radial-gradient(circle at 50% 50%, transparent 60%, rgba(180,140,80,0.10) 100%),
+      radial-gradient(rgba(180,140,80,0.05) 1px, transparent 1px);
+    background-size: auto, 12px 12px;
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #5a3a18;
+  }
+  .back-to-portfolio {
+    position: fixed; top: 16px; left: 16px;
+    background: rgba(255,204,102,0.92);
+    color: #5a3a18;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(180,140,80,0.3);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .back-to-portfolio:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(180,140,80,0.4); }
+
+  .book-page {
+    max-width: 580px; width: 95%;
+    margin: 0 auto; min-height: 100vh;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 20px 40px;
+    display: none;
+  }
+  .book-page.active { display: flex; animation: pageIn 0.5s ease; }
+  @keyframes pageIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+  .page-canvas {
+    width: 500px; max-width: 100%; height: auto;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(180,140,80,0.25);
+    margin-bottom: 32px;
+    background: #fdf6e8;
+  }
+  .story-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: #5a3a18;
+    text-align: center;
+    line-height: 1.7;
+    max-width: 480px;
+    padding: 0 20px;
+    white-space: pre-line;
+  }
+  .book-title {
+    font-family: 'Press Start 2P', cursive;
+    color: #5a3a18;
+    font-size: 1.05rem;
+    text-align: center;
+    margin-top: 8px;
+    text-shadow: 2px 2px 0 rgba(255,204,102,0.5);
+    line-height: 1.5;
+  }
+  .book-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #b8845c;
+    margin-top: 4px;
+  }
+  .end-text {
+    font-family: 'Press Start 2P', cursive;
+    color: #b8845c;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 18px;
+  }
+  .credit { font-family: 'Dancing Script', cursive; font-size: 1.3rem; color: #8a6a3a; text-align: center; margin-top: 6px; }
+  .credit-small { font-family: 'Nunito', sans-serif; font-size: 0.85rem; color: #b8a070; text-align: center; margin-top: 6px; }
+
+  .nav-fixed {
+    position: sticky; bottom: 0; width: 100%;
+    background: linear-gradient(to top, #fdf6e8, rgba(253,246,232,0.85) 70%, transparent);
+    padding: 20px 10px 16px;
+    display: flex; flex-direction: column; align-items: center;
+    z-index: 50;
+  }
+  .nav-buttons { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .nav-btn {
+    background: #ffcc66; border: none; border-radius: 50px;
+    padding: 12px 28px; font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 700; color: #5a3a18; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(180,140,80,0.3); transition: all 0.2s ease;
+  }
+  .nav-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(180,140,80,0.4); background: #ffd980; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-counter { font-family: 'Nunito', sans-serif; font-size: 0.85rem; color: #b8a070; margin-top: 16px; font-weight: 700; }
+  .progress-dots { display: flex; gap: 8px; margin-top: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d4b880; transition: all 0.3s ease; cursor: pointer; }
+  .dot.active { background: #ffcc66; transform: scale(1.4); box-shadow: 0 0 8px rgba(255,204,102,0.6); }
+
+  @media (max-width: 600px) {
+    .book-title { font-size: 0.85rem; }
+    .story-text { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<a href="noras-studio.html" class="back-to-portfolio">← Back to Nora's Studio</a>
+
+<div class="book-page" id="page-0">
+  <canvas class="page-canvas" id="canvas-0" width="500" height="300"></canvas>
+  <div class="book-title">THE DAY STORM LEARNED<br>TO SAY SORRY</div>
+  <div class="book-subtitle">~ A Weather Wars Story ~</div>
+</div>
+
+<div class="book-page" id="page-1">
+  <canvas class="page-canvas" id="canvas-1" width="500" height="300"></canvas>
+  <div class="story-text">It was a perfectly ordinary competition day.
+
+Cirra was mid-order — sunshine drops in the bowl, star sugar measured perfectly, wand raised just so.
+
+STORM was watching from the sidelines.
+
+STORM was not supposed to be practicing his lightning at the same time.
+
+STORM was doing it anyway.</div>
+</div>
+
+<div class="book-page" id="page-2">
+  <canvas class="page-canvas" id="canvas-2" width="500" height="300"></canvas>
+  <div class="story-text">The lightning went somewhere it was not supposed to go.
+
+Several places, actually.
+
+The mixing bowl. The shelf. Cirra's hat. Three jars of rain crystals. A weather vane that had done nothing wrong.
+
+STORM stood very still.
+
+"I meant to do that," he said.
+
+He had not meant to do that.</div>
+</div>
+
+<div class="book-page" id="page-3">
+  <canvas class="page-canvas" id="canvas-3" width="500" height="300"></canvas>
+  <div class="story-text">STORM decided to fix it.
+
+He would replace the lost ingredients. He would mix the order himself. He would prove this was fine.
+
+Everything was fine.
+
+STORM had never successfully mixed an order without zapping himself.
+
+This was going to be fine.</div>
+</div>
+
+<div class="book-page" id="page-4">
+  <canvas class="page-canvas" id="canvas-4" width="500" height="300"></canvas>
+  <div class="story-text">The sunshine drops went in wrong.
+
+The thunder powder was definitely not in the recipe.
+
+The resulting weather was technically unprecedented. A meteorologist would later describe it as "aggressively optimistic."
+
+STORM looked at what he had made.
+
+"Hm," said STORM.</div>
+</div>
+
+<div class="book-page" id="page-5">
+  <canvas class="page-canvas" id="canvas-5" width="500" height="300"></canvas>
+  <div class="story-text">STORM found Cirra. He stood very straight. He cleared his throat twice.
+
+"I accidentally zapped your order," he said. "And your hat. And the shelf. And your measuring spoons. And the weather vane."
+
+He paused.
+
+"I am... sorry about the weather vane."
+
+It was not the most complete apology. It was the most complete apology STORM had ever given.
+
+Cirra looked at him for a long moment. "I know," she said.</div>
+</div>
+
+<div class="book-page" id="page-6">
+  <canvas class="page-canvas" id="canvas-6" width="500" height="300"></canvas>
+  <div class="story-text">Cirra remade the order. STORM helped by standing very still and not touching anything.
+
+He was spectacularly good at standing still and not touching anything.
+
+The sunny day arrived perfectly. Tobias's grandmother sent a thank you note. "Excellent weather," it said. "No unexpected thunder at all."
+
+STORM kept this note.
+
+He did not tell anyone he kept it.
+
+Cirra knew he kept it.</div>
+  <div class="end-text">THE END ⚡</div>
+  <div class="credit">Written and illustrated by Nora</div>
+  <div class="credit-small">A Weather Wars Story — Book 2</div>
+</div>
+
+<div class="nav-fixed">
+  <div class="nav-buttons">
+    <button class="nav-btn" id="prev-btn" onclick="prevPage()">← Previous</button>
+    <button class="nav-btn" id="next-btn" onclick="nextPage()">Next →</button>
+  </div>
+  <div class="page-counter" id="page-counter">📖 Cover</div>
+  <div class="progress-dots" id="progress-dots"></div>
+</div>
+
+<script>
+  function makeRand(seed) { let s = seed; return function() { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function wash(ctx, x, y, w, h, color, opacity, seed) {
+    const r = makeRand(seed || 1);
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity / 8;
+      ctx.beginPath();
+      ctx.ellipse(x + (r()-0.5)*20, y + (r()-0.5)*20, w/2 + (r()-0.5)*10, h/2 + (r()-0.5)*10, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function softCloud(ctx, x, y, scale, color) {
+    ctx.save(); ctx.fillStyle = color;
+    [[0,0,30],[25,-8,26],[-25,-5,26],[12,-18,22],[-12,-18,22],[40,5,20],[-40,5,20]].forEach(p => {
+      ctx.beginPath(); ctx.arc(x + p[0]*scale, y + p[1]*scale, p[2]*scale, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Cirra (simplified for this book)
+  function drawCirra(ctx, cx, cy, scale, expression) {
+    ctx.save();
+    const s = scale;
+    ctx.strokeStyle = 'rgba(80,40,20,0.55)';
+    ctx.lineWidth = 1.2 * s;
+    // dress
+    ctx.fillStyle = 'rgba(255,252,245,0.95)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 35*s, 26*s, 24*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // head
+    ctx.fillStyle = '#fde6cf';
+    ctx.beginPath(); ctx.ellipse(cx, cy - 5*s, 16*s, 18*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // hair
+    ctx.fillStyle = '#aad888';
+    ctx.beginPath(); ctx.ellipse(cx - 14*s, cy - 2*s, 8*s, 12*s, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 14*s, cy - 2*s, 8*s, 12*s, 0, 0, Math.PI*2); ctx.fill();
+    // hat
+    ctx.fillStyle = '#c8b0e8';
+    ctx.beginPath();
+    ctx.moveTo(cx - 18*s, cy - 15*s); ctx.lineTo(cx + 18*s, cy - 15*s); ctx.lineTo(cx + 4*s, cy - 42*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy - 14*s, 22*s, 4*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // eyes
+    ctx.fillStyle = '#2a1a0a';
+    if (expression === 'angry') {
+      ctx.fillRect(cx - 6*s, cy - 5*s, 3*s, 1.5*s); ctx.fillRect(cx + 3*s, cy - 5*s, 3*s, 1.5*s);
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.5*s;
+      ctx.beginPath(); ctx.moveTo(cx - 8*s, cy - 9*s); ctx.lineTo(cx - 2*s, cy - 7*s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 8*s, cy - 9*s); ctx.lineTo(cx + 2*s, cy - 7*s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 3*s, cy + 4*s); ctx.lineTo(cx + 3*s, cy + 4*s); ctx.stroke();
+    } else if (expression === 'happy') {
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.5*s;
+      ctx.beginPath(); ctx.arc(cx - 5*s, cy - 5*s, 2*s, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 5*s, cy - 5*s, 2*s, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + 2*s, 3*s, 0, Math.PI); ctx.stroke();
+    } else {
+      ctx.fillRect(cx - 6*s, cy - 6*s, 2.5*s, 2.5*s); ctx.fillRect(cx + 3.5*s, cy - 6*s, 2.5*s, 2.5*s);
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.moveTo(cx - 2*s, cy + 3*s); ctx.lineTo(cx + 2*s, cy + 3*s); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,150,150,0.4)';
+    ctx.beginPath(); ctx.arc(cx - 9*s, cy + 1*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 9*s, cy + 1*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // STORM character — chaotic lightning witch
+  function drawStorm(ctx, cx, cy, scale, mode) {
+    ctx.save();
+    const s = scale;
+    ctx.strokeStyle = 'rgba(80,40,20,0.55)';
+    ctx.lineWidth = 1.2 * s;
+    // dark cloak/dress
+    ctx.fillStyle = '#3a3a5a';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 35*s, 28*s, 26*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // head
+    ctx.fillStyle = '#e8c8a0';
+    ctx.beginPath(); ctx.ellipse(cx, cy - 5*s, 16*s, 18*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // wild static hair (yellow)
+    ctx.fillStyle = '#ffe566';
+    for (let i = 0; i < 9; i++) {
+      const a = (i/9) * Math.PI - Math.PI/2;
+      const r = 18*s;
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(a)*r, cy - 14*s + Math.sin(a)*5*s, 4*s, 8*s, a, 0, Math.PI*2);
+      ctx.fill();
+    }
+    // crooked hat
+    ctx.save();
+    ctx.translate(cx, cy - 20*s);
+    ctx.rotate(0.25);
+    ctx.fillStyle = '#222244';
+    ctx.beginPath();
+    ctx.moveTo(-18*s, 5*s); ctx.lineTo(20*s, 5*s); ctx.lineTo(8*s, -25*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 6*s, 22*s, 4*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // scorch on hat
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(2*s, -8*s, 4*s, 0, Math.PI*2); ctx.fill();
+    // tiny flame on hat tip
+    ctx.fillStyle = '#ff8844';
+    ctx.beginPath();
+    ctx.moveTo(8*s, -25*s); ctx.lineTo(12*s, -32*s); ctx.lineTo(6*s, -32*s); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffdd44';
+    ctx.beginPath(); ctx.arc(9*s, -29*s, 2*s, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // Lightning scar across face
+    ctx.strokeStyle = '#ffd966';
+    ctx.lineWidth = 1.5*s;
+    ctx.beginPath();
+    ctx.moveTo(cx - 8*s, cy - 10*s); ctx.lineTo(cx - 5*s, cy - 6*s); ctx.lineTo(cx - 8*s, cy - 2*s); ctx.lineTo(cx - 4*s, cy + 2*s);
+    ctx.stroke();
+
+    // eyes / expression
+    ctx.fillStyle = '#2a1a0a';
+    if (mode === 'sorry') {
+      // looking off to the side, awkward
+      ctx.beginPath(); ctx.arc(cx - 4*s, cy - 5*s, 1.5*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 6*s, cy - 5*s, 1.5*s, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.moveTo(cx - 3*s, cy + 4*s); ctx.lineTo(cx + 3*s, cy + 4*s); ctx.stroke();
+    } else if (mode === 'manic') {
+      // huge wide eyes
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(cx - 5*s, cy - 5*s, 3*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 5*s, cy - 5*s, 3*s, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2a1a0a';
+      ctx.beginPath(); ctx.arc(cx - 5*s, cy - 5*s, 1.2*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 5*s, cy - 5*s, 1.2*s, 0, Math.PI*2); ctx.fill();
+      // wide grin
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.5*s;
+      ctx.beginPath(); ctx.arc(cx, cy + 2*s, 5*s, 0.1, Math.PI - 0.1); ctx.stroke();
+    } else if (mode === 'focused') {
+      ctx.fillRect(cx - 6*s, cy - 5*s, 3*s, 1.5*s);
+      ctx.fillRect(cx + 3*s, cy - 5*s, 3*s, 1.5*s);
+      // tongue
+      ctx.fillStyle = '#ff9999';
+      ctx.beginPath();
+      ctx.moveTo(cx - 2*s, cy + 4*s); ctx.lineTo(cx + 2*s, cy + 4*s); ctx.lineTo(cx + 1*s, cy + 8*s); ctx.closePath();
+      ctx.fill();
+    } else {
+      // default smug
+      ctx.fillRect(cx - 6*s, cy - 6*s, 2.5*s, 2.5*s);
+      ctx.fillRect(cx + 3.5*s, cy - 6*s, 2.5*s, 2.5*s);
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.5*s;
+      ctx.beginPath(); ctx.arc(cx, cy + 3*s, 4*s, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawStormySky(ctx, w, h) {
+    wash(ctx, w/2, h*0.5, w*1.4, h*1.2, '#3a3a5a', 0.6, 11);
+    wash(ctx, w/2, h*0.3, w, h*0.5, '#5a5a8a', 0.4, 22);
+    // dark clouds
+    softCloud(ctx, 80, 60, 1.0, 'rgba(40,40,60,0.85)');
+    softCloud(ctx, 410, 50, 1.1, 'rgba(40,40,60,0.85)');
+  }
+
+  function drawKitchenBg(ctx, w, h) {
+    ctx.fillStyle = '#fdf0d8'; ctx.fillRect(0,0,w,h);
+    wash(ctx, w/2, h/2, w*1.2, h*1.2, '#f8e2c2', 0.5, 7);
+    ctx.fillStyle = '#e8c89c'; ctx.fillRect(0, h*0.7, w, h*0.3);
+    wash(ctx, w/2, h*0.78, w*1.1, h*0.25, '#d4a878', 0.5, 14);
+    // window
+    const grad = ctx.createRadialGradient(w*0.85, h*0.25, 5, w*0.85, h*0.25, 200);
+    grad.addColorStop(0, 'rgba(255,240,180,0.6)');
+    grad.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawLightningBolt(ctx, x1, y1, x2, y2, w) {
+    ctx.save();
+    ctx.strokeStyle = '#ffd966';
+    ctx.lineWidth = w;
+    ctx.shadowColor = '#fff8b8';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    const steps = 6;
+    for (let i = 1; i <= steps; i++) {
+      const t = i/steps;
+      const nx = x1 + (x2-x1)*t + (Math.sin(i*5)*8);
+      const ny = y1 + (y2-y1)*t;
+      ctx.lineTo(nx, ny);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ============ PAGES ============
+  function drawPage0(ctx, w, h) {
+    drawStormySky(ctx, w, h);
+    // Big dramatic showdown
+    drawCirra(ctx, 160, 180, 1.4, 'angry');
+    drawStorm(ctx, 340, 180, 1.4, 'manic');
+    // Lightning between them
+    drawLightningBolt(ctx, 200, 165, 290, 165, 4);
+    // Title scroll
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,250,235,0.95)';
+    ctx.strokeStyle = 'rgba(180,140,80,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(250, 35, 220, 25, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a3a18';
+    ctx.font = '700 18px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText("The Day STORM Said Sorry", 250, 42);
+    ctx.restore();
+  }
+
+  function drawPage1(ctx, w, h) {
+    drawKitchenBg(ctx, w, h);
+    // Mixing bowl
+    ctx.fillStyle = '#fdfdfd'; ctx.strokeStyle = 'rgba(80,40,20,0.6)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(180, 220, 50, 14, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(130, 220); ctx.bezierCurveTo(135, 265, 225, 265, 230, 220); ctx.fill(); ctx.stroke();
+    // golden contents
+    ctx.fillStyle = 'rgba(255,217,102,0.7)';
+    ctx.beginPath(); ctx.ellipse(180, 222, 42, 10, 0, 0, Math.PI*2); ctx.fill();
+    // Cirra focused on bowl
+    drawCirra(ctx, 280, 200, 1.0, 'focused');
+    // wand
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(265, 205); ctx.lineTo(220, 215); ctx.stroke();
+    ctx.fillStyle = '#ffd966'; ctx.font = '14px serif';
+    ctx.fillText('✦', 213, 220);
+    // STORM in corner trying to look casual but charging huge bolt
+    drawStorm(ctx, 420, 210, 0.85, 'normal');
+    // huge lightning bolt behind him
+    ctx.save();
+    ctx.shadowColor = '#fff8b8'; ctx.shadowBlur = 20;
+    ctx.fillStyle = '#ffd966';
+    ctx.beginPath();
+    ctx.moveTo(440, 100); ctx.lineTo(460, 150); ctx.lineTo(450, 155);
+    ctx.lineTo(470, 200); ctx.lineTo(450, 210); ctx.lineTo(430, 165); ctx.lineTo(440, 160);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPage2(ctx, w, h) {
+    // Aftermath kitchen
+    drawKitchenBg(ctx, w, h);
+    // Scorch marks everywhere
+    ctx.fillStyle = 'rgba(40,30,20,0.5)';
+    [[80,80,30],[160,90,25],[330,70,30],[420,140,25],[110,180,20]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+    });
+    // Tipped jars
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.fillRect(80, 220, 18, 22);
+    ctx.fillRect(108, 220, 18, 22);
+    // tipped jar
+    ctx.save(); ctx.translate(140, 230); ctx.rotate(0.6);
+    ctx.fillRect(-9, -11, 18, 22);
+    ctx.restore();
+    // Lightning streaks
+    drawLightningBolt(ctx, 100, 60, 200, 200, 3);
+    drawLightningBolt(ctx, 350, 50, 280, 180, 3);
+    // Cirra angry, hat askew, steam rising
+    drawCirra(ctx, 200, 195, 1.05, 'angry');
+    // steam from hat
+    ctx.fillStyle = 'rgba(220,220,230,0.7)';
+    [[195,140,4],[200,128,5],[208,120,4]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+    });
+    // STORM standing very still
+    drawStorm(ctx, 360, 195, 1.05, 'sorry');
+  }
+
+  function drawPage3(ctx, w, h) {
+    drawKitchenBg(ctx, w, h);
+    // bowl
+    ctx.fillStyle = '#fdfdfd'; ctx.strokeStyle = 'rgba(80,40,20,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(220, 220, 55, 16, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(165, 220); ctx.bezierCurveTo(170, 270, 270, 270, 275, 220); ctx.fill(); ctx.stroke();
+    // STORM at bowl, focused, tongue out
+    drawStorm(ctx, 320, 200, 1.05, 'focused');
+    // wand held with two hands
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(305, 205); ctx.lineTo(245, 210); ctx.stroke();
+    // Things going wrong in background
+    // 1. fire on shelf
+    ctx.fillStyle = '#ff8844';
+    ctx.beginPath();
+    ctx.moveTo(70, 80); ctx.lineTo(75, 65); ctx.lineTo(80, 80); ctx.closePath(); ctx.fill();
+    // 2. smoke
+    ctx.fillStyle = 'rgba(100,100,120,0.6)';
+    [[120,70,5],[125,55,4],[130,40,4]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+    });
+    // 3. broken jar
+    ctx.fillStyle = 'rgba(168,200,232,0.6)';
+    [[160,90,3],[170,95,3],[155,100,3]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+    });
+    // 4. tipping shelf
+    ctx.fillStyle = 'rgba(180,140,80,0.7)';
+    ctx.save(); ctx.translate(380, 100); ctx.rotate(0.15);
+    ctx.fillRect(0, 0, 70, 5);
+    ctx.restore();
+    // 5. small lightning sparks coming off STORM
+    drawLightningBolt(ctx, 305, 175, 320, 150, 1.5);
+    drawLightningBolt(ctx, 335, 175, 350, 155, 1.5);
+  }
+
+  function drawPage4(ctx, w, h) {
+    drawKitchenBg(ctx, w, h);
+    // Bowl with impossible weather coming out
+    ctx.fillStyle = '#fdfdfd'; ctx.strokeStyle = 'rgba(80,40,20,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(220, 220, 55, 16, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(165, 220); ctx.bezierCurveTo(170, 270, 270, 270, 275, 220); ctx.fill(); ctx.stroke();
+    // golden thunder cloud rising from bowl
+    softCloud(ctx, 220, 170, 1.0, 'rgba(255,217,102,0.85)');
+    softCloud(ctx, 200, 130, 0.7, 'rgba(255,200,80,0.85)');
+    softCloud(ctx, 250, 110, 0.6, 'rgba(255,217,102,0.7)');
+    // mini lightning bolts shaped like suns inside
+    ctx.fillStyle = '#fff8b8';
+    ctx.font = '16px serif';
+    ['✦','☀','✦','☀'].forEach((s, i) => {
+      ctx.fillText(s, 195 + i*18, 150 - Math.sin(i)*8);
+    });
+    // little lightning forks
+    drawLightningBolt(ctx, 215, 175, 210, 200, 1.5);
+    drawLightningBolt(ctx, 235, 175, 240, 200, 1.5);
+    // STORM looking 40% confused, 40% impressed, 20% concerned
+    drawStorm(ctx, 380, 200, 1.05, 'manic');
+  }
+
+  function drawPage5(ctx, w, h) {
+    drawKitchenBg(ctx, w, h);
+    // STORM standing very straight, sorry pose, hat slightly less on fire
+    drawStorm(ctx, 180, 195, 1.15, 'sorry');
+    // Cirra looking at him, trying not to be fond
+    drawCirra(ctx, 320, 195, 1.1, 'happy');
+    // weather vane in background, smoking
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(440, 60); ctx.lineTo(440, 140); ctx.stroke();
+    // arrow
+    ctx.fillStyle = '#888';
+    ctx.beginPath();
+    ctx.moveTo(420, 60); ctx.lineTo(460, 60); ctx.lineTo(450, 50); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(420, 60); ctx.lineTo(460, 60); ctx.lineTo(430, 70); ctx.closePath(); ctx.fill();
+    // smoke
+    ctx.fillStyle = 'rgba(100,100,120,0.5)';
+    [[440,40,5],[443,28,4],[437,18,3]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+    });
+    // tiny eyes on weather vane watching
+    ctx.fillStyle = '#2a1a0a';
+    ctx.beginPath(); ctx.arc(437, 58, 1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(443, 58, 1, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPage6(ctx, w, h) {
+    // Sunny day ending
+    wash(ctx, w/2, h*0.4, w*1.4, h*1.2, '#ffe8b8', 0.85, 81);
+    wash(ctx, w/2, h*0.2, w, h*0.6, '#ffd680', 0.55, 82);
+    // Big sun
+    const sunGrad = ctx.createRadialGradient(250, 80, 5, 250, 80, 90);
+    sunGrad.addColorStop(0, 'rgba(255,240,150,1)');
+    sunGrad.addColorStop(0.5, 'rgba(255,217,102,0.7)');
+    sunGrad.addColorStop(1, 'rgba(255,217,102,0)');
+    ctx.fillStyle = sunGrad; ctx.fillRect(150, 0, 200, 180);
+    ctx.fillStyle = '#fff8b8';
+    ctx.beginPath(); ctx.arc(250, 80, 32, 0, Math.PI*2); ctx.fill();
+    // Soft clouds
+    softCloud(ctx, 70, 50, 0.7, 'rgba(255,250,245,0.9)');
+    softCloud(ctx, 430, 60, 0.7, 'rgba(255,250,245,0.9)');
+    // garden ground
+    wash(ctx, w/2, h*0.92, w, 80, '#a8d888', 0.85, 91);
+    // Cirra on left
+    drawCirra(ctx, 170, 200, 1.05, 'happy');
+    // STORM on right, hands clasped behind back, looking quietly pleased
+    drawStorm(ctx, 330, 200, 1.05, 'normal');
+    // Tiny note peeking from his pocket
+    ctx.fillStyle = '#fff5dc';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.fillRect(322, 232, 14, 8);
+    ctx.strokeRect(322, 232, 14, 8);
+  }
+
+  const drawFns = [drawPage0, drawPage1, drawPage2, drawPage3, drawPage4, drawPage5, drawPage6];
+  const drawn = new Array(7).fill(false);
+
+  function drawPageIllustration(pageNum) {
+    if (drawn[pageNum]) return;
+    const canvas = document.getElementById('canvas-' + pageNum);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    drawFns[pageNum](ctx, canvas.width, canvas.height);
+    drawn[pageNum] = true;
+  }
+
+  let currentPage = 0;
+  const totalPages = 7;
+
+  function showPage(pageNum) {
+    document.querySelectorAll('.book-page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + pageNum);
+    if (!el) return;
+    el.classList.add('active');
+    currentPage = pageNum;
+    document.getElementById('prev-btn').disabled = currentPage === 0;
+    document.getElementById('next-btn').disabled = currentPage === totalPages - 1;
+    document.getElementById('page-counter').textContent =
+      currentPage === 0 ? '📖 Cover' : `Page ${currentPage} of ${totalPages - 1}`;
+    document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i === currentPage); });
+    drawPageIllustration(pageNum);
+    playPageTurn();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextPage() { if (currentPage < totalPages - 1) showPage(currentPage + 1); }
+  function prevPage() { if (currentPage > 0) showPage(currentPage - 1); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
+  });
+
+  const dotsEl = document.getElementById('progress-dots');
+  for (let i = 0; i < totalPages; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.addEventListener('click', () => showPage(i));
+    dotsEl.appendChild(d);
+  }
+
+  let audioCtx = null;
+  function playPageTurn() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.18, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const fade = 1 - i / data.length;
+        data[i] = (Math.random() * 2 - 1) * fade * 0.15;
+      }
+      const src = audioCtx.createBufferSource(); src.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 2000;
+      const gain = audioCtx.createGain(); gain.gain.value = 0.4;
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start();
+    } catch(e) {}
+  }
+
+  showPage(0);
+</script>
+</body>
+</html>

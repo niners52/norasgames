@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRANSPARENT — A Glass Squid Website</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@300;400;600;700&family=Dancing+Script:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #020810;
+    color: #f0f8ff;
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* === NAV === */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(2,8,16,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,170,255,0.2);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+  }
+  .nav-brand-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #00aaff;
+    letter-spacing: 1px;
+  }
+  .nav-brand-sub {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .nav-links { display: flex; gap: 30px; }
+  .nav-links a {
+    color: #f0f8ff;
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 100%;
+    bottom: 0;
+    height: 1px;
+    background: #00aaff;
+    transition: right 0.3s;
+  }
+  .nav-links a:hover { color: #00aaff; }
+  .nav-links a:hover::after { right: 0; }
+
+  /* === SECTIONS === */
+  section {
+    padding: 100px 8% 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .section-header {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.4rem;
+    color: #f0f8ff;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+    line-height: 1.5;
+  }
+  .section-sub {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #00aaff;
+    font-style: italic;
+    margin-bottom: 50px;
+  }
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: #00aaff;
+    margin-bottom: 30px;
+  }
+
+  /* === HERO === */
+  #hero {
+    padding: 0;
+    max-width: none;
+    position: relative;
+    width: 100vw;
+    height: 600px;
+    overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 600px;
+    display: block;
+  }
+  .hero-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 20px;
+    pointer-events: none;
+  }
+  .hero-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 3.4rem;
+    color: #f0f8ff;
+    letter-spacing: 6px;
+    text-shadow: 0 0 30px rgba(0,170,255,0.5);
+    margin-bottom: 16px;
+  }
+  .hero-subtitle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+  .hero-rule {
+    width: 200px;
+    height: 1px;
+    background: rgba(0,170,255,0.4);
+    margin: 20px 0;
+  }
+  .hero-scientific {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: #00aaff;
+    font-style: italic;
+    margin-bottom: 22px;
+  }
+  .hero-quote {
+    max-width: 650px;
+    font-size: 1.05rem;
+    color: rgba(240,248,255,0.85);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    color: rgba(0,170,255,0.7);
+    letter-spacing: 3px;
+    animation: fade 3s ease-in-out infinite;
+  }
+  @keyframes fade {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* === BIOLOGY === */
+  .biology-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  #anatomy-canvas {
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.2);
+    display: block;
+  }
+  .data-block {
+    margin-bottom: 30px;
+  }
+  .data-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #00aaff;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0,170,255,0.15);
+  }
+  .data-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    padding: 8px 0;
+    font-size: 0.95rem;
+  }
+  .data-row .label {
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    align-self: center;
+  }
+  .data-row .value { color: #f0f8ff; }
+
+  /* === TRANSPARENT BODY === */
+  #transparent-canvas {
+    display: block;
+    margin: 0 auto 40px;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+    max-width: 100%;
+  }
+  .fact-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .fact-card {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    padding: 26px;
+    border-radius: 4px;
+  }
+  .fact-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .fact-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: #00aaff;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+  .fact-text {
+    font-size: 0.92rem;
+    color: rgba(240,248,255,0.8);
+    line-height: 1.7;
+  }
+
+  /* === ORGANS === */
+  #organs {
+    text-align: center;
+  }
+  .organs-layout {
+    display: grid;
+    grid-template-columns: 500px 1fr;
+    gap: 50px;
+    margin-top: 30px;
+    text-align: left;
+    align-items: start;
+  }
+  #organs-canvas {
+    display: block;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.2);
+    cursor: pointer;
+  }
+  .organ-panel {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.25);
+    border-radius: 4px;
+    padding: 28px 32px;
+    min-height: 600px;
+  }
+  .organ-scientific-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem;
+    color: rgba(0,170,255,0.6);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .organ-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    color: #f0f8ff;
+  }
+  .organ-desc {
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: rgba(240,248,255,0.85);
+  }
+  .organ-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 16px;
+    background: rgba(0,170,255,0.05);
+    border-radius: 4px;
+  }
+  .organ-stat-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .organ-stat-value {
+    font-size: 0.95rem;
+    color: #00aaff;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .organ-fun-fact {
+    border-left: 3px solid #00aaff;
+    padding: 10px 14px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.15rem;
+    color: #aaddff;
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  /* === HABITAT === */
+  #depth-canvas, #map-canvas {
+    display: block;
+    margin: 30px auto;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+    max-width: 100%;
+  }
+
+  /* === DEFENCE === */
+  .defence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .defence-card {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    border-left: 3px solid #00aaff;
+    padding: 26px 30px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .defence-number {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.6rem;
+    color: rgba(0,170,255,0.3);
+    position: absolute;
+    top: 20px; right: 24px;
+  }
+  .defence-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #00aaff;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+  .defence-mechanism {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .defence-detail {
+    font-size: 0.92rem;
+    color: rgba(240,248,255,0.82);
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .defence-effectiveness {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #aaddff;
+    font-style: italic;
+    border-top: 1px solid rgba(0,170,255,0.1);
+    padding-top: 12px;
+  }
+
+  /* === FEEDING === */
+  #feeding-canvas {
+    display: block;
+    margin: 30px 0;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+    max-width: 100%;
+  }
+  .feeding-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 30px;
+  }
+  .feeding-card {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    padding: 24px;
+    border-radius: 4px;
+  }
+  .feeding-card h4 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: #00aaff;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+  .feeding-card ul { list-style: none; }
+  .feeding-card li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: rgba(240,248,255,0.8);
+    border-bottom: 1px solid rgba(0,170,255,0.07);
+  }
+  .feeding-card li::before {
+    content: '› ';
+    color: #00aaff;
+  }
+  .beak-section {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+    margin-top: 50px;
+    align-items: center;
+  }
+  #beak-canvas {
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+  }
+
+  /* === LIFECYCLE === */
+  #lifecycle {
+    text-align: center;
+  }
+  #lifecycle-canvas {
+    display: block;
+    margin: 30px auto;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+  }
+  .lifecycle-stages {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    margin-top: 30px;
+    text-align: left;
+  }
+  .lifecycle-stage {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    padding: 18px;
+    border-radius: 4px;
+  }
+  .lifecycle-stage h4 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    color: #00aaff;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .lifecycle-stage .meta {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 10px;
+  }
+  .lifecycle-stage p {
+    font-size: 0.82rem;
+    color: rgba(240,248,255,0.8);
+    line-height: 1.6;
+  }
+
+  /* === RELATED === */
+  .species-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 0.9rem;
+  }
+  .species-table th {
+    text-align: left;
+    padding: 14px 12px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55rem;
+    color: #00aaff;
+    border-bottom: 2px solid rgba(0,170,255,0.2);
+    letter-spacing: 1px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .species-table th:hover { color: #aaddff; }
+  .species-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(0,170,255,0.1);
+    color: rgba(240,248,255,0.85);
+  }
+  .species-table .sci {
+    font-style: italic;
+    color: #00aaff;
+  }
+  .species-table tr:hover td {
+    background: rgba(0,170,255,0.04);
+  }
+  .species-mini-canvas {
+    display: block;
+  }
+
+  /* === RESEARCH === */
+  .research-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 50px;
+  }
+  .research-col {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    padding: 28px 32px;
+    border-radius: 4px;
+  }
+  .research-col h4 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #00aaff;
+    margin-bottom: 18px;
+    letter-spacing: 2px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0,170,255,0.15);
+  }
+  .research-col ul { list-style: none; }
+  .research-col li {
+    padding: 8px 0;
+    font-size: 0.92rem;
+    color: rgba(240,248,255,0.85);
+  }
+  .timeline {
+    border-left: 2px solid rgba(0,170,255,0.25);
+    padding-left: 30px;
+    margin-top: 30px;
+  }
+  .timeline-item {
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: #00aaff;
+    border-radius: 50%;
+    position: absolute;
+    left: -36px;
+    top: 6px;
+    box-shadow: 0 0 10px #00aaff;
+  }
+  .timeline-year {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.7rem;
+    color: #00aaff;
+    margin-bottom: 6px;
+  }
+  .timeline-event {
+    font-size: 1rem;
+    color: #f0f8ff;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .timeline-detail {
+    font-size: 0.88rem;
+    color: rgba(240,248,255,0.7);
+  }
+
+  /* === CONSERVATION === */
+  .conservation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+  .conservation-block {
+    background: #060e1a;
+    border: 1px solid rgba(0,170,255,0.2);
+    padding: 26px 30px;
+    border-radius: 4px;
+  }
+  .conservation-block h4 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    color: #00aaff;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .conservation-block li {
+    list-style: none;
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: rgba(240,248,255,0.82);
+  }
+  .conservation-block li::before {
+    content: '◆ ';
+    color: #6644aa;
+  }
+  #foodweb-canvas {
+    display: block;
+    margin: 20px auto;
+    background: #010810;
+    border: 1px solid rgba(0,170,255,0.15);
+  }
+
+  /* === FOOTER === */
+  footer {
+    margin-top: 80px;
+    padding: 60px 8% 40px;
+    background: #010608;
+    border-top: 1px solid rgba(0,170,255,0.2);
+    text-align: center;
+  }
+  .footer-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1.2rem;
+    color: #00aaff;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+  }
+  .footer-sub {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+  }
+  .footer-sci {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #00aaff;
+    margin-bottom: 6px;
+  }
+  .footer-common {
+    color: rgba(240,248,255,0.6);
+    margin-bottom: 30px;
+  }
+  .footer-note {
+    font-size: 0.85rem;
+    color: rgba(240,248,255,0.5);
+    max-width: 500px;
+    margin: 20px auto;
+  }
+  .footer-made {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #aaddff;
+    margin: 30px 0 20px;
+  }
+  .footer-links a {
+    display: block;
+    color: #00aaff;
+    text-decoration: none;
+    margin: 8px 0;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+  .footer-links a:hover { color: #aaddff; }
+  .footer-small-note {
+    margin-top: 30px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.35);
+    font-style: italic;
+  }
+  .badge {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: rgba(0,170,255,0.1);
+    border: 1px solid #00aaff;
+    color: #00aaff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .biology-grid, .organs-layout, .research-cols, .conservation-grid, .beak-section {
+      grid-template-columns: 1fr;
+    }
+    .fact-cards, .feeding-grid, .defence-grid, .lifecycle-stages {
+      grid-template-columns: 1fr;
+    }
+    .hero-title { font-size: 2rem; letter-spacing: 3px; }
+    .nav { padding: 12px 20px; }
+    .nav-links { gap: 14px; }
+    .nav-links a { font-size: 0.6rem; letter-spacing: 1px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div>
+    <div class="nav-brand-title">TRANSPARENT</div>
+    <div class="nav-brand-sub">A Glass Squid Website</div>
+  </div>
+  <div class="nav-links">
+    <a href="#biology">BIOLOGY</a>
+    <a href="#habitat">HABITAT</a>
+    <a href="#defence">DEFENCE</a>
+    <a href="#lifecycle">LIFECYCLE</a>
+    <a href="#research">RESEARCH</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay">
+    <h1 class="hero-title">TRANSPARENT</h1>
+    <div class="hero-subtitle">A Glass Squid Website</div>
+    <div class="hero-rule"></div>
+    <div class="hero-scientific">Teuthowenia pellucida</div>
+    <p class="hero-quote">
+      "The most transparent animal in the deep ocean.<br>
+      Every organ visible. Every heartbeat observable.<br>
+      Completely see-through. Completely extraordinary."
+    </p>
+  </div>
+  <div class="scroll-indicator">SCROLL TO DIVE DEEPER ↓</div>
+</section>
+
+<section id="biology">
+  <div class="divider"></div>
+  <h2 class="section-header">WHAT IS A GLASS SQUID</h2>
+  <div class="section-sub">A creature engineered for invisibility</div>
+  <div class="biology-grid">
+    <canvas id="anatomy-canvas" width="340" height="380"></canvas>
+    <div>
+      <div class="data-block">
+        <div class="data-title">CLASSIFICATION</div>
+        <div class="data-row"><span class="label">Kingdom</span><span class="value">Animalia</span></div>
+        <div class="data-row"><span class="label">Phylum</span><span class="value">Mollusca</span></div>
+        <div class="data-row"><span class="label">Class</span><span class="value">Cephalopoda</span></div>
+        <div class="data-row"><span class="label">Order</span><span class="value">Oegopsida</span></div>
+        <div class="data-row"><span class="label">Family</span><span class="value">Cranchiidae</span></div>
+        <div class="data-row"><span class="label">Genus</span><span class="value">Teuthowenia</span></div>
+        <div class="data-row"><span class="label">Species</span><span class="value"><em>T. pellucida</em></span></div>
+      </div>
+      <div class="data-block">
+        <div class="data-title">QUICK FACTS</div>
+        <div class="data-row"><span class="label">Size</span><span class="value">15–30 cm mantle length</span></div>
+        <div class="data-row"><span class="label">Depth</span><span class="value">200–2,500 meters</span></div>
+        <div class="data-row"><span class="label">Range</span><span class="value">Southern Ocean, Atlantic, Pacific</span></div>
+        <div class="data-row"><span class="label">Diet</span><span class="value">Crustaceans, small fish</span></div>
+        <div class="data-row"><span class="label">Lifespan</span><span class="value">~2 years</span></div>
+        <div class="data-row"><span class="label">Blood</span><span class="value">Blue (hemocyanin)</span></div>
+        <div class="data-row"><span class="label">Hearts</span><span class="value">3</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="transparent-body">
+  <div class="divider"></div>
+  <h2 class="section-header">HOW TRANSPARENCY WORKS</h2>
+  <div class="section-sub">The physics of becoming invisible</div>
+  <canvas id="transparent-canvas" width="700" height="300"></canvas>
+  <div class="fact-cards" id="fact-cards"></div>
+</section>
+
+<section id="organs">
+  <div class="divider" style="margin: 0 auto 30px;"></div>
+  <h2 class="section-header">INSIDE THE GLASS SQUID</h2>
+  <div class="section-sub">Click each glowing organ to learn about its extraordinary biology</div>
+  <div class="organs-layout">
+    <canvas id="organs-canvas" width="500" height="600"></canvas>
+    <div class="organ-panel" id="organ-panel"></div>
+  </div>
+</section>
+
+<section id="habitat">
+  <div class="divider"></div>
+  <h2 class="section-header">WHERE GLASS SQUIDS LIVE</h2>
+  <div class="section-sub">A creature of the twilight zone</div>
+  <canvas id="depth-canvas" width="700" height="500"></canvas>
+  <canvas id="map-canvas" width="700" height="380"></canvas>
+</section>
+
+<section id="defence">
+  <div class="divider"></div>
+  <h2 class="section-header">SIX LAYERS OF DEFENCE</h2>
+  <div class="section-sub">The glass squid has evolved multiple independent defence mechanisms</div>
+  <div class="defence-grid" id="defence-grid"></div>
+</section>
+
+<section id="feeding">
+  <div class="divider"></div>
+  <h2 class="section-header">FEEDING ECOLOGY</h2>
+  <div class="section-sub">Patient predator of the deep</div>
+  <canvas id="feeding-canvas" width="700" height="280"></canvas>
+  <div class="feeding-grid" id="feeding-grid"></div>
+  <div class="beak-section">
+    <canvas id="beak-canvas" width="280" height="220"></canvas>
+    <div>
+      <h3 style="font-family:'Press Start 2P',cursive;font-size:0.75rem;color:#00aaff;margin-bottom:14px;letter-spacing:1px;">THE BEAK & RADULA</h3>
+      <p style="font-size:0.95rem;color:rgba(240,248,255,0.85);line-height:1.75;">
+        The only non-transparent hard structures in the entire glass squid are its chitinous beak and radula. The beak — shaped like a parrot's — is composed of cross-linked chitin proteins and is the hardest organic material the squid produces. Behind the beak lies the radula, a ribbon of recurved teeth that drags food into the oesophagus. Both structures appear as small dark shapes visible through the otherwise transparent body — often the only feature predators can see.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="lifecycle">
+  <div class="divider" style="margin: 0 auto 30px;"></div>
+  <h2 class="section-header">LIFE HISTORY OF T. PELLUCIDA</h2>
+  <div class="section-sub">From microscopic paralarva to deep sea adult</div>
+  <canvas id="lifecycle-canvas" width="500" height="500"></canvas>
+  <div class="lifecycle-stages" id="lifecycle-stages"></div>
+</section>
+
+<section id="related">
+  <div class="divider"></div>
+  <h2 class="section-header">FAMILY CRANCHIIDAE</h2>
+  <div class="section-sub">The glass squids — a family of transparent cephalopods</div>
+  <table class="species-table" id="species-table">
+    <thead>
+      <tr>
+        <th data-key="name">SCIENTIFIC NAME</th>
+        <th data-key="common">COMMON NAME</th>
+        <th data-key="size">SIZE</th>
+        <th data-key="depth">DEPTH</th>
+        <th data-key="range">RANGE</th>
+        <th data-key="notable">NOTABLE</th>
+        <th>FORM</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section id="research">
+  <div class="divider"></div>
+  <h2 class="section-header">WHAT SCIENCE KNOWS</h2>
+  <div class="section-sub">And what it does not</div>
+  <div class="research-cols">
+    <div class="research-col">
+      <h4>KNOWN</h4>
+      <ul>
+        <li>✓ Basic anatomy and organ systems</li>
+        <li>✓ Depth range and distribution</li>
+        <li>✓ Transparency mechanism (partially)</li>
+        <li>✓ Diet composition (from stomach contents)</li>
+        <li>✓ Reproductive strategy (semelparous)</li>
+        <li>✓ Diel vertical migration pattern</li>
+        <li>✓ Defence sphere behaviour</li>
+        <li>✓ Counter-illumination mechanism</li>
+        <li>✓ Role as prey species</li>
+      </ul>
+    </div>
+    <div class="research-col">
+      <h4>UNKNOWN</h4>
+      <ul>
+        <li>? Exact mating behaviour — never directly observed</li>
+        <li>? Precise spawning locations</li>
+        <li>? Social structure — solitary or aggregating?</li>
+        <li>? Full sensory capabilities</li>
+        <li>? Lifespan precision — estimates only</li>
+        <li>? Communication methods</li>
+        <li>? How transparency is maintained through growth</li>
+        <li>? Full neurological capability</li>
+      </ul>
+    </div>
+  </div>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<section id="conservation">
+  <div class="divider"></div>
+  <h2 class="section-header">GLASS SQUIDS IN THE ECOSYSTEM</h2>
+  <div class="section-sub">An unseen pillar of the deep sea food web</div>
+  <div class="conservation-grid">
+    <div class="conservation-block">
+      <h4>ECOLOGICAL ROLE</h4>
+      <ul>
+        <li>Major prey for sperm whales, elephant seals, albatross, tuna</li>
+        <li>Critical link between mesopelagic and surface ecosystems</li>
+        <li>One of the most abundant invertebrates in the Southern Ocean</li>
+        <li>Carbon transport via daily vertical migration</li>
+      </ul>
+    </div>
+    <div class="conservation-block">
+      <h4>CURRENT STATUS</h4>
+      <ul>
+        <li>Not assessed for IUCN Red List — insufficient data</li>
+        <li>No direct commercial fishery</li>
+        <li>Bycatch in some deep water fisheries</li>
+        <li>Climate change: mesopelagic oxygen content shifting</li>
+        <li>Ocean acidification may affect transparency mechanism</li>
+      </ul>
+    </div>
+  </div>
+  <canvas id="foodweb-canvas" width="700" height="400"></canvas>
+</section>
+
+<footer>
+  <div class="footer-title">TRANSPARENT</div>
+  <div class="footer-sub">A GLASS SQUID WEBSITE</div>
+  <div class="footer-sci">Teuthowenia pellucida</div>
+  <div class="footer-common">Southern Glass Squid</div>
+  <div class="footer-note">All scientific information verified against published marine biology research.</div>
+  <div class="footer-made">Made with 💙 by Nora</div>
+  <div class="footer-links">
+    <a href="#">← Back to Nora's Gamer Studio</a>
+    <a href="#">← Back to The Deep Blue Studio</a>
+    <a href="#">← Back to The Midnight Ocean</a>
+  </div>
+  <div class="footer-small-note">The glass squid also appears in The Midnight Ocean and The Deep Blue Studio — Nora's other websites.</div>
+  <div id="badge-container"></div>
+</footer>
+
+<script>
+// === DATA ===
+const transparencyFacts = [
+  { title: 'Cellular Architecture', icon: '🔬', text: 'The cells in the glass squid\'s mantle are arranged with remarkable precision — oriented so that refractive indices match across cell boundaries. Light passes through without scattering. This requires extremely consistent cell size, shape, and water content maintained throughout the squid\'s life.' },
+  { title: 'Index Matching', icon: '💡', text: 'Transparency requires that the refractive index — the way material bends light — is the same throughout the tissue. The glass squid achieves this through special proteins that regulate cellular fluid composition. The result is tissue optically indistinguishable from the surrounding seawater.' },
+  { title: 'Why Only Deep Sea?', icon: '🌊', text: 'Transparency as camouflage only works in the deep ocean. In shallow water with directional sunlight a transparent animal still casts a shadow and refracts light visibly. Below 200 meters where light is diffuse and dim transparency becomes near-perfect invisibility.' },
+];
+
+const organScience = {
+  brain: {
+    name: 'The Brain', scientific: 'Cerebral ganglion', color: '#4488ff',
+    fullDesc: 'The cephalopod brain is an extraordinarily complex structure consisting of lobes surrounding the oesophagus — the tube that carries food from the beak to the stomach. This arrangement means that food must physically pass through the brain with every swallow. To prevent injury, squids must macerate food into small pieces before swallowing. The cerebral ganglion controls learning, memory, and complex behaviour.',
+    stat1: { label: 'Neuron count', value: '~500 million' },
+    stat2: { label: 'Location', value: 'Around oesophagus' },
+    funFact: 'Every swallow of food passes directly through the brain.',
+    pos: { x: 0, y: -0.16, r: 0.07 }
+  },
+  hearts: {
+    name: 'The Three Hearts', scientific: 'Cor branchiale + Cor systemicum', color: '#ff3344',
+    fullDesc: 'Cephalopods have three hearts. Two branchial hearts pump deoxygenated blood to the gills where gas exchange occurs. The systemic heart then pumps oxygenated blood throughout the body. The systemic heart stops beating during jet propulsion swimming — which is why cephalopods tire rapidly. The blood is oxygenated by hemocyanin — a copper-based protein that turns blood blue when oxygenated.',
+    stat1: { label: 'Heart count', value: '3' },
+    stat2: { label: 'Blood colour', value: 'Blue (copper)' },
+    funFact: 'The main heart stops during jet propulsion swimming.',
+    pos: { x: 0, y: 0.06, r: 0.08 }
+  },
+  eyes: {
+    name: 'The Eyes', scientific: 'Oculus cephalopodi', color: '#ffcc22',
+    fullDesc: 'Glass squid eyes can rotate independently. In the dim mesopelagic zone each eye adopts a specific orientation — one upward to detect silhouettes against the surface light, one downward into the darkness. The ventral surface of each eye contains a photophore — a light-producing organ that emits downward-facing light matching the ambient downwelling light, cancelling the shadow the eye would otherwise cast.',
+    stat1: { label: 'Rotation', value: 'Independent' },
+    stat2: { label: 'Photophore', value: 'On each eye' },
+    funFact: 'Built-in lights cancel the shadow each eye would otherwise cast.',
+    pos: { x: 0, y: -0.26, r: 0.1 }
+  },
+  ink_sac: {
+    name: 'The Ink Sac', scientific: 'Glandula atramento', color: '#8844ff',
+    fullDesc: 'Unlike most cephalopods whose ink is composed of melanin, the glass squid\'s ink sac contains bioluminescent compounds that produce a violet glow when ejected. At 500 meters depth, black ink would be invisible. Luminescent ink blends with the ambient bioluminescence while simultaneously stimulating the predator\'s vision and interfering with its chemoreceptors — disabling its ability to detect the squid chemically.',
+    stat1: { label: 'Colour', value: 'Bioluminescent violet' },
+    stat2: { label: 'Function', value: 'Visual + chemical' },
+    funFact: 'Also disables a predator\'s sense of smell and taste.',
+    pos: { x: 0.08, y: 0.17, r: 0.07 }
+  },
+  coelom: {
+    name: 'The Coelom', scientific: 'Cavum coelomica', color: '#44ffcc',
+    fullDesc: 'The coelom is a fluid-filled cavity that serves as the glass squid\'s primary buoyancy mechanism. By concentrating ammonium chloride (NH₄Cl) within this cavity, the squid achieves neutral buoyancy — hovering at depth without active swimming. Ammonium chloride solution has a lower density than seawater. This conserves enormous amounts of energy and the trade-off is that ammonium chloride makes the squid\'s flesh unpalatable.',
+    stat1: { label: 'Mechanism', value: 'Ammonium chloride' },
+    stat2: { label: 'Function', value: 'Neutral buoyancy' },
+    funFact: 'Makes the squid\'s flesh taste bad — accidental protection.',
+    pos: { x: 0, y: 0.05, r: 0.14 }
+  },
+  mantle: {
+    name: 'The Mantle', scientific: 'Mantelium', color: '#00aaff',
+    fullDesc: 'The mantle is the main muscular body of the squid. In the glass squid it is composed of muscle tissue with extraordinary optical properties. The cells are arranged such that refractive indices match at every cellular boundary — light passes through without reflection. The mantle also contains chromatophores — pigment cells that allow minor adjustments in opacity for intraspecies communication.',
+    stat1: { label: 'Transparency', value: 'Near-perfect' },
+    stat2: { label: 'Chromatophores', value: 'Present' },
+    funFact: 'Can adjust opacity slightly to communicate with other glass squids.',
+    pos: { x: 0, y: 0, r: 0.27 }
+  },
+};
+
+const defenceSystems = [
+  { number: '01', name: 'Structural Transparency', mechanism: 'Optical', detail: 'The mantle tissue achieves near-perfect optical transparency through precise cellular architecture. Refractive index matching across all cellular boundaries eliminates light scattering. In diffuse deep sea light this renders the squid effectively invisible — no outline, no shadow, no visual profile.', effectiveness: 'Highly effective below 200m — less effective near surface' },
+  { number: '02', name: 'Ventral Photophores', mechanism: 'Counter-illumination', detail: 'Photophores on the lower surface of each eye produce downward-facing bioluminescence calibrated to match downwelling ambient light. This cancels the silhouette an animal would otherwise present when viewed from below — a technique called counter-illumination.', effectiveness: 'Eliminates silhouette from below — primary predation direction' },
+  { number: '03', name: 'Bioluminescent Ink', mechanism: 'Sensory disruption', detail: 'The ink sac produces violet-luminescent ink rather than melanin ink. The cloud is visible in the dark mesopelagic zone, confusing predators visually. Simultaneously, ink compounds interfere with olfactory and gustatory chemoreceptors, temporarily disabling chemical senses.', effectiveness: 'Multi-modal — visual, olfactory, and gustatory' },
+  { number: '04', name: 'The Defence Sphere', mechanism: 'Morphological', detail: 'When threatened and unable to escape, T. pellucida adopts a distinctive defence posture: arms tucked tightly inward and the coelom inflated, producing a spherical body form. This reduces visible surface area and presents a non-biological silhouette that confuses strike-targeting.', effectiveness: 'Last resort — reduces predation success rate' },
+  { number: '05', name: 'Depth Selection', mechanism: 'Behavioural', detail: 'Glass squids perform diel vertical migration — descending to deeper water during daylight hours and ascending toward the surface at night. This behaviour minimizes overlap with visual predators that hunt in better-lit waters.', effectiveness: 'Reduces predator encounter rate significantly' },
+  { number: '06', name: 'Chemical Deterrence', mechanism: 'Chemical', detail: 'The ammonium chloride solution within the coelom that provides buoyancy also makes the squid\'s flesh highly unpalatable. Predators that have consumed glass squids learn aversion. The buoyancy function is primary; chemical deterrence is an emergent benefit.', effectiveness: 'Learned aversion — long-term population effect' },
+];
+
+const feedingData = [
+  { title: 'Primary Prey', items: ['Euphausiids (krill)', 'Small myctophid fish', 'Copepods', 'Other small crustaceans'] },
+  { title: 'Hunting Method', items: ['Drift hunting on currents', 'Chemoreception detection', 'Strike range: 2× mantle length', 'Sucker rings with denticles'] },
+  { title: 'Feeding Frequency', items: ['Primarily nocturnal', 'Surface migration for prey', 'Intermittent large meals', 'Reduced metabolism between'] },
+];
+
+const lifeCycleStages = [
+  { angle: -90, emoji: '🥚', stage: 'Spawning', depth: 'Surface–200m', duration: 'Weeks', description: 'Adults migrate toward surface to spawn. Each female produces thousands of eggs. Adults die after spawning — semelparous reproduction.' },
+  { angle: -18, emoji: '🔬', stage: 'Paralarvae', depth: '0–50m', duration: '1–2 months', description: 'Microscopic on hatching — 1–3mm. Drift in surface currents. Feed on phytoplankton. Already transparent.' },
+  { angle: 54, emoji: '🌱', stage: 'Juvenile', depth: '50–200m', duration: '2–4 months', description: 'Descend as they grow. Coelom develops providing buoyancy. Begin vertical migration behaviour.' },
+  { angle: 126, emoji: '🦑', stage: 'Subadult', depth: '200–1000m', duration: '6–12 months', description: 'Full depth range established. All defence systems operational. Active hunting. Eye photophores fully functional.' },
+  { angle: 198, emoji: '✦', stage: 'Adult', depth: '200–2500m', duration: 'Final months', description: 'Maximum size: 15–30cm mantle length. Reproductive maturity. Prepares for single spawning event.' },
+];
+
+const relatedSpecies = [
+  { name: 'Teuthowenia pellucida', common: 'Southern Glass Squid', size: '15–30 cm', depth: '200–2500 m', range: 'Southern Ocean', notable: 'Subject species', sizeRel: 0.7 },
+  { name: 'Cranchia scabra', common: "Cranch's Glass Squid", size: '15 cm', depth: '200–1000 m', range: 'All oceans', notable: 'Tubercles on mantle', sizeRel: 0.5 },
+  { name: 'Galiteuthis glacialis', common: 'Glass Squid', size: 'Up to 100 cm', depth: '0–2000 m', range: 'Antarctic', notable: 'Largest cranchiid', sizeRel: 1 },
+  { name: 'Leachia pacifica', common: 'Pacific Glass Squid', size: '8–15 cm', depth: '0–700 m', range: 'Pacific Ocean', notable: 'Extensive photophores', sizeRel: 0.4 },
+  { name: 'Taonius pavo', common: 'Peacock Glass Squid', size: '25 cm', depth: '300–1500 m', range: 'N. Pacific, Atlantic', notable: 'Large fins', sizeRel: 0.65 },
+];
+
+const researchTimeline = [
+  { year: '1844', event: 'First scientific description', detail: 'Teuthowenia pellucida first formally described from specimen collections.' },
+  { year: '1977', event: 'Vertical migration documented', detail: 'Diel vertical migration confirmed through net sampling at different depths across 24-hour cycles.' },
+  { year: '1990s', event: 'Deep sea cameras reach habitat', detail: 'ROV technology finally capable of reaching mesopelagic depths allows first observations of living specimens.' },
+  { year: '2004', event: 'Counter-illumination described', detail: 'Detailed study of eye photophores confirms counter-illumination function.' },
+  { year: '2010s', event: 'Transparency mechanism studied', detail: 'Cell biology of transparency investigated. Index matching confirmed as primary mechanism.' },
+  { year: 'Ongoing', event: 'Behaviour studies continue', detail: 'Mating, communication, and full sensory range remain poorly understood.' },
+];
+
+// === MAIN SQUID DRAWING ===
+function drawTransparentSquid(ctx, cx, cy, size, frameCount) {
+  const float = frameCount ? Math.sin(frameCount * 0.025) * (size * 0.06) : 0;
+  cy += float;
+
+  ctx.save();
+
+  // Tentacles
+  ctx.strokeStyle = 'rgba(0,170,255,0.18)';
+  ctx.lineWidth = Math.max(0.8, size * 0.02);
+  ctx.lineCap = 'round';
+  for (let t = 0; t < 10; t++) {
+    const isLong = t < 2;
+    const baseAngle = (t / 10) * Math.PI * 1.4 - Math.PI * 0.2;
+    const wave = frameCount ? frameCount * 0.03 + t * 0.7 : t;
+    const len = isLong ? size * 1.3 + Math.sin(wave) * (size * 0.08) : size * 0.85 + Math.sin(wave) * (size * 0.07);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(baseAngle) * size * 0.15, cy + size * 0.38);
+    ctx.bezierCurveTo(
+      cx + Math.cos(baseAngle) * len * 0.35, cy + size * 0.38 + len * 0.45,
+      cx + Math.cos(baseAngle) * len * 0.65, cy + size * 0.38 + len * 0.82,
+      cx + Math.cos(baseAngle) * len * 0.7, cy + size * 0.38 + len
+    );
+    ctx.stroke();
+    if (!isLong) {
+      ctx.fillStyle = 'rgba(0,170,255,0.12)';
+      for (let s = 0; s < 3; s++) {
+        const t2 = (s + 1) / 4;
+        const sx = cx + Math.cos(baseAngle) * len * 0.35 * t2;
+        const sy = cy + size * 0.38 + len * 0.45 * t2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, size * 0.02, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Mantle
+  ctx.fillStyle = 'rgba(0,170,255,0.04)';
+  ctx.strokeStyle = 'rgba(0,170,255,0.22)';
+  ctx.lineWidth = 1;
+  ctx.shadowColor = 'rgba(0,170,255,0.3)';
+  ctx.shadowBlur = size * 0.08;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, size * 0.27, size * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Fins
+  ctx.fillStyle = 'rgba(0,170,255,0.07)';
+  ctx.strokeStyle = 'rgba(0,170,255,0.18)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.27, cy - size * 0.05);
+  ctx.bezierCurveTo(cx - size * 0.45, cy - size * 0.22, cx - size * 0.42, cy + size * 0.12, cx - size * 0.27, cy + size * 0.12);
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + size * 0.27, cy - size * 0.05);
+  ctx.bezierCurveTo(cx + size * 0.45, cy - size * 0.22, cx + size * 0.42, cy + size * 0.12, cx + size * 0.27, cy + size * 0.12);
+  ctx.fill(); ctx.stroke();
+
+  // Tail
+  ctx.strokeStyle = 'rgba(0,170,255,0.18)';
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.27, cy - size * 0.4);
+  ctx.lineTo(cx, cy - size * 0.62);
+  ctx.lineTo(cx + size * 0.27, cy - size * 0.4);
+  ctx.stroke();
+
+  // Organs
+  const pulse = frameCount ? 0.6 + Math.sin(frameCount * 0.04) * 0.3 : 0.8;
+
+  // Brain
+  ctx.shadowColor = '#4488ff';
+  ctx.shadowBlur = size * 0.1 * pulse;
+  ctx.fillStyle = `rgba(68,136,255,${0.4 * pulse})`;
+  ctx.beginPath();
+  ctx.ellipse(cx - size * 0.06, cy - size * 0.16, size * 0.07, size * 0.04, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + size * 0.06, cy - size * 0.16, size * 0.07, size * 0.04, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hearts
+  const hb = frameCount ? (Math.sin(frameCount * 0.1) > 0.7 ? 1.3 : 1) : 1;
+  ctx.shadowColor = '#ff3344';
+  ctx.shadowBlur = size * 0.09 * pulse;
+  ctx.fillStyle = `rgba(255,51,68,${0.45 * pulse})`;
+  [-size * 0.1, 0, size * 0.1].forEach(ox => {
+    ctx.beginPath();
+    ctx.arc(cx + ox, cy + size * 0.06, size * 0.035 * hb, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Eyes
+  ctx.shadowColor = '#ffcc22';
+  ctx.shadowBlur = size * 0.14 * pulse;
+  ctx.fillStyle = `rgba(255,204,34,${0.55 * pulse})`;
+  [[-size * 0.1, -size * 0.26], [size * 0.1, -size * 0.26]].forEach(([ox, oy]) => {
+    ctx.fillStyle = `rgba(255,204,34,${0.55 * pulse})`;
+    ctx.shadowColor = '#ffcc22';
+    ctx.shadowBlur = size * 0.14 * pulse;
+    ctx.beginPath();
+    ctx.arc(cx + ox, cy + oy, size * 0.065, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(cx + ox, cy + oy, size * 0.03, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(cx + ox + size * 0.02, cy + oy - size * 0.02, size * 0.012, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Ink sac
+  ctx.shadowColor = '#8844ff';
+  ctx.shadowBlur = size * 0.09 * pulse;
+  ctx.fillStyle = `rgba(136,68,255,${0.38 * pulse})`;
+  ctx.beginPath();
+  ctx.ellipse(cx + size * 0.08, cy + size * 0.17, size * 0.07, size * 0.05, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Coelom
+  ctx.shadowColor = '#44ffcc';
+  ctx.shadowBlur = size * 0.08 * pulse;
+  ctx.fillStyle = `rgba(68,255,204,${0.2 * pulse})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + size * 0.05, size * 0.14, size * 0.22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+// === HERO ===
+function drawHeroSquid(ctx, W, H, frameCount) {
+  ctx.fillStyle = '#000205';
+  ctx.fillRect(0, 0, W, H);
+
+  const spotlight = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, 280);
+  spotlight.addColorStop(0, 'rgba(0,50,100,0.18)');
+  spotlight.addColorStop(1, 'transparent');
+  ctx.fillStyle = spotlight;
+  ctx.fillRect(0, 0, W, H);
+
+  for (let p = 0; p < 60; p++) {
+    const px = (p * 173 + frameCount * 0.08) % W;
+    const py = (p * 97 - frameCount * 0.05 + H * 2) % H;
+    const alpha = 0.1 + Math.sin(frameCount * 0.03 + p) * 0.08;
+    ctx.fillStyle = `rgba(0,170,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 0.8 + (p % 3) * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.rotate(frameCount * 0.002);
+  drawTransparentSquid(ctx, 0, 0, 150, frameCount);
+  ctx.restore();
+}
+
+// === ANATOMY ILLUSTRATION ===
+function drawAnatomyIllustration(ctx, frameCount) {
+  const cx = 170, cy = 200;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, 340, 380);
+
+  ctx.strokeStyle = 'rgba(0,170,255,0.05)';
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g < 340; g += 20) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 380); ctx.stroke();
+  }
+  for (let g = 0; g < 380; g += 20) {
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(340, g); ctx.stroke();
+  }
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(30, 360); ctx.lineTo(130, 360); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('10 cm', 80, 355);
+
+  drawTransparentSquid(ctx, cx, cy, 75, frameCount);
+
+  drawAnatomyLabel(ctx, cx + 12, cy - 35, cx + 110, cy - 70, 'Mantle');
+  drawAnatomyLabel(ctx, cx - 30, cy - 5, cx - 120, cy - 50, 'Fins');
+  drawAnatomyLabel(ctx, cx + 18, cy + 8, cx + 115, cy + 0, 'Chromatophores');
+  drawAnatomyLabel(ctx, cx - 18, cy + 22, cx - 120, cy + 30, 'Siphon');
+  drawAnatomyLabel(ctx, cx + 5, cy + 70, cx + 105, cy + 90, 'Arms (×8)');
+  drawAnatomyLabel(ctx, cx - 8, cy - 22, cx - 120, cy - 10, 'Photophore');
+}
+
+function drawAnatomyLabel(ctx, fromX, fromY, toX, toY, label) {
+  ctx.strokeStyle = 'rgba(0,170,255,0.5)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(fromX, fromY);
+  ctx.lineTo(toX, toY);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(0,170,255,0.85)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = toX > fromX ? 'left' : 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, toX + (toX > fromX ? 4 : -4), toY);
+}
+
+// === TRANSPARENCY EXPLAINER ===
+function drawTransparencyExplainer(ctx, frameCount) {
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, 700, 300);
+
+  const cols = [
+    { x: 130, label: 'Opaque Fish', transparent: false, draw: 'fish' },
+    { x: 350, label: 'Glass', transparent: true, draw: 'glass' },
+    { x: 570, label: 'Glass Squid', transparent: true, draw: 'squid' },
+  ];
+
+  for (let ray = 0; ray < 5; ray++) {
+    const ry = 70 + ray * 30;
+    const alpha = 0.6;
+    cols.forEach(col => {
+      ctx.strokeStyle = `rgba(255,220,100,${alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(col.x - 90, ry);
+      ctx.lineTo(col.x - 35, ry);
+      ctx.stroke();
+
+      if (col.transparent) {
+        ctx.strokeStyle = `rgba(255,220,100,${alpha * 0.7})`;
+        ctx.beginPath();
+        ctx.moveTo(col.x + 35, ry);
+        ctx.lineTo(col.x + 90, ry);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = `rgba(255,220,100,${alpha * 0.4})`;
+        ctx.beginPath();
+        ctx.moveTo(col.x - 35, ry);
+        ctx.lineTo(col.x - 90, ry - 15 + ray * 5);
+        ctx.stroke();
+      }
+    });
+  }
+
+  // Draw shapes
+  cols.forEach(col => {
+    if (col.draw === 'fish') {
+      ctx.fillStyle = 'rgba(255,136,68,0.85)';
+      ctx.strokeStyle = 'rgba(255,180,120,1)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(col.x, 150, 30, 18, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(col.x + 28, 150);
+      ctx.lineTo(col.x + 48, 135);
+      ctx.lineTo(col.x + 48, 165);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(col.x - 12, 146, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (col.draw === 'glass') {
+      ctx.fillStyle = 'rgba(170,221,255,0.08)';
+      ctx.strokeStyle = 'rgba(170,221,255,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(col.x - 25, 110, 50, 80);
+      ctx.strokeRect(col.x - 25, 110, 50, 80);
+    } else {
+      drawTransparentSquid(ctx, col.x, 150, 50, frameCount);
+    }
+  });
+
+  cols.forEach(col => {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '11px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(col.label, col.x, 250);
+  });
+
+  // Dividers
+  [240, 460].forEach(x => {
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath();
+    ctx.moveTo(x, 20); ctx.lineTo(x, 270);
+    ctx.stroke();
+  });
+}
+
+// === ORGANS CANVAS ===
+let hoveredOrgan = null;
+let selectedOrgan = 'mantle';
+const organHitboxes = {};
+
+function drawOrgansCanvas(ctx, W, H, frameCount) {
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(0,170,255,0.04)';
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g < W; g += 25) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, H); ctx.stroke();
+  }
+  for (let g = 0; g < H; g += 25) {
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(W, g); ctx.stroke();
+  }
+
+  const cx = W / 2;
+  const cy = H / 2;
+  const size = 220;
+
+  drawTransparentSquid(ctx, cx, cy, size, frameCount);
+
+  // Build hitboxes & draw highlight rings
+  Object.keys(organScience).forEach(key => {
+    const o = organScience[key];
+    const ox = cx + o.pos.x * size;
+    const oy = cy + o.pos.y * size + Math.sin(frameCount * 0.025) * (size * 0.06);
+    const r = o.pos.r * size;
+    organHitboxes[key] = { x: ox, y: oy, r };
+
+    if (selectedOrgan === key || hoveredOrgan === key) {
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(ox, oy, r + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label
+      ctx.fillStyle = o.color;
+      ctx.font = '10px Nunito, sans-serif';
+      ctx.textAlign = 'left';
+      const lx = ox + r + 14;
+      const ly = oy;
+      ctx.beginPath();
+      ctx.moveTo(ox + r + 8, oy);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+      ctx.fillText(o.name.toUpperCase(), lx + 4, ly + 3);
+    }
+  });
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '10px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('TEUTHOWENIA PELLUCIDA — ANATOMY', 20, 25);
+  ctx.textAlign = 'right';
+  ctx.fillText('CLICK TO EXPLORE', W - 20, 25);
+}
+
+function setupOrganClicks() {
+  const canvas = document.getElementById('organs-canvas');
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    // Check organs in reverse order so smaller ones get priority
+    const order = ['eyes', 'brain', 'hearts', 'ink_sac', 'coelom', 'mantle'];
+    for (const key of order) {
+      const h = organHitboxes[key];
+      if (!h) continue;
+      const dx = x - h.x, dy = y - h.y;
+      if (dx*dx + dy*dy <= (h.r + 8) * (h.r + 8)) {
+        selectedOrgan = key;
+        renderOrganPanel();
+        saveDiscovery(key);
+        return;
+      }
+    }
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    let found = null;
+    const order = ['eyes', 'brain', 'hearts', 'ink_sac', 'coelom', 'mantle'];
+    for (const key of order) {
+      const h = organHitboxes[key];
+      if (!h) continue;
+      const dx = x - h.x, dy = y - h.y;
+      if (dx*dx + dy*dy <= (h.r + 8) * (h.r + 8)) {
+        found = key; break;
+      }
+    }
+    hoveredOrgan = found;
+    canvas.style.cursor = found ? 'pointer' : 'default';
+  });
+}
+
+function renderOrganPanel() {
+  const o = organScience[selectedOrgan];
+  document.getElementById('organ-panel').innerHTML = `
+    <div class="organ-scientific-name">${o.scientific}</div>
+    <div class="organ-name">${o.name}</div>
+    <div class="organ-desc">${o.fullDesc}</div>
+    <div class="organ-stats">
+      <div>
+        <div class="organ-stat-label">${o.stat1.label}</div>
+        <div class="organ-stat-value">${o.stat1.value}</div>
+      </div>
+      <div>
+        <div class="organ-stat-label">${o.stat2.label}</div>
+        <div class="organ-stat-value">${o.stat2.value}</div>
+      </div>
+    </div>
+    <div class="organ-fun-fact">${o.funFact}</div>
+  `;
+}
+
+// === DEPTH CHART ===
+function drawDepthChart(ctx, frameCount) {
+  const W = 700, H = 500;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  const zones = [
+    { y: 60, h: 70, color: '#0066aa', label: '0–200m  ·  EPIPELAGIC  ·  Sunlit Zone', light: 0.9 },
+    { y: 130, h: 110, color: '#003a72', label: '200–1000m  ·  MESOPELAGIC  ·  Twilight Zone', light: 0.3 },
+    { y: 240, h: 130, color: '#001a4a', label: '1000–4000m  ·  BATHYPELAGIC  ·  Midnight Zone', light: 0.05 },
+    { y: 370, h: 100, color: '#000a26', label: '4000m+  ·  ABYSSOPELAGIC  ·  Abyssal Zone', light: 0 },
+  ];
+
+  zones.forEach(z => {
+    const grad = ctx.createLinearGradient(0, z.y, 0, z.y + z.h);
+    grad.addColorStop(0, z.color);
+    grad.addColorStop(1, z.color);
+    ctx.fillStyle = grad;
+    ctx.fillRect(60, z.y, W - 120, z.h);
+  });
+
+  // Light rays in upper zones
+  for (let i = 0; i < 12; i++) {
+    const x = 70 + i * 50;
+    const grad = ctx.createLinearGradient(x, 60, x, 250);
+    grad.addColorStop(0, 'rgba(255,240,180,0.3)');
+    grad.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, 60, 2, 190);
+  }
+
+  // Surface line
+  ctx.strokeStyle = 'rgba(0,170,255,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(60, 60); ctx.lineTo(W - 60, 60);
+  ctx.stroke();
+
+  // Zone labels
+  zones.forEach(z => {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '10px Nunito, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(z.label, 70, z.y + 16);
+  });
+
+  // Depth markers
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = 'right';
+  [['0m', 60], ['200m', 130], ['1000m', 240], ['4000m', 370], ['11000m', 470]].forEach(([l, y]) => {
+    ctx.fillText(l, 55, y + 3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.beginPath();
+    ctx.moveTo(56, y); ctx.lineTo(60, y); ctx.stroke();
+  });
+
+  // Pressure
+  ctx.textAlign = 'left';
+  [['1 atm', 60], ['20 atm', 130], ['100 atm', 240], ['400 atm', 370], ['1100 atm', 470]].forEach(([l, y]) => {
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillText(l, W - 55, y + 3);
+  });
+
+  // Glass squid in mesopelagic
+  drawTransparentSquid(ctx, 200, 195, 36, frameCount);
+
+  // Other creatures (small dots)
+  ctx.fillStyle = 'rgba(255,200,100,0.6)';
+  ctx.beginPath(); ctx.arc(120, 95, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,150,150,0.6)';
+  ctx.beginPath(); ctx.arc(450, 290, 4, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(150,200,255,0.6)';
+  ctx.beginPath(); ctx.arc(550, 410, 3, 0, Math.PI*2); ctx.fill();
+
+  // Arrow to glass squid
+  ctx.strokeStyle = '#00aaff';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(260, 195); ctx.lineTo(340, 195);
+  ctx.stroke();
+  ctx.fillStyle = '#00aaff';
+  ctx.font = 'bold 10px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('GLASS SQUID HABITAT', 345, 192);
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.fillStyle = 'rgba(170,221,255,0.85)';
+  ctx.fillText('Temp: 4–8°C  ·  Pressure: 20–100 atm', 345, 205);
+  ctx.fillText('Light: <1% surface  ·  O₂: reduced', 345, 218);
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = 'bold 11px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('OCEAN DEPTH PROFILE — VERTICAL DISTRIBUTION', W/2, 30);
+}
+
+// === WORLD MAP ===
+function drawWorldMap(ctx) {
+  const W = 700, H = 380;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  // Ocean
+  ctx.fillStyle = '#031426';
+  ctx.fillRect(40, 50, W - 80, H - 100);
+
+  // Grid lat/lon
+  ctx.strokeStyle = 'rgba(0,170,255,0.08)';
+  ctx.lineWidth = 0.5;
+  for (let g = 40; g < W - 40; g += 60) {
+    ctx.beginPath(); ctx.moveTo(g, 50); ctx.lineTo(g, H - 50); ctx.stroke();
+  }
+  for (let g = 50; g < H - 50; g += 40) {
+    ctx.beginPath(); ctx.moveTo(40, g); ctx.lineTo(W - 40, g); ctx.stroke();
+  }
+
+  // Stylized continents
+  ctx.fillStyle = '#0a1a2a';
+  ctx.strokeStyle = 'rgba(0,170,255,0.3)';
+  ctx.lineWidth = 0.8;
+
+  // North America
+  ctx.beginPath();
+  ctx.moveTo(80, 90); ctx.lineTo(170, 80); ctx.lineTo(190, 130); ctx.lineTo(160, 180); ctx.lineTo(130, 170); ctx.lineTo(80, 130);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // South America
+  ctx.beginPath();
+  ctx.moveTo(170, 200); ctx.lineTo(200, 195); ctx.lineTo(210, 270); ctx.lineTo(180, 290); ctx.lineTo(165, 240);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Europe/Africa
+  ctx.beginPath();
+  ctx.moveTo(310, 90); ctx.lineTo(370, 95); ctx.lineTo(390, 200); ctx.lineTo(360, 280); ctx.lineTo(320, 290); ctx.lineTo(310, 200);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Asia
+  ctx.beginPath();
+  ctx.moveTo(400, 80); ctx.lineTo(530, 90); ctx.lineTo(560, 150); ctx.lineTo(500, 190); ctx.lineTo(420, 170); ctx.lineTo(395, 130);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Australia
+  ctx.beginPath();
+  ctx.moveTo(520, 230); ctx.lineTo(580, 235); ctx.lineTo(595, 270); ctx.lineTo(540, 280);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Antarctica
+  ctx.fillRect(40, 310, W - 80, 20);
+  ctx.strokeRect(40, 310, W - 80, 20);
+
+  // Glass squid distribution - highlighted regions
+  ctx.fillStyle = 'rgba(0,170,255,0.18)';
+  // Southern Ocean (prominent)
+  ctx.fillRect(40, 280, W - 80, 30);
+  // South Atlantic
+  ctx.beginPath();
+  ctx.ellipse(250, 240, 60, 30, 0, 0, Math.PI*2); ctx.fill();
+  // South Pacific
+  ctx.beginPath();
+  ctx.ellipse(80, 250, 40, 25, 0, 0, Math.PI*2); ctx.fill();
+  // Indian Ocean
+  ctx.beginPath();
+  ctx.ellipse(450, 240, 50, 25, 0, 0, Math.PI*2); ctx.fill();
+
+  // Research site dots
+  [[260, 245], [80, 250], [450, 240], [350, 295], [180, 290]].forEach(([x, y]) => {
+    ctx.fillStyle = '#00aaff';
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowColor = '#00aaff';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // Title and legend
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = 'bold 11px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GLOBAL DISTRIBUTION — TEUTHOWENIA PELLUCIDA & RELATIVES', W/2, 28);
+
+  ctx.fillStyle = 'rgba(0,170,255,0.6)';
+  ctx.fillRect(50, 350, 16, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Confirmed glass squid range', 72, 359);
+  ctx.fillStyle = '#00aaff';
+  ctx.beginPath(); ctx.arc(280, 355, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillText('Key research sites', 290, 359);
+}
+
+// === FEEDING SEQUENCE ===
+function drawFeedingSequence(ctx, frameCount) {
+  const W = 700, H = 280;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  const steps = [
+    { x: 80, label: 'DETECT', desc: 'Chemoreception' },
+    { x: 220, label: 'APPROACH', desc: 'Silent drift' },
+    { x: 360, label: 'STRIKE', desc: 'Tentacle deploy' },
+    { x: 500, label: 'CAPTURE', desc: 'Sucker rings' },
+    { x: 620, label: 'PROCESS', desc: 'Beak & radula' },
+  ];
+
+  // Connecting line
+  ctx.strokeStyle = 'rgba(0,170,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(80, 130); ctx.lineTo(620, 130);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Active step pulse
+  const activeStep = Math.floor(frameCount * 0.02) % 5;
+
+  steps.forEach((s, i) => {
+    const isActive = i === activeStep;
+    const r = isActive ? 32 : 26;
+
+    // Outer glow if active
+    if (isActive) {
+      ctx.shadowColor = '#00aaff';
+      ctx.shadowBlur = 20;
+    }
+    ctx.fillStyle = isActive ? 'rgba(0,170,255,0.18)' : 'rgba(0,170,255,0.06)';
+    ctx.strokeStyle = isActive ? '#00aaff' : 'rgba(0,170,255,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(s.x, 130, r, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Number
+    ctx.fillStyle = isActive ? '#00aaff' : 'rgba(255,255,255,0.4)';
+    ctx.font = 'bold 14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1).padStart(2, '0'), s.x, 135);
+
+    // Label
+    ctx.fillStyle = isActive ? '#aaddff' : 'rgba(255,255,255,0.7)';
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.fillText(s.label, s.x, 185);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.font = '9px Nunito, sans-serif';
+    ctx.fillText(s.desc, s.x, 200);
+  });
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = 'bold 11px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('THE HUNTING SEQUENCE', W/2, 30);
+
+  // Tiny prey at end
+  ctx.fillStyle = 'rgba(255,180,100,0.7)';
+  ctx.beginPath();
+  ctx.ellipse(640, 130, 4, 2, 0, 0, Math.PI*2);
+  ctx.fill();
+}
+
+// === BEAK CANVAS ===
+function drawBeak(ctx) {
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, 280, 220);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,170,255,0.05)';
+  for (let g = 0; g < 280; g += 20) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 220); ctx.stroke();
+  }
+  for (let g = 0; g < 220; g += 20) {
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(280, g); ctx.stroke();
+  }
+
+  const cx = 140, cy = 100;
+
+  // Upper beak
+  ctx.fillStyle = '#1a0a08';
+  ctx.strokeStyle = '#3a1a14';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 35, cy - 5);
+  ctx.quadraticCurveTo(cx + 15, cy - 30, cx + 40, cy - 5);
+  ctx.quadraticCurveTo(cx + 25, cy + 5, cx - 15, cy + 5);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Lower beak
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy + 10);
+  ctx.quadraticCurveTo(cx + 10, cy + 38, cx + 35, cy + 10);
+  ctx.quadraticCurveTo(cx + 15, cy + 18, cx - 10, cy + 18);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Highlight
+  ctx.strokeStyle = 'rgba(255,200,150,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(cx - 25, cy - 8);
+  ctx.quadraticCurveTo(cx, cy - 22, cx + 25, cy - 10);
+  ctx.stroke();
+
+  // Radula behind
+  ctx.strokeStyle = 'rgba(255,200,100,0.4)';
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 10 + i * 4, cy + 25);
+    ctx.lineTo(cx - 10 + i * 4, cy + 35);
+    ctx.stroke();
+  }
+
+  // Labels
+  ctx.fillStyle = 'rgba(0,170,255,0.7)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Upper beak', 195, 70);
+  ctx.fillText('Lower beak', 195, 130);
+  ctx.fillText('Radula', 195, 160);
+
+  ctx.strokeStyle = 'rgba(0,170,255,0.4)';
+  ctx.beginPath(); ctx.moveTo(cx + 25, cy - 15); ctx.lineTo(190, 67); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 20, cy + 25); ctx.lineTo(190, 127); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 5, cy + 32); ctx.lineTo(190, 157); ctx.stroke();
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = 'bold 10px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CHITINOUS FEEDING APPARATUS', 140, 20);
+  ctx.font = '8px Nunito, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillText('actual size ~5mm', 140, 200);
+}
+
+// === LIFECYCLE DIAGRAM ===
+function drawLifecycleDiagram(ctx, frameCount) {
+  const W = 500, H = 500;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W/2, cy = H/2;
+  const radius = 160;
+
+  // Center
+  ctx.fillStyle = 'rgba(0,170,255,0.05)';
+  ctx.strokeStyle = 'rgba(0,170,255,0.2)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 50, 0, Math.PI*2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#00aaff';
+  ctx.font = 'bold 9px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LIFE CYCLE', cx, cy - 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '8px Nunito, sans-serif';
+  ctx.fillText('T. PELLUCIDA', cx, cy + 8);
+  ctx.font = 'italic 7px Nunito, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillText('~2 years', cx, cy + 22);
+
+  // Outer circle
+  ctx.strokeStyle = 'rgba(0,170,255,0.15)';
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Stages
+  lifeCycleStages.forEach((stage, i) => {
+    const a = stage.angle * Math.PI / 180;
+    const x = cx + Math.cos(a) * radius;
+    const y = cy + Math.sin(a) * radius;
+
+    // Glow circle
+    ctx.shadowColor = '#00aaff';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = 'rgba(0,170,255,0.15)';
+    ctx.strokeStyle = '#00aaff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 28, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Number
+    ctx.fillStyle = '#aaddff';
+    ctx.font = 'bold 14px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i+1), x, y + 5);
+
+    // Stage label outside
+    const lx = cx + Math.cos(a) * (radius + 50);
+    const ly = cy + Math.sin(a) * (radius + 50);
+    ctx.fillStyle = '#00aaff';
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.fillText(stage.stage.toUpperCase(), lx, ly);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '8px Nunito, sans-serif';
+    ctx.fillText(stage.depth, lx, ly + 12);
+
+    // Arrow to next
+    const next = lifeCycleStages[(i+1) % lifeCycleStages.length];
+    const a2 = next.angle * Math.PI / 180;
+    ctx.strokeStyle = 'rgba(0,170,255,0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const startA = a + 0.25;
+    const endA = a2 - 0.25;
+    ctx.arc(cx, cy, radius, startA, endA);
+    ctx.stroke();
+
+    // Arrowhead
+    const aex = cx + Math.cos(endA) * radius;
+    const aey = cy + Math.sin(endA) * radius;
+    const tangent = endA + Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(aex, aey);
+    ctx.lineTo(aex - Math.cos(tangent - 0.5) * 6, aey - Math.sin(tangent - 0.5) * 6);
+    ctx.moveTo(aex, aey);
+    ctx.lineTo(aex - Math.cos(tangent + 0.5) * 6, aey - Math.sin(tangent + 0.5) * 6);
+    ctx.stroke();
+  });
+}
+
+// === SPECIES MINI === drawn into table cells
+function drawSpeciesMini(canvas, sizeRel) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawTransparentSquid(ctx, canvas.width/2, canvas.height/2, 16 + sizeRel * 18, 0);
+}
+
+// === FOOD WEB ===
+function drawFoodWeb(ctx) {
+  const W = 700, H = 400;
+  ctx.fillStyle = '#010810';
+  ctx.fillRect(0, 0, W, H);
+
+  // Title
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = 'bold 11px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('TROPHIC POSITION — DEEP SEA FOOD WEB', W/2, 25);
+
+  // Center: glass squid
+  const cx = W/2, cy = H/2;
+  ctx.shadowColor = '#00aaff';
+  ctx.shadowBlur = 20;
+  drawTransparentSquid(ctx, cx, cy, 60, 0);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#00aaff';
+  ctx.font = 'bold 10px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GLASS SQUID', cx, cy + 70);
+
+  // Predators (above)
+  const predators = [
+    { x: cx - 220, y: 80, name: 'Sperm Whale' },
+    { x: cx - 70, y: 70, name: 'Elephant Seal' },
+    { x: cx + 70, y: 70, name: 'Albatross' },
+    { x: cx + 220, y: 80, name: 'Tuna' },
+  ];
+  predators.forEach(p => {
+    ctx.strokeStyle = 'rgba(255,100,100,0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y + 18);
+    ctx.lineTo(cx, cy - 30);
+    ctx.stroke();
+    // Arrow
+    const angle = Math.atan2(cy - 30 - (p.y + 18), cx - p.x);
+    const ax = cx - Math.cos(angle) * 35;
+    const ay = cy - 30 - Math.sin(angle) * 35;
+    ctx.fillStyle = 'rgba(255,100,100,0.6)';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - Math.cos(angle - 0.4) * 6, ay - Math.sin(angle - 0.4) * 6);
+    ctx.lineTo(ax - Math.cos(angle + 0.4) * 6, ay - Math.sin(angle + 0.4) * 6);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(p.x - 50, p.y - 14, 100, 28);
+    ctx.strokeStyle = 'rgba(255,100,100,0.5)';
+    ctx.strokeRect(p.x - 50, p.y - 14, 100, 28);
+    ctx.fillStyle = '#ffaaaa';
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, p.x, p.y + 4);
+  });
+
+  ctx.fillStyle = 'rgba(255,100,100,0.7)';
+  ctx.font = 'bold 9px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('PREDATORS ↑', 30, 50);
+
+  // Prey (below)
+  const prey = [
+    { x: cx - 180, y: 330, name: 'Krill' },
+    { x: cx - 60, y: 340, name: 'Copepods' },
+    { x: cx + 60, y: 340, name: 'Myctophids' },
+    { x: cx + 180, y: 330, name: 'Crustaceans' },
+  ];
+  prey.forEach(p => {
+    ctx.strokeStyle = 'rgba(100,255,200,0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 30);
+    ctx.lineTo(p.x, p.y - 14);
+    ctx.stroke();
+    const angle = Math.atan2(p.y - 14 - (cy + 30), p.x - cx);
+    const ax = p.x - Math.cos(angle) * 12;
+    const ay = p.y - 14 - Math.sin(angle) * 12;
+    ctx.fillStyle = 'rgba(100,255,200,0.6)';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - Math.cos(angle - 0.4) * 6, ay - Math.sin(angle - 0.4) * 6);
+    ctx.lineTo(ax - Math.cos(angle + 0.4) * 6, ay - Math.sin(angle + 0.4) * 6);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(p.x - 50, p.y - 14, 100, 28);
+    ctx.strokeStyle = 'rgba(100,255,200,0.5)';
+    ctx.strokeRect(p.x - 50, p.y - 14, 100, 28);
+    ctx.fillStyle = '#aaffdd';
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, p.x, p.y + 4);
+  });
+
+  ctx.fillStyle = 'rgba(100,255,200,0.7)';
+  ctx.font = 'bold 9px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('PREY ↓', 30, H - 30);
+}
+
+// === RENDER ALL SECTIONS ===
+function renderAllSections() {
+  // Fact cards
+  document.getElementById('fact-cards').innerHTML = transparencyFacts.map(f => `
+    <div class="fact-card">
+      <div class="fact-icon">${f.icon}</div>
+      <div class="fact-title">${f.title}</div>
+      <div class="fact-text">${f.text}</div>
+    </div>
+  `).join('');
+
+  // Defence cards
+  document.getElementById('defence-grid').innerHTML = defenceSystems.map(d => `
+    <div class="defence-card">
+      <div class="defence-number">${d.number}</div>
+      <div class="defence-name">${d.name}</div>
+      <div class="defence-mechanism">${d.mechanism}</div>
+      <div class="defence-detail">${d.detail}</div>
+      <div class="defence-effectiveness">${d.effectiveness}</div>
+    </div>
+  `).join('');
+
+  // Feeding
+  document.getElementById('feeding-grid').innerHTML = feedingData.map(f => `
+    <div class="feeding-card">
+      <h4>${f.title}</h4>
+      <ul>${f.items.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+
+  // Lifecycle
+  document.getElementById('lifecycle-stages').innerHTML = lifeCycleStages.map((s, i) => `
+    <div class="lifecycle-stage">
+      <h4>${i+1}. ${s.stage}</h4>
+      <div class="meta">${s.depth} · ${s.duration}</div>
+      <p>${s.description}</p>
+    </div>
+  `).join('');
+
+  // Species table
+  renderSpeciesTable();
+
+  // Timeline
+  document.getElementById('timeline').innerHTML = researchTimeline.map(t => `
+    <div class="timeline-item">
+      <div class="timeline-year">${t.year}</div>
+      <div class="timeline-event">${t.event}</div>
+      <div class="timeline-detail">${t.detail}</div>
+    </div>
+  `).join('');
+
+  // Initial organ panel
+  renderOrganPanel();
+}
+
+let speciesSortKey = null;
+let speciesSortAsc = true;
+
+function renderSpeciesTable() {
+  let data = [...relatedSpecies];
+  if (speciesSortKey) {
+    data.sort((a, b) => {
+      const av = String(a[speciesSortKey]).toLowerCase();
+      const bv = String(b[speciesSortKey]).toLowerCase();
+      return speciesSortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+  }
+  const tbody = document.querySelector('#species-table tbody');
+  tbody.innerHTML = data.map((s, i) => `
+    <tr>
+      <td class="sci">${s.name}</td>
+      <td>${s.common}</td>
+      <td>${s.size}</td>
+      <td>${s.depth}</td>
+      <td>${s.range}</td>
+      <td>${s.notable}</td>
+      <td><canvas class="species-mini-canvas" width="80" height="60" data-rel="${s.sizeRel}"></canvas></td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('.species-mini-canvas').forEach(c => {
+    drawSpeciesMini(c, parseFloat(c.dataset.rel));
+  });
+}
+
+document.querySelectorAll('#species-table th[data-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (speciesSortKey === key) speciesSortAsc = !speciesSortAsc;
+    else { speciesSortKey = key; speciesSortAsc = true; }
+    renderSpeciesTable();
+  });
+});
+
+// === SAVE SYSTEM ===
+const SAVE_KEY = 'transparentSite';
+function loadSave() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVE_KEY)) || { organsDiscovered: [], totalVisits: 0, lastVisit: null };
+  } catch { return { organsDiscovered: [], totalVisits: 0, lastVisit: null }; }
+}
+function writeSave(data) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch {}
+}
+function saveDiscovery(key) {
+  const s = loadSave();
+  if (!s.organsDiscovered.includes(key)) {
+    s.organsDiscovered.push(key);
+    writeSave(s);
+    checkBadge(s);
+  }
+}
+function checkBadge(s) {
+  if (s.organsDiscovered.length >= 6) {
+    const c = document.getElementById('badge-container');
+    if (!c.querySelector('.badge')) {
+      c.innerHTML = '<div class="badge">FULL ANATOMY EXPLORED ✦</div>';
+    }
+  }
+}
+(() => {
+  const s = loadSave();
+  s.totalVisits++;
+  s.lastVisit = new Date().toISOString();
+  writeSave(s);
+  checkBadge(s);
+})();
+
+// === GLOBAL ANIMATION LOOP ===
+let globalFrame = 0;
+function animateAll() {
+  globalFrame++;
+
+  const hero = document.getElementById('hero-canvas');
+  if (hero) {
+    if (hero.width !== window.innerWidth) {
+      hero.width = window.innerWidth;
+      hero.height = 600;
+    }
+    drawHeroSquid(hero.getContext('2d'), hero.width, hero.height, globalFrame);
+  }
+
+  const anatomy = document.getElementById('anatomy-canvas');
+  if (anatomy) drawAnatomyIllustration(anatomy.getContext('2d'), globalFrame);
+
+  const transparent = document.getElementById('transparent-canvas');
+  if (transparent) drawTransparencyExplainer(transparent.getContext('2d'), globalFrame);
+
+  const organs = document.getElementById('organs-canvas');
+  if (organs) drawOrgansCanvas(organs.getContext('2d'), organs.width, organs.height, globalFrame);
+
+  const depth = document.getElementById('depth-canvas');
+  if (depth) drawDepthChart(depth.getContext('2d'), globalFrame);
+
+  const map = document.getElementById('map-canvas');
+  if (map && globalFrame === 1) drawWorldMap(map.getContext('2d'));
+
+  const feeding = document.getElementById('feeding-canvas');
+  if (feeding) drawFeedingSequence(feeding.getContext('2d'), globalFrame);
+
+  const beak = document.getElementById('beak-canvas');
+  if (beak && globalFrame === 1) drawBeak(beak.getContext('2d'));
+
+  const lifecycle = document.getElementById('lifecycle-canvas');
+  if (lifecycle) drawLifecycleDiagram(lifecycle.getContext('2d'), globalFrame);
+
+  const foodweb = document.getElementById('foodweb-canvas');
+  if (foodweb && globalFrame === 1) drawFoodWeb(foodweb.getContext('2d'));
+
+  requestAnimationFrame(animateAll);
+}
+
+// === INIT ===
+window.addEventListener('load', () => {
+  renderAllSections();
+  setupOrganClicks();
+  animateAll();
+});
+</script>
+</body>
+</html>

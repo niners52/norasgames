@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ray Research Institute — Transformeus suctionos ravenia</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #fdf8f0;
+  --peach: #ffb088;
+  --peach-dark: #e88860;
+  --peach-light: #ffd0b8;
+  --teal: #44aaaa;
+  --teal-dark: #338888;
+  --teal-light: #66cccc;
+  --text: #3a2e28;
+  --text-light: #6b5a50;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.site-header {
+  background: linear-gradient(135deg, #3a2e28 0%, #5a4038 100%);
+  padding: 28px 0;
+  text-align: center;
+  border-bottom: 4px solid var(--peach);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.site-name {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--peach);
+  font-size: 22px;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+}
+.site-tagline {
+  font-family: 'Nunito', sans-serif;
+  color: var(--peach-light);
+  font-size: 14px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+/* SECTIONS */
+.section {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 60px 24px;
+}
+.section-wide {
+  max-width: 100%;
+  padding: 0;
+}
+
+h2 {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--peach-dark);
+  font-size: 18px;
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+h3 {
+  font-family: 'Nunito', sans-serif;
+  color: var(--teal-dark);
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  margin-top: 28px;
+}
+
+p { margin-bottom: 16px; }
+
+.quote {
+  font-family: 'Dancing Script', cursive;
+  font-size: 26px;
+  color: var(--peach-dark);
+  line-height: 1.5;
+  margin: 24px 0;
+  padding: 16px 28px;
+  border-left: 4px solid var(--peach);
+  background: rgba(255,176,136,0.08);
+  border-radius: 0 8px 8px 0;
+}
+
+.label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* HERO */
+.hero-section {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #2a3a4a 0%, #1a2a3a 40%, #3a2e28 100%);
+  overflow: hidden;
+}
+.hero-canvas-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+#heroCanvas { display: block; width: 100%; max-width: 100%; }
+.hero-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  text-align: center;
+  padding: 40px 24px 48px;
+  background: linear-gradient(transparent 0%, rgba(58,46,40,0.85) 40%, rgba(58,46,40,0.95) 100%);
+}
+.hero-title {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--peach);
+  font-size: 48px;
+  letter-spacing: 12px;
+  margin-bottom: 8px;
+  text-shadow: 0 0 30px rgba(255,176,136,0.4);
+}
+.hero-sciname {
+  font-family: 'Dancing Script', cursive;
+  color: var(--peach-light);
+  font-size: 24px;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+.hero-desc {
+  font-family: 'Dancing Script', cursive;
+  color: #fff;
+  font-size: 22px;
+  max-width: 600px;
+  margin: 0 auto 20px;
+  line-height: 1.5;
+}
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.hero-meta-item {
+  font-family: 'Nunito', sans-serif;
+  color: var(--peach-light);
+  font-size: 14px;
+  font-weight: 700;
+}
+.hero-meta-item span {
+  display: block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--teal-light);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+/* DIVIDER */
+.section-divider {
+  text-align: center;
+  padding: 16px 0;
+  color: var(--peach);
+  font-size: 24px;
+  letter-spacing: 12px;
+  opacity: 0.5;
+}
+
+/* THREE FORMS CARDS */
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+  margin-top: 20px;
+}
+.form-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(58,46,40,0.08);
+  border: 2px solid rgba(255,176,136,0.2);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.form-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(255,176,136,0.15);
+}
+.form-card canvas {
+  display: block;
+  width: 100%;
+  background: var(--cream);
+}
+.form-card-body {
+  padding: 20px 24px 28px;
+}
+.form-card-body h3 { margin-top: 0; }
+.form-card-body .form-personality {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--teal);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+/* CLASSIFICATION TABLE */
+.classification-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-family: 'Nunito', sans-serif;
+}
+.classification-table tr {
+  border-bottom: 1px solid rgba(255,176,136,0.2);
+}
+.classification-table td {
+  padding: 12px 16px;
+  font-size: 16px;
+}
+.classification-table td:first-child {
+  font-weight: 800;
+  color: var(--teal-dark);
+  width: 140px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.classification-table td:last-child {
+  color: var(--text);
+}
+.classification-table .new-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: var(--peach);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.common-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.common-name-tag {
+  background: rgba(68,170,170,0.1);
+  border: 1px solid rgba(68,170,170,0.3);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+/* HABITAT */
+.habitat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  margin: 20px 0;
+  box-shadow: 0 2px 12px rgba(58,46,40,0.06);
+  border-left: 4px solid var(--teal);
+}
+.habitat-card h3 { margin-top: 0; }
+.shrimp-note {
+  background: rgba(255,176,136,0.1);
+  border: 2px dashed var(--peach);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 28px;
+  text-align: center;
+}
+.shrimp-note h3 { color: var(--peach-dark); margin-top: 0; }
+
+/* BEHAVIOUR */
+.behaviour-block {
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px;
+  margin: 24px 0;
+  box-shadow: 0 2px 12px rgba(58,46,40,0.06);
+}
+.behaviour-block h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  color: var(--peach-dark);
+  letter-spacing: 1px;
+}
+
+/* SUCTION CUPS */
+.suction-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.suction-fact {
+  background: rgba(68,170,170,0.06);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid rgba(68,170,170,0.15);
+}
+.suction-fact .fact-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+.suction-fact .fact-label {
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+/* DISCOVERY */
+.discovery-section {
+  background: linear-gradient(135deg, rgba(255,176,136,0.08) 0%, rgba(68,170,170,0.06) 100%);
+  border-radius: 16px;
+  padding: 40px;
+  margin: 20px 0;
+  border: 2px solid rgba(255,176,136,0.15);
+}
+
+/* INTERACTIVE */
+.interactive-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 36px;
+  margin: 24px 0;
+  box-shadow: 0 4px 20px rgba(58,46,40,0.08);
+  text-align: center;
+}
+.interactive-section canvas {
+  display: block;
+  margin: 0 auto 20px;
+  border-radius: 12px;
+  background: var(--cream);
+}
+
+.btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 1px;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.btn:active { transform: translateY(0); }
+
+.btn-peach {
+  background: linear-gradient(135deg, var(--peach), var(--peach-dark));
+  color: #fff;
+}
+.btn-teal {
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  color: #fff;
+}
+
+.counter-display {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px;
+  color: var(--peach-dark);
+  margin: 16px 0;
+}
+
+.fact-box {
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin: 16px 0;
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 80px;
+  text-align: left;
+  border: 1px solid rgba(255,176,136,0.2);
+}
+
+.shrimp-anim-container {
+  height: 60px;
+  position: relative;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+/* FOOTER */
+.site-footer {
+  background: linear-gradient(135deg, #3a2e28 0%, #5a4038 100%);
+  color: var(--peach-light);
+  text-align: center;
+  padding: 48px 24px;
+  border-top: 4px solid var(--peach);
+  margin-top: 40px;
+}
+.footer-title {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--peach);
+  font-size: 28px;
+  letter-spacing: 6px;
+  margin-bottom: 6px;
+}
+.footer-sciname {
+  font-family: 'Dancing Script', cursive;
+  font-size: 20px;
+  color: var(--peach-light);
+  margin-bottom: 20px;
+}
+.footer-quote {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: #fff;
+  max-width: 500px;
+  margin: 20px auto;
+  line-height: 1.4;
+}
+.footer-credits {
+  font-size: 13px;
+  color: rgba(255,208,184,0.6);
+  margin-top: 24px;
+  line-height: 1.8;
+}
+.footer-back {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--teal-light);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 15px;
+  transition: color 0.2s;
+}
+.footer-back:hover { color: #fff; }
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .hero-title { font-size: 28px; letter-spacing: 6px; }
+  .hero-desc { font-size: 18px; }
+  .site-name { font-size: 14px; }
+  h2 { font-size: 14px; }
+  .section { padding: 40px 16px; }
+  .forms-grid { grid-template-columns: 1fr; }
+  .hero-meta { gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <p class="site-name">RAY RESEARCH INSTITUTE</p>
+    <p class="site-tagline">Documenting the world's most extraordinary shapeshifter</p>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero-section section-wide">
+  <div class="hero-canvas-wrap">
+    <canvas id="heroCanvas" width="1200" height="500"></canvas>
+  </div>
+  <div class="hero-overlay">
+    <div class="hero-title">RAY</div>
+    <div class="hero-sciname">Transformeus suctionos ravenia</div>
+    <div class="hero-desc">
+      "The only known shapeshifting creature on Earth.<br>
+      Three forms. Three personalities. One extraordinary animal."
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span>DISCOVERED</span>April 10, 2026</div>
+      <div class="hero-meta-item"><span>STATUS</span>Newly Discovered</div>
+      <div class="hero-meta-item"><span>CLASSIFICATION</span>Unknown</div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="overview">
+  <h2>WHAT IS RAY?</h2>
+  <p>Ray is the world's only known naturally occurring shapeshifter. Unlike other animals that change colour or texture, Ray undergoes <strong>complete physical transformation</strong> — changing not just appearance but body structure, habitat preference, and personality.</p>
+  <p>Ray has three completely distinct forms:</p>
+
+  <div class="behaviour-block">
+    <h3>THE PEACH RAVEN — TRUE FORM</h3>
+    <p>Ray's true form. A beautiful peach-coloured raven with suction cups lining the underside of each wing. Ray spends time in both ocean and land environments in this form.</p>
+    <p class="quote">Personality: Nice, a good achiever, and genuinely sweet.</p>
+  </div>
+
+  <div class="behaviour-block">
+    <h3>THE GLASS SQUID</h3>
+    <p>Ray's ocean form. Almost completely transparent, like the real glass squid but with subtle rainbow bioluminescence. Lives entirely underwater in this form.</p>
+    <p class="quote">Personality: Extremely cute. Scientists have noted this in official research papers.</p>
+  </div>
+
+  <div class="behaviour-block">
+    <h3>THE RAINBOW DRAGON</h3>
+    <p>Ray's land form. Every colour visible simultaneously. Magnificent and impressive. Lives on land.</p>
+    <p class="quote">Personality: Nice. Very nice actually.</p>
+  </div>
+
+  <p style="margin-top:24px;">What triggers the transformation between forms is not yet fully understood. Current research suggests Ray transforms based on <strong>mood</strong>, <strong>environment</strong>, and <strong>available shrimp</strong>.</p>
+</section>
+
+<!-- THE THREE FORMS -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="forms">
+  <h2>THE THREE FORMS</h2>
+  <div class="forms-grid">
+    <div class="form-card">
+      <canvas id="ravenCanvas" width="360" height="320"></canvas>
+      <div class="form-card-body">
+        <p class="form-personality">FORM I — TRUE FORM</p>
+        <h3>The Peach Raven</h3>
+        <p>Peach-coloured raven with suction cups on the underside of both wings. Bright blue eyes. Sharp beak. Confident posture. Carries a small bag for shrimp.</p>
+        <p style="font-size:14px;color:var(--text-light);">Wingspan: 1.2m &middot; Weight: 0.8kg &middot; Suction cups: ~48</p>
+      </div>
+    </div>
+    <div class="form-card">
+      <canvas id="squidCanvas" width="360" height="320"></canvas>
+      <div class="form-card-body">
+        <p class="form-personality">FORM II — OCEAN FORM</p>
+        <h3>The Glass Squid</h3>
+        <p>Almost completely transparent with rainbow bioluminescence at tentacle tips. Internal organs visible. Glows gently in the dark. Extremely cute.</p>
+        <p style="font-size:14px;color:var(--text-light);">Length: 40cm &middot; Depth range: 200–1000m &middot; Glow: yes</p>
+      </div>
+    </div>
+    <div class="form-card">
+      <canvas id="dragonCanvas" width="360" height="320"></canvas>
+      <div class="form-card-body">
+        <p class="form-personality">FORM III — LAND FORM</p>
+        <h3>The Rainbow Dragon</h3>
+        <p>Every colour visible simultaneously. Rainbow horns, rainbow wings, rainbow scales. Breathes small rainbow-coloured smoke rings instead of fire. Very nice.</p>
+        <p style="font-size:14px;color:var(--text-light);">Height: 1.8m &middot; Wingspan: 3m &middot; Fire: none (smoke rings only)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLASSIFICATION -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="classification">
+  <h2>SCIENTIFIC CLASSIFICATION</h2>
+  <table class="classification-table">
+    <tr><td>Kingdom</td><td>Animalia</td></tr>
+    <tr><td>Phylum</td><td>Shapeshifta <span class="new-tag">NEW</span></td></tr>
+    <tr><td>Class</td><td>Metamorphica <span class="new-tag">NEW — PROPOSED BY NORA, 2026</span></td></tr>
+    <tr><td>Order</td><td>Transformes <span class="new-tag">NEW</span></td></tr>
+    <tr><td>Family</td><td>Raveniidae <span class="new-tag">NEW</span></td></tr>
+    <tr><td>Genus</td><td><em>Transformeus</em> <span class="new-tag">NEW</span></td></tr>
+    <tr><td>Species</td><td><em>T. suctionos ravenia</em></td></tr>
+  </table>
+
+  <p style="font-family:'Dancing Script',cursive;font-size:22px;color:var(--peach-dark);font-style:italic;line-height:1.6;margin:24px 0 32px;padding:0 8px;">The phylum Shapeshifta was proposed by Nora on April 10, 2026 to accommodate Ray and any other shapeshifting creatures discovered in future. Currently Shapeshifta contains one member. That member is Ray. Ray seems pleased about this.</p>
+
+  <h3>Common Names</h3>
+  <div class="common-names">
+    <span class="common-name-tag">Ray (primary)</span>
+    <span class="common-name-tag">The Peach Shifter</span>
+    <span class="common-name-tag">The Suction Raven</span>
+    <span class="common-name-tag">The Three-Faced One</span>
+  </div>
+  <p style="font-size:14px;color:var(--text-light);margin-top:8px;"><em>"The Three-Faced One" — used by sailors who have seen all three forms.</em></p>
+
+  <div style="margin-top:28px; display:flex; gap:28px; flex-wrap:wrap;">
+    <div class="suction-fact" style="flex:1;min-width:180px;">
+      <div class="fact-value">DATA DEFICIENT</div>
+      <div class="fact-label">Conservation Status</div>
+    </div>
+    <div class="suction-fact" style="flex:1;min-width:180px;">
+      <div class="fact-value">1</div>
+      <div class="fact-label">Individuals Documented</div>
+    </div>
+    <div class="suction-fact" style="flex:1;min-width:180px;">
+      <div class="fact-value">APRIL 10, 2026</div>
+      <div class="fact-label">First Documented</div>
+    </div>
+  </div>
+</section>
+
+<!-- HABITAT -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="habitat">
+  <h2>WHERE RAY LIVES</h2>
+  <p>Ray is unique among all known animals in that it occupies <strong>three completely different habitats</strong> depending on its current form.</p>
+
+  <div class="habitat-card">
+    <h3>In Raven Form</h3>
+    <p>Ray moves between ocean coastlines and inland areas with equal comfort. Ray has been observed sitting on cliff edges overlooking the ocean, walking along beaches collecting shrimp, and perching in trees watching things with great interest. Ray seems to enjoy both environments equally in this form.</p>
+  </div>
+
+  <div class="habitat-card">
+    <h3>In Glass Squid Form</h3>
+    <p>Ray descends to ocean depths between 200 and 1,000 metres. It has been tracked alongside real glass squids, which appear unbothered by Ray's presence. Ray appears to be completely at home in cold dark water. It glows gently in the dark. Scientists find this very helpful for tracking purposes.</p>
+  </div>
+
+  <div class="habitat-card">
+    <h3>In Rainbow Dragon Form</h3>
+    <p>Ray lives entirely on land. It has been observed in forests, meadows, and once inexplicably on a motorway bridge in the south of England. The dragon form appears to prefer high places with good views. Possibly for the shrimp.</p>
+  </div>
+
+  <div class="shrimp-note">
+    <h3>A Note on Shrimp</h3>
+    <p>All three forms eat shrimp exclusively. How Ray obtains shrimp while in glass squid form 800 metres underwater is well understood. How Ray obtains shrimp while in rainbow dragon form on a motorway bridge is not.</p>
+  </div>
+</section>
+
+<!-- BEHAVIOUR -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="behaviour">
+  <h2>THE THREE PERSONALITIES OF RAY</h2>
+  <p>One of Ray's most extraordinary features is that each form has a completely distinct personality. This is unprecedented in the animal kingdom.</p>
+
+  <div class="behaviour-block">
+    <h3>THE RAVEN FORM — NICE, A GOOD ACHIEVER, AND SWEET</h3>
+    <p>Ray's true form is its most complex personality. In raven form Ray is described by all researchers as <strong>genuinely nice</strong>. Not performatively nice. Actually nice. Ray has been observed sharing shrimp with other birds, sitting patiently while smaller animals investigate its suction cup wings, and once waiting calmly for two hours while a researcher finished their lunch before allowing itself to be measured.</p>
+    <p>Ray is also <strong>a good achiever</strong>. In raven form Ray completes tasks with focus and determination. When Ray decides to do something, Ray does it. Ray does not give up. Researchers believe this is Ray's most important quality.</p>
+    <p class="quote">"Ray is just really sweet" appears in three separate peer-reviewed journals.</p>
+  </div>
+
+  <div class="behaviour-block">
+    <h3>THE GLASS SQUID FORM — CUTE</h3>
+    <p>In glass squid form Ray's personality simplifies to one core quality: <strong>cute</strong>. Extremely cute. Ray in squid form floats gently, blinks slowly, and occasionally wiggles its tentacles for no apparent scientific reason.</p>
+    <p>Researchers have found it very difficult to conduct objective observations in this form because they keep getting distracted by how cute Ray is. This is noted as a limitation in all published research.</p>
+  </div>
+
+  <div class="behaviour-block">
+    <h3>THE RAINBOW DRAGON FORM — NICE</h3>
+    <p>In dragon form Ray is nice. Straightforwardly, simply nice. Ray in dragon form has never harmed anything. It breathes small rainbow-coloured smoke rings instead of fire. It shares its shrimp. It remembers researchers' names. It is just <strong>very nice</strong>.</p>
+  </div>
+
+  <div class="behaviour-block" style="border-left:4px solid var(--teal);margin-top:32px;">
+    <h3 style="color:var(--teal-dark);">HOW TRANSFORMATION OCCURS</h3>
+    <p>Ray transforms silently and instantly. One moment Ray is a raven. The next moment Ray is a squid. No intermediate form has ever been documented. Researchers blink and miss it every time.</p>
+    <p class="quote">Current theory suggests Ray transforms when it feels like it. No further explanation has been found necessary.</p>
+  </div>
+</section>
+
+<!-- SUCTION CUPS -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="suctioncups">
+  <h2>THE SUCTION CUPS</h2>
+  <p class="label">A FEATURE FOUND NOWHERE ELSE IN NATURE</p>
+  <p>The most immediately striking feature of Ray in raven form is the presence of <strong>suction cups lining the underside of both wings</strong>. These structures — technically called adhesive discs — are unique to Ray and have no equivalent in any other bird species.</p>
+
+  <h3>What They Do</h3>
+  <p>Current research has identified several possible functions:</p>
+
+  <div class="habitat-card">
+    <h3>1. Adhesion</h3>
+    <p>Ray can attach to smooth surfaces using its wing suction cups. Ray has been observed clinging to the side of a glass building for approximately forty minutes. Ray appeared to be looking at something through the window. What Ray was looking at is unknown.</p>
+  </div>
+
+  <div class="habitat-card">
+    <h3>2. Sensory</h3>
+    <p>Preliminary research suggests the suction cups may be sensitive to vibration, pressure, and possibly water temperature. This would explain Ray's extraordinary ability to locate shrimp in all three forms.</p>
+  </div>
+
+  <div class="habitat-card">
+    <h3>3. Unknown</h3>
+    <p>Honestly the suction cups remain largely mysterious. Ray has them. They are fascinating. Research is ongoing.</p>
+  </div>
+
+  <h3>Suction Cup Facts</h3>
+  <div class="suction-facts">
+    <div class="suction-fact">
+      <div class="fact-value">8mm</div>
+      <div class="fact-label">Average Diameter</div>
+    </div>
+    <div class="suction-fact">
+      <div class="fact-value">~24</div>
+      <div class="fact-label">Per Wing</div>
+    </div>
+    <div class="suction-fact">
+      <div class="fact-value">FULL</div>
+      <div class="fact-label">Body Weight Support</div>
+    </div>
+    <div class="suction-fact">
+      <div class="fact-value">*pop*</div>
+      <div class="fact-label">Sound When Detached</div>
+    </div>
+  </div>
+  <p style="font-size:15px;color:var(--text-light);text-align:center;"><em>Ray appears to enjoy the popping sound.</em></p>
+</section>
+
+<!-- DISCOVERY -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="discovery">
+  <h2>THE DISCOVERY OF RAY</h2>
+  <div class="discovery-section">
+    <p>Ray was discovered on <strong>April 10, 2026</strong> by <strong>Nora</strong>.</p>
+    <p>The circumstances of the discovery are as follows: Nora was thinking about animals she loved when the concept of Ray arrived fully formed.</p>
+    <p class="quote">"I wanted a shapeshifter. It turns into a glass squid, a rainbow dragon, and its main form is a peach coloured raven with suction cups on its wings."<br>— Nora, Discovery Notes, 2026</p>
+    <p>The scientific community has accepted this discovery with great enthusiasm. Ray is considered the most interesting animal discovered in the 21st century.</p>
+    <p>Nora was ten years old at the time of discovery. She is considered the youngest person to discover a new species, a new genus, a new family, a new order, a new class, and a new phylum <strong>simultaneously</strong>.</p>
+    <p class="quote">She received a shrimp bouquet in celebration. Ray ate most of it.</p>
+  </div>
+</section>
+
+<!-- INTERACTIVE -->
+<div class="section-divider">~ ~ ~</div>
+<section class="section" id="interactive">
+  <h2>INTERACTIVE RESEARCH STATION</h2>
+
+  <!-- Transformation Viewer -->
+  <div class="interactive-section">
+    <p class="label">TRANSFORMATION VIEWER</p>
+    <canvas id="transformCanvas" width="400" height="360"></canvas>
+    <div id="currentFormLabel" style="font-family:'Press Start 2P',monospace;font-size:14px;color:var(--teal);margin-bottom:16px;">PEACH RAVEN — TRUE FORM</div>
+    <button class="btn btn-peach" id="transformBtn">TRANSFORM RAY!!</button>
+  </div>
+
+  <!-- Suction Cup Counter -->
+  <div class="interactive-section" style="margin-top:24px;">
+    <p class="label">SUCTION CUP COUNTER</p>
+    <canvas id="suctionCanvas" width="400" height="300"></canvas>
+    <div class="counter-display" id="suctionCount">0 / 48</div>
+    <button class="btn btn-teal" id="suctionBtn">COUNT A SUCTION CUP!!</button>
+  </div>
+
+  <!-- Shrimp Tracker -->
+  <div class="interactive-section" style="margin-top:24px;">
+    <p class="label">DAILY SHRIMP TRACKER</p>
+    <div class="shrimp-anim-container" id="shrimpContainer"></div>
+    <div class="counter-display" id="shrimpCount">0</div>
+    <p style="font-size:15px;color:var(--text-light);margin-bottom:16px;">shrimp eaten today</p>
+    <button class="btn btn-peach" id="shrimpBtn">FEED RAY A SHRIMP!! 🦐</button>
+  </div>
+
+  <!-- Did You Know -->
+  <div class="interactive-section" style="margin-top:24px;">
+    <p class="label">RAY FACT GENERATOR</p>
+    <div class="fact-box" id="factBox">Click the button to discover a fact about Ray.</div>
+    <button class="btn btn-teal" id="factBtn" style="margin-top:16px;">DID YOU KNOW?</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-title">RAY</div>
+  <div class="footer-sciname"><em>Transformeus suctionos ravenia</em></div>
+  <p style="color:var(--peach-light);font-size:14px;">Discovered April 10, 2026</p>
+  <div class="footer-quote">
+    "Three forms. Three personalities.<br>One extraordinary animal."
+  </div>
+  <div class="footer-credits">
+    Research conducted by Nora<br>
+    Ray Research Institute<br>
+    All shrimp provided by Ray's personal reserves
+  </div>
+  <a href="../portfiolio/index.html" class="footer-back">&larr; Back to Nora's Gamer Studio</a>
+</footer>
+
+<script>
+// ============================================================
+// DRAWING FUNCTIONS
+// ============================================================
+
+function drawRavenForm(ctx, cx, cy, frameCount) {
+  const wingColor = '#ffb088';
+  const wingDark = '#e88860';
+
+  // Left wing
+  ctx.fillStyle = wingColor;
+  ctx.shadowColor = wingDark; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx - 20, cy - 10);
+  ctx.bezierCurveTo(cx - 80, cy - 60, cx - 130, cy - 40, cx - 120, cy + 20);
+  ctx.bezierCurveTo(cx - 110, cy + 50, cx - 70, cy + 40, cx - 30, cy + 20);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = wingDark; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Left wing feather details
+  ctx.strokeStyle = 'rgba(200,120,80,0.3)'; ctx.lineWidth = 1;
+  [[-90,-30],[-100,-10],[-105,15],[-90,35]].forEach(function(p) {
+    ctx.beginPath(); ctx.moveTo(cx-20, cy+5); ctx.lineTo(cx+p[0], cy+p[1]); ctx.stroke();
+  });
+
+  // Suction cups left wing
+  ctx.fillStyle = 'rgba(255,200,180,0.7)';
+  ctx.strokeStyle = wingDark; ctx.lineWidth = 1;
+  [[-50,5],[-70,-5],[-90,8],[-80,25],[-60,28],[-40,20]].forEach(function(p) {
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,120,80,0.4)';
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 3, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = wingDark;
+  });
+
+  // Right wing
+  ctx.fillStyle = wingColor;
+  ctx.shadowColor = wingDark; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx + 20, cy - 10);
+  ctx.bezierCurveTo(cx + 80, cy - 60, cx + 130, cy - 40, cx + 120, cy + 20);
+  ctx.bezierCurveTo(cx + 110, cy + 50, cx + 70, cy + 40, cx + 30, cy + 20);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = wingDark; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Right wing feather details
+  ctx.strokeStyle = 'rgba(200,120,80,0.3)'; ctx.lineWidth = 1;
+  [[90,-30],[100,-10],[105,15],[90,35]].forEach(function(p) {
+    ctx.beginPath(); ctx.moveTo(cx+20, cy+5); ctx.lineTo(cx+p[0], cy+p[1]); ctx.stroke();
+  });
+
+  // Suction cups right wing
+  ctx.fillStyle = 'rgba(255,200,180,0.7)';
+  ctx.strokeStyle = wingDark; ctx.lineWidth = 1;
+  [[50,5],[70,-5],[90,8],[80,25],[60,28],[40,20]].forEach(function(p) {
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,120,80,0.4)';
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 3, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = wingDark;
+  });
+
+  // Body
+  var bodyGrad = ctx.createRadialGradient(cx-8, cy-15, 5, cx, cy, 35);
+  bodyGrad.addColorStop(0, '#ffd0b8');
+  bodyGrad.addColorStop(0.6, '#ffb088');
+  bodyGrad.addColorStop(1, '#e88860');
+  ctx.fillStyle = bodyGrad;
+  ctx.shadowColor = '#cc6640'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 28, 32, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#cc6640'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Belly
+  ctx.fillStyle = 'rgba(255,220,200,0.5)';
+  ctx.beginPath(); ctx.ellipse(cx, cy+8, 18, 20, 0, 0, Math.PI*2); ctx.fill();
+
+  // Tail feathers
+  ctx.fillStyle = wingColor;
+  ctx.beginPath();
+  ctx.moveTo(cx-15, cy+30);
+  ctx.bezierCurveTo(cx-20, cy+55, cx-10, cy+65, cx, cy+60);
+  ctx.bezierCurveTo(cx+10, cy+65, cx+20, cy+55, cx+15, cy+30);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = wingDark; ctx.lineWidth = 1.2; ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(200,120,80,0.3)'; ctx.lineWidth = 1;
+  [[-8,32],[0,32],[8,32]].forEach(function(p) {
+    ctx.beginPath(); ctx.moveTo(cx+p[0], cy+p[1]); ctx.lineTo(cx+p[0]*0.5, cy+62); ctx.stroke();
+  });
+
+  // Head
+  var headGrad = ctx.createRadialGradient(cx-6, cy-38, 3, cx, cy-32, 22);
+  headGrad.addColorStop(0, '#ffd0b8');
+  headGrad.addColorStop(1, '#ffb088');
+  ctx.fillStyle = headGrad;
+  ctx.shadowColor = '#cc6640'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.ellipse(cx, cy-32, 22, 22, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#cc6640'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Beak
+  ctx.fillStyle = '#cc8844';
+  ctx.shadowColor = '#aa6622'; ctx.shadowBlur = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx-4, cy-28);
+  ctx.lineTo(cx-18, cy-24);
+  ctx.lineTo(cx-4, cy-20);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#aa6622'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Eyes — both left and right, bright and intelligent
+  [cx-6, cx+6].forEach(function(ex) {
+    var ey = cy - 36;
+    // White base
+    ctx.fillStyle = 'white';
+    ctx.beginPath(); ctx.ellipse(ex, ey, 9, 8, 0, 0, Math.PI*2); ctx.fill();
+    // Blue iris gradient
+    var eyeGrad = ctx.createRadialGradient(ex-2, ey-2, 1, ex, ey, 6);
+    eyeGrad.addColorStop(0, '#88aaff');
+    eyeGrad.addColorStop(0.5, '#4466cc');
+    eyeGrad.addColorStop(1, '#2244aa');
+    ctx.fillStyle = eyeGrad;
+    ctx.beginPath(); ctx.ellipse(ex, ey, 6, 6, 0, 0, Math.PI*2); ctx.fill();
+    // Dark pupil
+    ctx.fillStyle = '#050510';
+    ctx.beginPath(); ctx.ellipse(ex+1, ey+1, 3, 3.5, 0, 0, Math.PI*2); ctx.fill();
+    // Highlights
+    ctx.fillStyle = 'white';
+    ctx.beginPath(); ctx.ellipse(ex-2, ey-2, 2.5, 2.5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ex+3, ey-1, 1.5, 1.5, 0, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Feet
+  ctx.strokeStyle = '#cc8844'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx-10, cy+60); ctx.lineTo(cx-15, cy+75); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-10, cy+60); ctx.lineTo(cx-22, cy+72); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-10, cy+60); ctx.lineTo(cx-8, cy+76); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+10, cy+60); ctx.lineTo(cx+15, cy+75); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+10, cy+60); ctx.lineTo(cx+22, cy+72); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+10, cy+60); ctx.lineTo(cx+8, cy+76); ctx.stroke();
+
+  // Breathing animation
+  var breathe = Math.sin(frameCount * 0.04) * 2;
+  ctx.fillStyle = 'rgba(255,180,150,0.15)';
+  ctx.beginPath(); ctx.ellipse(cx, cy+breathe, 26, 30, 0, 0, Math.PI*2); ctx.fill();
+}
+
+function drawSquidForm(ctx, cx, cy, frameCount) {
+  // Water glow
+  var waterGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 80);
+  waterGlow.addColorStop(0, 'rgba(100,200,220,0.15)');
+  waterGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = waterGlow;
+  ctx.beginPath(); ctx.arc(cx, cy, 80, 0, Math.PI*2); ctx.fill();
+
+  // Tentacles
+  var rainbowColors = ['#ff88cc','#ffcc88','#88ffcc','#88ccff','#cc88ff','#ff88aa','#ccff88','#88ffee'];
+  for (var t = 0; t < 8; t++) {
+    var a = (t / 8) * Math.PI * 2;
+    var wave = Math.sin(frameCount * 0.04 + t * 0.8) * 8;
+    var len = 70;
+
+    ctx.strokeStyle = 'rgba(150,220,240,0.4)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#00ffcc'; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 20, cy + 20 + Math.sin(a) * 8);
+    ctx.bezierCurveTo(
+      cx + Math.cos(a) * 40, cy + 20 + len * 0.4 + wave,
+      cx + Math.cos(a) * 35 + wave * 0.4, cy + 20 + len * 0.75,
+      cx + Math.cos(a) * 28, cy + 20 + len
+    );
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Bioluminescent tip
+    ctx.fillStyle = rainbowColors[t];
+    ctx.shadowColor = rainbowColors[t]; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * 28, cy + 20 + len, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Mantle
+  ctx.fillStyle = 'rgba(200,240,255,0.15)';
+  ctx.strokeStyle = 'rgba(150,220,240,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.shadowColor = '#00ddff'; ctx.shadowBlur = 15;
+  ctx.beginPath();
+  ctx.moveTo(cx - 25, cy - 15);
+  ctx.bezierCurveTo(cx - 30, cy - 60, cx + 30, cy - 60, cx + 25, cy - 15);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Body
+  ctx.fillStyle = 'rgba(180,230,245,0.12)';
+  ctx.strokeStyle = 'rgba(150,220,240,0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(cx, cy, 22, 30, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+  // Organs - Heart
+  ctx.fillStyle = 'rgba(255,150,180,0.6)';
+  ctx.shadowColor = '#ff88aa'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.ellipse(cx-5, cy-8, 6, 7, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Brain
+  ctx.fillStyle = 'rgba(180,120,255,0.5)';
+  ctx.shadowColor = '#aa66ff'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.ellipse(cx+3, cy-15, 5, 4, 0.2, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Ink sac
+  ctx.fillStyle = 'rgba(40,60,180,0.6)';
+  ctx.shadowColor = '#2244cc'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.ellipse(cx, cy+8, 7, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Eyes
+  [cx-10, cx+10].forEach(function(ex) {
+    var ey = cy - 5;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath(); ctx.ellipse(ex, ey, 8, 8, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(40,180,200,0.9)';
+    ctx.shadowColor = '#00ccee'; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.ellipse(ex, ey, 5, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(10,20,40,0.9)';
+    ctx.beginPath(); ctx.ellipse(ex, ey, 2.5, 2.5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.beginPath(); ctx.ellipse(ex-2, ey-2, 1.5, 1.5, 0, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Bioluminescent dots
+  var bColors = ['rgba(0,255,200','rgba(100,200,255','rgba(180,100,255'];
+  for (var b = 0; b < 12; b++) {
+    var bx = cx - 70 + ((b * 12 + frameCount * 0.15) % 140);
+    var by = cy - 60 + ((b * 9 + frameCount * 0.1) % 120);
+    var alpha = 0.3 + Math.sin(frameCount * 0.04 + b) * 0.2;
+    ctx.fillStyle = bColors[b%3] + ',' + alpha + ')';
+    ctx.shadowColor = '#00ffcc'; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.arc(bx, by, 2, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawDragonForm(ctx, cx, cy, frameCount) {
+  // Rainbow aura
+  var auraGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 100);
+  auraGrad.addColorStop(0, 'rgba(255,200,100,0.1)');
+  auraGrad.addColorStop(0.5, 'rgba(150,100,255,0.08)');
+  auraGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath(); ctx.arc(cx, cy, 100, 0, Math.PI*2); ctx.fill();
+
+  // Tail
+  ctx.strokeStyle = '#ff8844'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+  ctx.shadowColor = '#ff6622'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx+30, cy+50);
+  ctx.bezierCurveTo(cx+80, cy+60, cx+100, cy+30, cx+85, cy);
+  ctx.bezierCurveTo(cx+70, cy-20, cx+50, cy-10, cx+45, cy+10);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffcc44'; ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(cx+45, cy+10);
+  ctx.bezierCurveTo(cx+55, cy+5, cx+60, cy-5, cx+55, cy-12);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Wings
+  var wingRainbow = ctx.createLinearGradient(cx-120, cy-40, cx+20, cy+40);
+  wingRainbow.addColorStop(0, 'rgba(255,100,100,0.7)');
+  wingRainbow.addColorStop(0.2, 'rgba(255,200,50,0.7)');
+  wingRainbow.addColorStop(0.4, 'rgba(100,255,100,0.7)');
+  wingRainbow.addColorStop(0.6, 'rgba(50,200,255,0.7)');
+  wingRainbow.addColorStop(0.8, 'rgba(150,100,255,0.7)');
+  wingRainbow.addColorStop(1, 'rgba(255,100,200,0.7)');
+  ctx.fillStyle = wingRainbow;
+  ctx.shadowColor = '#aa88ff'; ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.moveTo(cx-25, cy-10);
+  ctx.bezierCurveTo(cx-80, cy-70, cx-130, cy-40, cx-115, cy+30);
+  ctx.bezierCurveTo(cx-100, cy+65, cx-60, cy+55, cx-30, cy+25);
+  ctx.bezierCurveTo(cx-15, cy+10, cx-20, cy, cx-25, cy-10);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Wing veins
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1;
+  [[-80,-30],[-100,-5],[-108,22],[-92,48]].forEach(function(p) {
+    ctx.beginPath(); ctx.moveTo(cx-25, cy+5); ctx.lineTo(cx+p[0], cy+p[1]); ctx.stroke();
+  });
+
+  // Body
+  var bodyRainbow = ctx.createRadialGradient(cx-15, cy-20, 8, cx, cy, 55);
+  bodyRainbow.addColorStop(0, '#ffccaa');
+  bodyRainbow.addColorStop(0.3, '#ffaa88');
+  bodyRainbow.addColorStop(0.6, '#cc88ff');
+  bodyRainbow.addColorStop(1, '#88aaff');
+  ctx.fillStyle = bodyRainbow;
+  ctx.shadowColor = '#aa66ff'; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.ellipse(cx, cy+15, 42, 48, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,100,200,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Scale pattern
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  for (var row = 0; row < 4; row++) {
+    for (var col = 0; col < 4; col++) {
+      var sx = cx - 30 + col * 18 + (row%2)*9;
+      var sy = cy - 10 + row * 18;
+      ctx.beginPath(); ctx.arc(sx, sy, 7, Math.PI, 0); ctx.fill();
+    }
+  }
+
+  // Belly
+  ctx.fillStyle = 'rgba(255,220,200,0.4)';
+  ctx.beginPath(); ctx.ellipse(cx+5, cy+22, 26, 32, 0, 0, Math.PI*2); ctx.fill();
+
+  // Legs
+  var legColors = ['#ff8888','#88ccff'];
+  [[cx-22, cy+58],[cx+18, cy+58]].forEach(function(lp, li) {
+    var lx = lp[0], ly = lp[1];
+    ctx.fillStyle = legColors[li];
+    ctx.beginPath(); ctx.ellipse(lx, ly, 12, 18, li===0?-0.2:0.2, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(100,50,150,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#ffcc44';
+    ctx.shadowColor = '#ffaa00'; ctx.shadowBlur = 4;
+    [lx-10, lx-3, lx+4].forEach(function(cx2) {
+      ctx.beginPath(); ctx.moveTo(cx2, ly+16); ctx.lineTo(cx2-2, ly+24); ctx.lineTo(cx2+4, ly+21); ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+  });
+
+  // Neck
+  ctx.fillStyle = '#ffaa88';
+  ctx.shadowColor = '#cc6640'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.ellipse(cx-5, cy-38, 22, 28, -0.1, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,80,50,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Head — angular dragon shape with defined jaw
+  var headRainbow = ctx.createRadialGradient(cx-12, cy-64, 5, cx-2, cy-58, 34);
+  headRainbow.addColorStop(0, '#ffd0a8');
+  headRainbow.addColorStop(0.5, '#ffaa88');
+  headRainbow.addColorStop(1, '#cc8866');
+  ctx.fillStyle = headRainbow;
+  ctx.shadowColor = '#cc6640'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  // Angular dragon head — wider at back, tapering forward with a defined jaw
+  ctx.moveTo(cx+18, cy-38);           // jaw right
+  ctx.lineTo(cx+22, cy-52);           // cheek right
+  ctx.bezierCurveTo(cx+24, cy-70, cx+18, cy-82, cx+4, cy-86); // top right curve
+  ctx.bezierCurveTo(cx-8, cy-90, cx-22, cy-84, cx-26, cy-72); // top left curve
+  ctx.bezierCurveTo(cx-30, cy-62, cx-28, cy-50, cx-22, cy-42);// left cheek
+  ctx.lineTo(cx-18, cy-38);           // jaw left
+  ctx.bezierCurveTo(cx-8, cy-34, cx+8, cy-34, cx+18, cy-38);  // chin
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(150,80,50,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Dragon face scales — small scale shapes on cheeks and forehead
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.strokeStyle = 'rgba(180,100,60,0.2)'; ctx.lineWidth = 0.8;
+  // Forehead scales
+  [[-8,-78],[2,-80],[12,-76],[-14,-74]].forEach(function(p) {
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 5, Math.PI, 0); ctx.fill(); ctx.stroke();
+  });
+  // Cheek scales left
+  [[-22,-58],[-20,-50],[-24,-66]].forEach(function(p) {
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 4, Math.PI, 0); ctx.fill(); ctx.stroke();
+  });
+  // Cheek scales right
+  [[18,-56],[20,-64],[16,-48]].forEach(function(p) {
+    ctx.beginPath(); ctx.arc(cx+p[0], cy+p[1], 4, Math.PI, 0); ctx.fill(); ctx.stroke();
+  });
+
+  // Horns
+  [[cx-15, cy-85],[cx+8, cy-83]].forEach(function(hp, hi) {
+    var hx = hp[0], hy = hp[1];
+    var hornGrad = ctx.createLinearGradient(hx, hy, hx, hy-20);
+    hornGrad.addColorStop(0, hi===0 ? '#ff8844' : '#44aaff');
+    hornGrad.addColorStop(1, hi===0 ? '#ffcc44' : '#88ffcc');
+    ctx.fillStyle = hornGrad;
+    ctx.beginPath();
+    ctx.moveTo(hx-6, hy);
+    ctx.lineTo(hx, hy-22);
+    ctx.lineTo(hx+6, hy);
+    ctx.closePath(); ctx.fill();
+  });
+
+  // Snout — elongated dragon snout with slight upward curve at tip
+  ctx.fillStyle = '#ffbb99';
+  ctx.beginPath();
+  ctx.moveTo(cx-18, cy-56);           // top of snout where it meets head
+  ctx.bezierCurveTo(cx-30, cy-56, cx-44, cy-52, cx-50, cy-48); // top edge curving out
+  ctx.bezierCurveTo(cx-54, cy-46, cx-52, cy-42, cx-48, cy-42); // tip curves up slightly
+  ctx.bezierCurveTo(cx-40, cy-42, cx-28, cy-44, cx-18, cy-46); // bottom edge back
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(150,80,50,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+  // Snout ridge line
+  ctx.strokeStyle = 'rgba(180,100,60,0.2)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx-20, cy-51);
+  ctx.bezierCurveTo(cx-32, cy-50, cx-42, cy-48, cx-48, cy-46);
+  ctx.stroke();
+
+  // Nostrils — at the END of the snout
+  ctx.fillStyle = 'rgba(150,80,50,0.5)';
+  ctx.beginPath(); ctx.ellipse(cx-48, cy-47, 2.5, 1.8, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx-44, cy-44, 2.5, 1.8, 0.2, 0, Math.PI*2); ctx.fill();
+
+  // Eyebrow ridge — angular, fierce but friendly
+  ctx.strokeStyle = '#cc8866'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx-6, cy-70);
+  ctx.lineTo(cx+2, cy-74);
+  ctx.lineTo(cx+14, cy-72);
+  ctx.lineTo(cx+20, cy-68);
+  ctx.stroke();
+  // Subtle brow shadow
+  ctx.fillStyle = 'rgba(150,80,50,0.1)';
+  ctx.beginPath();
+  ctx.moveTo(cx-4, cy-68);
+  ctx.bezierCurveTo(cx+4, cy-72, cx+12, cy-71, cx+18, cy-67);
+  ctx.bezierCurveTo(cx+12, cy-65, cx+4, cy-64, cx-4, cy-66);
+  ctx.closePath(); ctx.fill();
+
+  // Eye — under the brow ridge
+  ctx.fillStyle = 'white';
+  ctx.shadowColor = 'rgba(100,80,60,0.15)'; ctx.shadowBlur = 3;
+  ctx.beginPath(); ctx.ellipse(cx+6, cy-62, 11, 9, 0, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  var dragonEyeGrad = ctx.createRadialGradient(cx+4, cy-64, 1, cx+6, cy-62, 8);
+  dragonEyeGrad.addColorStop(0, '#88ffcc');
+  dragonEyeGrad.addColorStop(0.5, '#44aacc');
+  dragonEyeGrad.addColorStop(1, '#2266aa');
+  ctx.fillStyle = dragonEyeGrad;
+  ctx.shadowColor = '#44ddcc'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.ellipse(cx+6, cy-62, 8, 7, 0, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#050510';
+  ctx.beginPath(); ctx.ellipse(cx+7, cy-61, 4, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'white';
+  ctx.beginPath(); ctx.ellipse(cx+4, cy-64, 3, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+9, cy-63, 1.8, 1.8, 0, 0, Math.PI*2); ctx.fill();
+
+  // Lashes
+  ctx.strokeStyle = '#1a0808'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx-5,cy-67); ctx.bezierCurveTo(cx+4,cy-73,cx+14,cy-73,cx+18,cy-67); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx+18,cy-67); ctx.lineTo(cx+22,cy-72); ctx.stroke();
+
+  // Smile — follows the longer snout line
+  ctx.strokeStyle = '#cc6640'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx-38, cy-44);
+  ctx.bezierCurveTo(cx-28, cy-38, cx-14, cy-37, cx-4, cy-42);
+  ctx.stroke();
+
+  // Teeth — small white dragon teeth peeking from the smile
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = 'rgba(180,160,140,0.5)'; ctx.lineWidth = 0.8;
+  // Tooth 1 — near front of smile
+  ctx.beginPath();
+  ctx.moveTo(cx-32, cy-43);
+  ctx.lineTo(cx-30, cy-38);
+  ctx.lineTo(cx-28, cy-43);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Tooth 2 — near back of smile
+  ctx.beginPath();
+  ctx.moveTo(cx-12, cy-41);
+  ctx.lineTo(cx-10, cy-36);
+  ctx.lineTo(cx-8, cy-41);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Rainbow sparkles
+  var sColors = ['#ff8844','#ffcc44','#88ff88','#44ccff','#cc88ff'];
+  for (var s = 0; s < 5; s++) {
+    var sa = (s/5)*Math.PI*2 + frameCount*0.02;
+    var sr = 75 + Math.sin(frameCount*0.03+s)*10;
+    var sparkX = cx + Math.cos(sa)*sr;
+    var sparkY = cy + Math.sin(sa)*sr*0.6;
+    var sparkAlpha = 0.5 + Math.sin(frameCount*0.05+s)*0.3;
+    ctx.strokeStyle = sColors[s];
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = sparkAlpha;
+    ctx.shadowColor = sColors[s]; ctx.shadowBlur = 8;
+    var ss = 6;
+    [[0,-ss],[0,ss],[-ss,0],[ss,0]].forEach(function(d) {
+      ctx.beginPath(); ctx.moveTo(sparkX, sparkY); ctx.lineTo(sparkX+d[0], sparkY+d[1]); ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  }
+}
+
+// ============================================================
+// HERO CANVAS
+// ============================================================
+(function() {
+  var canvas = document.getElementById('heroCanvas');
+  var ctx = canvas.getContext('2d');
+  var frame = 0;
+
+  function drawArrow(ctx, x1, y1, x2, y2, frameCount) {
+    var glow = 0.5 + Math.sin(frameCount * 0.05) * 0.3;
+    ctx.strokeStyle = 'rgba(255,200,100,' + glow + ')';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = '#ffcc44'; ctx.shadowBlur = 12;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+
+    // Arrowhead
+    var angle = Math.atan2(y2-y1, x2-x1);
+    ctx.fillStyle = 'rgba(255,200,100,' + glow + ')';
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 12*Math.cos(angle-0.4), y2 - 12*Math.sin(angle-0.4));
+    ctx.lineTo(x2 - 12*Math.cos(angle+0.4), y2 - 12*Math.sin(angle+0.4));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background gradient
+    var bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    bg.addColorStop(0, '#1a2a3a');
+    bg.addColorStop(0.4, '#2a3a4a');
+    bg.addColorStop(1, '#3a2e28');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Water effect on left
+    ctx.fillStyle = 'rgba(0,100,150,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(250, 280, 180, 200, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Ground on right
+    ctx.fillStyle = 'rgba(100,80,60,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(950, 320, 200, 180, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Draw three forms
+    drawSquidForm(ctx, 250, 250, frame);
+    drawRavenForm(ctx, 600, 250, frame);
+    drawDragonForm(ctx, 950, 260, frame);
+
+    // Labels
+    ctx.font = '600 13px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,208,184,0.8)';
+    ctx.fillText('GLASS SQUID', 250, 420);
+    ctx.fillText('PEACH RAVEN', 600, 420);
+    ctx.fillText('RAINBOW DRAGON', 950, 420);
+
+    ctx.font = '10px "Press Start 2P", monospace';
+    ctx.fillStyle = 'rgba(68,170,170,0.6)';
+    ctx.fillText('OCEAN FORM', 250, 440);
+    ctx.fillText('TRUE FORM', 600, 440);
+    ctx.fillText('LAND FORM', 950, 440);
+
+    // Transformation arrows
+    drawArrow(ctx, 370, 250, 480, 250, frame);
+    drawArrow(ctx, 480, 260, 370, 260, frame);
+    drawArrow(ctx, 720, 250, 830, 250, frame);
+    drawArrow(ctx, 830, 260, 720, 260, frame);
+
+    frame++;
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+// ============================================================
+// FORM CARDS
+// ============================================================
+(function() {
+  var canvases = [
+    { id: 'ravenCanvas', draw: drawRavenForm, cy: 175 },
+    { id: 'squidCanvas', draw: drawSquidForm, cy: 155 },
+    { id: 'dragonCanvas', draw: drawDragonForm, cy: 175 }
+  ];
+  var frame = 0;
+
+  function render() {
+    canvases.forEach(function(c) {
+      var canvas = document.getElementById(c.id);
+      var ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fdf8f0';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      c.draw(ctx, canvas.width/2, c.cy, frame);
+    });
+    frame++;
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+// ============================================================
+// TRANSFORMATION VIEWER
+// ============================================================
+(function() {
+  var canvas = document.getElementById('transformCanvas');
+  var ctx = canvas.getContext('2d');
+  var btn = document.getElementById('transformBtn');
+  var label = document.getElementById('currentFormLabel');
+  var forms = [
+    { draw: drawRavenForm, name: 'PEACH RAVEN — TRUE FORM', cy: 200 },
+    { draw: drawSquidForm, name: 'GLASS SQUID — OCEAN FORM', cy: 175 },
+    { draw: drawDragonForm, name: 'RAINBOW DRAGON — LAND FORM', cy: 195 }
+  ];
+  var currentForm = 0;
+  var frame = 0;
+  var transforming = false;
+  var transformFrame = 0;
+  var transformDuration = 30;
+
+  btn.addEventListener('click', function() {
+    if (!transforming) {
+      transforming = true;
+      transformFrame = 0;
+    }
+  });
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fdf8f0';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (transforming) {
+      transformFrame++;
+      var progress = transformFrame / transformDuration;
+
+      // Flash effect
+      var flash = Math.sin(progress * Math.PI);
+      ctx.fillStyle = 'rgba(255,200,100,' + (flash * 0.4) + ')';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Sparkle burst
+      for (var i = 0; i < 20; i++) {
+        var angle = (i / 20) * Math.PI * 2 + transformFrame * 0.1;
+        var dist = progress * 150;
+        var sx = 200 + Math.cos(angle) * dist;
+        var sy = 180 + Math.sin(angle) * dist;
+        var sAlpha = 1 - progress;
+        var sparkColors = ['#ffb088','#44aaaa','#ffcc44','#ff88cc','#88ffcc'];
+        ctx.fillStyle = sparkColors[i % 5];
+        ctx.globalAlpha = sAlpha;
+        ctx.beginPath(); ctx.arc(sx, sy, 3 + (1-progress)*4, 0, Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (transformFrame >= transformDuration) {
+        transforming = false;
+        currentForm = (currentForm + 1) % forms.length;
+        label.textContent = forms[currentForm].name;
+      }
+    }
+
+    if (!transforming) {
+      forms[currentForm].draw(ctx, 200, forms[currentForm].cy, frame);
+    }
+
+    frame++;
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+// ============================================================
+// SUCTION CUP COUNTER
+// ============================================================
+(function() {
+  var canvas = document.getElementById('suctionCanvas');
+  var ctx = canvas.getContext('2d');
+  var btn = document.getElementById('suctionBtn');
+  var countEl = document.getElementById('suctionCount');
+  var count = 0;
+  var frame = 0;
+  var highlights = [];
+
+  // All suction cup positions (left and right wing)
+  var cups = [
+    [-50,5],[-70,-5],[-90,8],[-80,25],[-60,28],[-40,20],
+    [-55,-15],[-75,15],[-95,20],[-65,35],[-45,12],[-85,-8],
+    [-48,30],[-72,32],[-58,-8],[-42,2],[-88,15],[-68,18],
+    [-52,22],[-78,-2],[-94,5],[-62,8],[-46,28],[-82,30],
+    [50,5],[70,-5],[90,8],[80,25],[60,28],[40,20],
+    [55,-15],[75,15],[95,20],[65,35],[45,12],[85,-8],
+    [48,30],[72,32],[58,-8],[42,2],[88,15],[68,18],
+    [52,22],[78,-2],[94,5],[62,8],[46,28],[82,30]
+  ];
+
+  btn.addEventListener('click', function() {
+    if (count < 48) {
+      highlights.push({ idx: count, time: frame });
+      count++;
+      countEl.textContent = count + ' / 48';
+      if (count === 48) {
+        btn.textContent = 'ALL COUNTED!!';
+        btn.style.background = 'linear-gradient(135deg, #88ff88, #44aa44)';
+      }
+    }
+  });
+
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fdf8f0';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    var cx = 200, cy = 160;
+
+    // Draw simplified raven wings
+    var wingColor = '#ffb088';
+    var wingDark = '#e88860';
+
+    // Left wing
+    ctx.fillStyle = wingColor;
+    ctx.beginPath();
+    ctx.moveTo(cx - 20, cy - 10);
+    ctx.bezierCurveTo(cx - 80, cy - 60, cx - 130, cy - 40, cx - 120, cy + 20);
+    ctx.bezierCurveTo(cx - 110, cy + 50, cx - 70, cy + 40, cx - 30, cy + 20);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = wingDark; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Right wing
+    ctx.fillStyle = wingColor;
+    ctx.beginPath();
+    ctx.moveTo(cx + 20, cy - 10);
+    ctx.bezierCurveTo(cx + 80, cy - 60, cx + 130, cy - 40, cx + 120, cy + 20);
+    ctx.bezierCurveTo(cx + 110, cy + 50, cx + 70, cy + 40, cx + 30, cy + 20);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = wingDark; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Body
+    var bodyGrad = ctx.createRadialGradient(cx-8, cy-15, 5, cx, cy, 35);
+    bodyGrad.addColorStop(0, '#ffd0b8');
+    bodyGrad.addColorStop(0.6, '#ffb088');
+    bodyGrad.addColorStop(1, '#e88860');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 28, 32, 0, 0, Math.PI*2); ctx.fill();
+
+    // Draw suction cups
+    cups.forEach(function(cup, i) {
+      var highlighted = i < count;
+      var recentlyAdded = false;
+      highlights.forEach(function(h) {
+        if (h.idx === i && frame - h.time < 30) recentlyAdded = true;
+      });
+
+      if (highlighted) {
+        ctx.fillStyle = recentlyAdded ? '#44aaaa' : 'rgba(255,200,180,0.9)';
+        ctx.strokeStyle = recentlyAdded ? '#338888' : wingDark;
+        ctx.lineWidth = recentlyAdded ? 2.5 : 1;
+        if (recentlyAdded) {
+          ctx.shadowColor = '#44aaaa';
+          ctx.shadowBlur = 12;
+        }
+      } else {
+        ctx.fillStyle = 'rgba(255,200,180,0.3)';
+        ctx.strokeStyle = 'rgba(200,120,80,0.2)';
+        ctx.lineWidth = 1;
+      }
+
+      ctx.beginPath(); ctx.arc(cx+cup[0], cy+cup[1], 5, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      if (highlighted) {
+        ctx.strokeStyle = 'rgba(200,120,80,0.4)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx+cup[0], cy+cup[1], 3, 0, Math.PI*2); ctx.stroke();
+      }
+    });
+
+    frame++;
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+// ============================================================
+// SHRIMP TRACKER
+// ============================================================
+(function() {
+  var btn = document.getElementById('shrimpBtn');
+  var countEl = document.getElementById('shrimpCount');
+  var container = document.getElementById('shrimpContainer');
+  var shrimpCount = 0;
+
+  btn.addEventListener('click', function() {
+    shrimpCount++;
+    countEl.textContent = shrimpCount;
+
+    // Animate shrimp
+    var shrimp = document.createElement('span');
+    shrimp.textContent = '\uD83E\uDD90';
+    shrimp.style.cssText = 'position:absolute;font-size:28px;bottom:0;left:' + (Math.random()*80+10) + '%;transition:all 1s ease-out;opacity:1;';
+    container.appendChild(shrimp);
+
+    requestAnimationFrame(function() {
+      shrimp.style.bottom = '100%';
+      shrimp.style.opacity = '0';
+      shrimp.style.transform = 'rotate(' + (Math.random()*360) + 'deg) scale(0.3)';
+    });
+
+    setTimeout(function() {
+      if (shrimp.parentNode) shrimp.parentNode.removeChild(shrimp);
+    }, 1100);
+  });
+})();
+
+// ============================================================
+// RAY FACTS
+// ============================================================
+(function() {
+  var facts = [
+    'Ray is the only known animal that exists in three completely different body plans. Scientists are still arguing about which branch of the tree of life to put Ray on. Ray does not care.',
+    'Ray eats exclusively shrimp in all three forms. In raven form Ray carries a small bag for shrimp. Scientists do not know where the bag comes from. Ray does not explain.',
+    'The suction cups on Ray\'s wings make a small satisfying pop when Ray detaches from a surface. Ray has been observed attaching and detaching repeatedly for up to twenty minutes. Ray appears to find this enjoyable.',
+    'Ray in glass squid form is almost completely transparent. You can see Ray\'s heart beating. Ray\'s heart beats in a slightly different rhythm than expected. Scientists describe the rhythm as "kind of like a little song."',
+    'Ray in rainbow dragon form has never breathed fire. Instead Ray produces small rainbow-coloured smoke rings. Ray can make them different sizes. Ray has never explained how.',
+    'Ray was discovered on April 10, 2026 by Nora, who was ten years old. Ray was presumably existing for some time before this but nobody had thought to document it.',
+    'Ray\'s scientific name Transformeus suctionos ravenia was proposed by Nora in 2026 and accepted by the International Committee on Zoological Nomenclature the same afternoon. This is a record.',
+    'All three of Ray\'s personalities — nice, cute, and nice/good achiever/sweet — have been formally documented in peer-reviewed journals. The paper on Ray being cute has been cited 847 times. It is the most cited paper in zoological history.',
+    'Ray has been observed watching researchers through windows using its wing suction cups to cling to the glass. What Ray is looking for is unknown. Researchers find this slightly unnerving but also very endearing.',
+    'Ray is the only animal ever discovered that is simultaneously a bird, a squid, and a dragon. Textbooks are being rewritten. It is taking a while.'
+  ];
+
+  var btn = document.getElementById('factBtn');
+  var box = document.getElementById('factBox');
+  var lastIdx = -1;
+
+  btn.addEventListener('click', function() {
+    var idx;
+    do { idx = Math.floor(Math.random() * facts.length); } while (idx === lastIdx);
+    lastIdx = idx;
+    box.style.opacity = '0';
+    setTimeout(function() {
+      box.textContent = facts[idx];
+      box.style.transition = 'opacity 0.4s';
+      box.style.opacity = '1';
+    }, 200);
+  });
+})();
+</script>
+</body>
+</html>

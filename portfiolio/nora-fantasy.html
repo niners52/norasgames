@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nora's Fantasy Portrait</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #fdf8f0;
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+    }
+    .page-header {
+      text-align: center;
+      padding: 20px 20px 0;
+    }
+    .page-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.7rem;
+      color: #cc8866;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    .page-subtitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: #aa7755;
+      margin-bottom: 0;
+    }
+    .page-layout {
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      gap: 24px;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .page-layout { grid-template-columns: 1fr; }
+    }
+    .canvas-area {
+      position: sticky;
+      top: 20px;
+    }
+    .portrait-canvas {
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(200,150,80,0.25);
+      display: block;
+      background: #fdf8f0;
+      width: 100%;
+    }
+    .control-panel {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(200,150,80,0.12);
+    }
+    .panel-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.55rem;
+      color: #cc8844;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+    .part-select {
+      width: 100%;
+      background: #fffbf0;
+      border: 2px solid rgba(200,150,80,0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      color: #664422;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .part-select:focus {
+      outline: none;
+      border-color: #cc8844;
+    }
+    .improve-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ffaa66, #ff8844);
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.5rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 5px 18px rgba(255,150,80,0.4);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .improve-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,150,80,0.6);
+    }
+    .improve-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .status-msg {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      color: #aa7744;
+      text-align: center;
+      min-height: 24px;
+      margin-bottom: 14px;
+    }
+    .progress-section {
+      margin-top: 16px;
+    }
+    .progress-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.4rem;
+      color: #cc8844;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .part-pill {
+      display: inline-block;
+      background: rgba(200,150,80,0.1);
+      border: 1px solid rgba(200,150,80,0.2);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem;
+      color: #aa8866;
+      margin: 3px;
+      transition: all 0.2s ease;
+    }
+    .part-pill.done {
+      background: rgba(136,204,68,0.15);
+      border-color: rgba(136,204,68,0.4);
+      color: #66aa22;
+    }
+    .download-btn {
+      width: 100%;
+      background: white;
+      border: 2px solid rgba(200,150,80,0.3);
+      border-radius: 20px;
+      padding: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #cc8844;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 14px;
+    }
+    .download-btn:hover {
+      background: #fffbf0;
+      border-color: #cc8844;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <p class="page-title">NORA'S FANTASY PORTRAIT</p>
+    <p class="page-subtitle">"with Inkblot & a very cute octopus friend"</p>
+  </div>
+
+  <div class="page-layout">
+    <div class="canvas-area">
+      <canvas id="portrait-canvas" width="500" height="650" class="portrait-canvas"></canvas>
+    </div>
+
+    <div class="control-panel">
+      <p class="panel-title">IMPROVE NORA'S PORTRAIT</p>
+
+      <select id="part-select" class="part-select">
+        <option value="hair">Hair -- brown wavy with peach tips</option>
+        <option value="face">Face and eyes</option>
+        <option value="body">Body and outfit</option>
+        <option value="arms">Arms and hands</option>
+        <option value="legs">Legs and boots</option>
+        <option value="kraken">Inkblot the Kraken</option>
+        <option value="octopus">Tiny peach octopus</option>
+        <option value="sparkles">Sparkles and decorations</option>
+      </select>
+
+      <button id="improve-btn" class="improve-btn" onclick="improvePart()">IMPROVE THIS PART!!</button>
+
+      <div id="status-msg" class="status-msg"></div>
+
+      <div class="progress-section">
+        <p class="progress-title">IMPROVED SO FAR</p>
+        <div id="parts-progress">
+          <span class="part-pill" id="pill-hair">Hair</span>
+          <span class="part-pill" id="pill-face">Face</span>
+          <span class="part-pill" id="pill-body">Body</span>
+          <span class="part-pill" id="pill-arms">Arms</span>
+          <span class="part-pill" id="pill-legs">Legs</span>
+          <span class="part-pill" id="pill-kraken">Kraken</span>
+          <span class="part-pill" id="pill-octopus">Octopus</span>
+          <span class="part-pill" id="pill-sparkles">Sparkles</span>
+        </div>
+      </div>
+
+      <button class="download-btn" onclick="downloadPortrait()">Download My Portrait</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // EXISTING DRAWING CODE (fallback)
+    // ============================================================
+
+    function drawSingleEye(ctx, ex, ey, side) {
+      ctx.fillStyle = 'white';
+      ctx.shadowColor = 'rgba(100,80,60,0.12)';
+      ctx.shadowBlur = 3;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 16, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      var ig = ctx.createRadialGradient(ex - 2, ey - 2, 1, ex, ey, 11);
+      ig.addColorStop(0, '#88bbee');
+      ig.addColorStop(0.5, '#4488cc');
+      ig.addColorStop(1, '#2266aa');
+      ctx.fillStyle = ig;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, 11, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0a0a18';
+      ctx.beginPath();
+      ctx.ellipse(ex + 1, ey + 1, 5.5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.ellipse(ex - 4, ey - 4, 4.5, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(ex + 4, ey - 2, 2.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(ex - 2, ey + 4, 1.5, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#160606';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex - 15, ey - 5);
+      ctx.bezierCurveTo(ex - 6, ey - 15, ex + 6, ey - 15, ex + 15, ey - 5);
+      ctx.stroke();
+
+      ctx.lineWidth = 2.2;
+      if (side === 'right') {
+        ctx.beginPath();
+        ctx.moveTo(ex + 15, ey - 5);
+        ctx.lineTo(ex + 20, ey - 13);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(ex - 15, ey - 5);
+        ctx.lineTo(ex - 20, ey - 13);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(60,30,20,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ex - 13, ey + 8);
+      ctx.bezierCurveTo(ex - 4, ey + 12, ex + 4, ey + 12, ex + 13, ey + 8);
+      ctx.stroke();
+    }
+
+    // --- BACKGROUND ---
+    function drawBackground_default(ctx, frameCount) {
+      var W = 500, H = 650;
+      ctx.fillStyle = '#fdf6f0';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,205,185,0.2)';
+      ctx.strokeStyle = 'rgba(220,160,130,0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(30, 30, 440, 590, 24);
+      ctx.fill();
+      ctx.stroke();
+      [[30,30],[470,30],[30,620],[470,620]].forEach(function(p) {
+        ctx.fillStyle = '#88cc44';
+        ctx.shadowColor = '#88cc44';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+    }
+
+    // --- HAIR BACK ---
+    function drawHairBack_default(ctx, frameCount) {
+      var cx = 250, cy = 220, brown = '#6a3a18', brownDark = '#4a2208';
+      ctx.shadowColor = brownDark;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, cy - 55);
+      ctx.bezierCurveTo(cx - 90, cy, cx - 100, cy + 130, cx - 72, cy + 250);
+      ctx.bezierCurveTo(cx - 58, cy + 270, cx - 38, cy + 255, cx - 40, cy + 175);
+      ctx.bezierCurveTo(cx - 44, cy + 100, cx - 48, cy + 20, cx - 40, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 42, cy - 55);
+      ctx.bezierCurveTo(cx + 90, cy, cx + 100, cy + 130, cx + 72, cy + 250);
+      ctx.bezierCurveTo(cx + 58, cy + 270, cx + 38, cy + 255, cx + 40, cy + 175);
+      ctx.bezierCurveTo(cx + 44, cy + 100, cx + 48, cy + 20, cx + 40, cy - 50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      var peach = ctx.createLinearGradient(0, cy + 170, 0, cy + 275);
+      peach.addColorStop(0, 'rgba(255,160,110,0)');
+      peach.addColorStop(0.5, 'rgba(255,160,110,0.55)');
+      peach.addColorStop(1, 'rgba(255,140,90,0.85)');
+      ctx.fillStyle = peach;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, cy + 170);
+      ctx.bezierCurveTo(cx - 90, cy + 200, cx - 100, cy + 255, cx - 72, cy + 275);
+      ctx.bezierCurveTo(cx - 58, cy + 280, cx - 38, cy + 262, cx - 40, cy + 190);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 42, cy + 170);
+      ctx.bezierCurveTo(cx + 90, cy + 200, cx + 100, cy + 255, cx + 72, cy + 275);
+      ctx.bezierCurveTo(cx + 58, cy + 280, cx + 38, cy + 262, cx + 40, cy + 190);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // --- BODY ---
+    function drawBody_default(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.roundRect(cx - 12, bodyTop, 24, 28, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffcdb0';
+      ctx.beginPath();
+      ctx.moveTo(cx - 36, bodyTop + 20);
+      ctx.lineTo(cx + 36, bodyTop + 20);
+      ctx.lineTo(cx + 50, bodyTop + 160);
+      ctx.lineTo(cx - 50, bodyTop + 160);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f8ece0';
+      ctx.beginPath();
+      ctx.moveTo(cx - 36, bodyTop + 22);
+      ctx.lineTo(cx - 14, bodyTop + 22);
+      ctx.lineTo(cx - 18, bodyTop + 155);
+      ctx.lineTo(cx - 55, bodyTop + 145);
+      ctx.lineTo(cx - 62, bodyTop + 80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 36, bodyTop + 22);
+      ctx.lineTo(cx + 14, bodyTop + 22);
+      ctx.lineTo(cx + 18, bodyTop + 155);
+      ctx.lineTo(cx + 55, bodyTop + 145);
+      ctx.lineTo(cx + 62, bodyTop + 80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.ellipse(cx - 18, bodyTop + 32, 16, 10, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 18, bodyTop + 32, 16, 10, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#66aa22';
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 32, 8, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22';
+      ctx.shadowBlur = 4;
+      [bodyTop + 55, bodyTop + 80, bodyTop + 105, bodyTop + 130].forEach(function(by) {
+        ctx.beginPath();
+        ctx.arc(cx, by, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffaa88';
+      ctx.beginPath();
+      ctx.moveTo(cx - 55, bodyTop + 145);
+      ctx.lineTo(cx + 55, bodyTop + 145);
+      ctx.lineTo(cx + 62, bodyTop + 175);
+      ctx.lineTo(cx - 62, bodyTop + 175);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(220,130,90,0.3)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, bodyTop + 170);
+      ctx.lineTo(cx + 60, bodyTop + 170);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // --- ARMS ---
+    function drawArms_default(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.ellipse(cx - 62, bodyTop + 55, 14, 28, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 85, bodyTop + 100, 12, 25, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 96, bodyTop + 130, 14, 11, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(248,236,224,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 60, bodyTop + 52, 17, 30, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.ellipse(cx + 62, bodyTop + 55, 14, 28, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 82, bodyTop + 100, 12, 25, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 90, bodyTop + 128, 13, 10, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(248,236,224,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 60, bodyTop + 52, 17, 30, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- LEGS ---
+    function drawLegs_default(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.fillStyle = '#3a2a48';
+      ctx.beginPath();
+      ctx.roundRect(cx - 32, bodyTop + 172, 22, 110, [0, 0, 6, 6]);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(cx + 10, bodyTop + 172, 22, 110, [0, 0, 6, 6]);
+      ctx.fill();
+      ctx.fillStyle = '#2a1e38';
+      ctx.beginPath();
+      ctx.roundRect(cx - 38, bodyTop + 256, 34, 26, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#1e1430';
+      ctx.beginPath();
+      ctx.roundRect(cx - 40, bodyTop + 280, 38, 10, [0, 0, 5, 5]);
+      ctx.fill();
+      ctx.fillStyle = '#2a1e38';
+      ctx.beginPath();
+      ctx.roundRect(cx + 4, bodyTop + 256, 34, 26, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#1e1430';
+      ctx.beginPath();
+      ctx.roundRect(cx + 2, bodyTop + 280, 38, 10, [0, 0, 5, 5]);
+      ctx.fill();
+      ctx.strokeStyle = '#88cc44';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 32, bodyTop + 264);
+      ctx.lineTo(cx - 14, bodyTop + 264);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 10, bodyTop + 264);
+      ctx.lineTo(cx + 28, bodyTop + 264);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(180,130,100,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 294, 55, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- HEAD ---
+    function drawHead_default(ctx, frameCount) {
+      var cx = 250, cy = 220;
+      ctx.fillStyle = '#f5dfc8';
+      ctx.shadowColor = 'rgba(180,120,80,0.18)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 65, 70, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff8f0';
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.ellipse(cx - 12, cy - 24, 26, 18, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e8c4a8';
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, cy + 38, 44, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ['left', 'right'].forEach(function(side) {
+        var ex = side === 'left' ? cx - 64 : cx + 64;
+        ctx.fillStyle = '#f5dfc8';
+        ctx.beginPath();
+        ctx.ellipse(ex, cy + 5, 11, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8c0a0';
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.ellipse(ex, cy + 5, 6, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    // --- FACE ---
+    function drawFace_default(ctx, frameCount) {
+      var cx = 250, cy = 220;
+      var blink = frameCount % 200 < 7;
+      ctx.strokeStyle = '#5a2e10';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 38, cy - 14);
+      ctx.bezierCurveTo(cx - 28, cy - 24, cx - 10, cy - 26, cx - 2, cy - 18);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, cy - 18);
+      ctx.bezierCurveTo(cx + 10, cy - 26, cx + 28, cy - 24, cx + 38, cy - 14);
+      ctx.stroke();
+      if (!blink) {
+        drawSingleEye(ctx, cx - 22, cy + 4, 'left');
+        drawSingleEye(ctx, cx + 22, cy + 4, 'right');
+      } else {
+        ctx.strokeStyle = '#1a0808';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        [cx - 22, cx + 22].forEach(function(ex) {
+          ctx.beginPath();
+          ctx.moveTo(ex - 14, cy + 4);
+          ctx.bezierCurveTo(ex - 6, cy + 10, ex + 6, cy + 10, ex + 14, cy + 4);
+          ctx.stroke();
+        });
+      }
+      ctx.fillStyle = '#d8a880';
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 20, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#c07050';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 14, cy + 32);
+      ctx.bezierCurveTo(cx - 8, cy + 42, cx + 8, cy + 42, cx + 14, cy + 32);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,200,170,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 37, 9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(240,140,120,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 40, cy + 22, 18, 10, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 40, cy + 22, 18, 10, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- HAIR FRONT ---
+    function drawHairFront_default(ctx, frameCount) {
+      var cx = 250, cy = 220, brown = '#6a3a18';
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(cx - 58, cy - 62);
+      ctx.bezierCurveTo(cx - 28, cy - 95, cx + 28, cy - 95, cx + 58, cy - 62);
+      ctx.bezierCurveTo(cx + 48, cy - 50, cx - 48, cy - 50, cx - 58, cy - 62);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, cy - 60);
+      ctx.bezierCurveTo(cx - 70, cy - 25, cx - 74, cy + 35, cx - 62, cy + 88);
+      ctx.bezierCurveTo(cx - 56, cy + 105, cx - 44, cy + 98, cx - 42, cy + 68);
+      ctx.bezierCurveTo(cx - 40, cy + 28, cx - 46, cy - 8, cx - 43, cy - 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 48, cy - 60);
+      ctx.bezierCurveTo(cx + 70, cy - 25, cx + 74, cy + 35, cx + 62, cy + 88);
+      ctx.bezierCurveTo(cx + 56, cy + 105, cx + 44, cy + 98, cx + 42, cy + 68);
+      ctx.bezierCurveTo(cx + 40, cy + 28, cx + 46, cy - 8, cx + 43, cy - 52);
+      ctx.closePath();
+      ctx.fill();
+      var peachF = ctx.createLinearGradient(0, cy + 50, 0, cy + 108);
+      peachF.addColorStop(0, 'rgba(255,160,110,0)');
+      peachF.addColorStop(1, 'rgba(255,148,100,0.8)');
+      ctx.fillStyle = peachF;
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, cy + 55);
+      ctx.bezierCurveTo(cx - 68, cy + 72, cx - 70, cy + 100, cx - 58, cy + 108);
+      ctx.bezierCurveTo(cx - 50, cy + 112, cx - 42, cy + 100, cx - 40, cy + 75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 48, cy + 55);
+      ctx.bezierCurveTo(cx + 68, cy + 72, cx + 70, cy + 100, cx + 58, cy + 108);
+      ctx.bezierCurveTo(cx + 50, cy + 112, cx + 42, cy + 100, cx + 40, cy + 75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = brown;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      [[cx-58,cy-62,cx-76,cy-86],[cx+58,cy-62,cx+74,cy-84],[cx-68,cy-18,cx-84,cy-32],[cx+68,cy-18,cx+82,cy-30]].forEach(function(pts) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        ctx.quadraticCurveTo((pts[0]+pts[2])/2+5, (pts[1]+pts[3])/2, pts[2], pts[3]);
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22';
+      ctx.shadowBlur = 6;
+      var scx = cx + 46, scy = cy - 58;
+      ctx.beginPath();
+      for (var i = 0; i < 5; i++) {
+        var a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        var ar = a + Math.PI / 5;
+        if (i === 0) ctx.moveTo(scx + Math.cos(a)*9, scy + Math.sin(a)*9);
+        else ctx.lineTo(scx + Math.cos(a)*9, scy + Math.sin(a)*9);
+        ctx.lineTo(scx + Math.cos(ar)*4, scy + Math.sin(ar)*4);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // --- KRAKEN ---
+    function drawKraken_default(ctx, frameCount) {
+      var kx = 110, ky = 360 + Math.sin(frameCount * 0.035) * 8;
+      ctx.save();
+      ctx.translate(kx, ky);
+      var tColors = ['#cc88ff','#ff88bb','#88ccff','#ffbb88','#88ffcc','#ff99aa','#bbaaff','#ffaacc'];
+      for (var t = 0; t < 8; t++) {
+        var a = (t / 8) * Math.PI * 2;
+        var wave = Math.sin(frameCount * 0.04 + t * 0.9) * 7;
+        ctx.strokeStyle = tColors[t];
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a)*18, 16+Math.sin(a)*7);
+        ctx.bezierCurveTo(Math.cos(a)*32, 16+25+wave, Math.cos(a)*28+wave*0.4, 16+44, Math.cos(a)*22, 16+55);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a)*28, 16+35, 2.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+      var bg = ctx.createRadialGradient(-8,-8,3,0,0,30);
+      bg.addColorStop(0,'#ffbbdd');
+      bg.addColorStop(0.4,'#cc88ff');
+      bg.addColorStop(0.8,'#88aaff');
+      bg.addColorStop(1,'#66ddcc');
+      ctx.fillStyle = bg;
+      ctx.shadowColor = 'rgba(180,100,255,0.3)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffcc22';
+      ctx.shadowColor = '#ffaa00';
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-16, -44, 32, 10);
+      [[-12,-44],[0,-44],[12,-44]].forEach(function(pt) {
+        ctx.beginPath();
+        ctx.moveTo(pt[0]-5, pt[1]);
+        ctx.lineTo(pt[0], pt[1]-12);
+        ctx.lineTo(pt[0]+5, pt[1]);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+      ['#ff4444','#4488ff','#44cc44'].forEach(function(c,i) {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(-12+i*12, -40, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      drawSingleEye(ctx, -12, -4, 'left');
+      drawSingleEye(ctx, 12, -4, 'right');
+      ctx.fillStyle = 'rgba(255,140,180,0.38)';
+      ctx.beginPath(); ctx.ellipse(-18, 7, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(18, 7, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#8833bb';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 7, 8, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- OCTOPUS ---
+    function drawOctopus_default(ctx, frameCount) {
+      var ox = 390, oy = 375 + Math.sin(frameCount * 0.04 + 1.5) * 7;
+      ctx.save();
+      ctx.translate(ox, oy);
+      var pColors = ['#ffaa88','#ffcc99','#ff9977','#ffbb88','#ffaaaa','#ff8877','#ffccaa','#ff9988'];
+      for (var t = 0; t < 8; t++) {
+        var a = (t / 8) * Math.PI * 2;
+        var wave = Math.sin(frameCount * 0.05 + t * 0.8) * 6;
+        ctx.fillStyle = pColors[t];
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a)*22, 24+Math.sin(a*0.5)*10, 5, 16, a+wave*0.04, 0, Math.PI*2);
+        ctx.fill();
+      }
+      var pg = ctx.createRadialGradient(-7,-7,2,0,0,26);
+      pg.addColorStop(0,'#ffe0cc'); pg.addColorStop(0.6,'#ffbb99'); pg.addColorStop(1,'#ff9977');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+      var hg = ctx.createRadialGradient(-4,-20,2,0,-16,18);
+      hg.addColorStop(0,'#ffe8d8'); hg.addColorStop(1,'#ffccaa');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.ellipse(0, -16, 16, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22'; ctx.shadowBlur = 5;
+      ctx.beginPath(); ctx.ellipse(-9, -30, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(9, -30, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#66aa22';
+      ctx.beginPath(); ctx.arc(0, -30, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      drawSingleEye(ctx, -9, -18, 'left');
+      drawSingleEye(ctx, 9, -18, 'right');
+      ctx.fillStyle = 'rgba(255,150,120,0.35)';
+      ctx.beginPath(); ctx.ellipse(-14, -10, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14, -10, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#cc7755'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, -8, 6, 0.1, Math.PI - 0.1); ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- SPARKLES ---
+    function drawSparkle(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size * 0.18;
+      ctx.lineCap = 'round';
+      [[0,-size],[0,size],[-size,0],[size,0]].forEach(function(d) {
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(d[0],d[1]); ctx.stroke();
+      });
+      var s2 = size * 0.5;
+      [[-s2,-s2],[s2,-s2],[-s2,s2],[s2,s2]].forEach(function(d) {
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(d[0],d[1]); ctx.stroke();
+      });
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(0, 0, size*0.15, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function drawHeart(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y + size * 0.3);
+      ctx.bezierCurveTo(x, y, x-size, y, x-size, y+size*0.4);
+      ctx.bezierCurveTo(x-size, y+size, x, y+size*1.5, x, y+size*1.5);
+      ctx.bezierCurveTo(x, y+size*1.5, x+size, y+size, x+size, y+size*0.4);
+      ctx.bezierCurveTo(x+size, y, x, y, x, y+size*0.3);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function drawSparkles_default(ctx, frameCount) {
+      [[80,110,9,'#ffcc44'],[420,135,7,'#88cc44'],[460,290,8,'#ffaa88'],[65,340,8,'#cc88ff'],[450,450,7,'#ffcc44'],[90,480,7,'#88cc44'],[400,530,8,'#88ddff'],[120,570,6,'#ffcc44'],[380,580,7,'#ffaa88']].forEach(function(s) {
+        var alpha = 0.45 + Math.sin(frameCount * 0.022 + s[0]) * 0.3;
+        var sz = s[2] + Math.sin(frameCount * 0.03 + s[1]) * 1.5;
+        drawSparkle(ctx, s[0], s[1], sz, s[3], alpha);
+      });
+      [[110,185,'#ffaacc',0],[400,230,'#88cc44',0.3],[445,370,'#ffccaa',0.6],[75,410,'#cc88ff',0.9]].forEach(function(h) {
+        var fy = h[1] + Math.sin(frameCount * 0.022 + h[3]) * 7;
+        var alpha = 0.35 + Math.sin(frameCount * 0.026 + h[3]) * 0.18;
+        drawHeart(ctx, h[0], fy, 7, h[2], alpha);
+      });
+    }
+
+    // --- NAME CARD ---
+    function drawNameCard(ctx, frameCount) {
+      var cx = 250, y = 618;
+      ctx.fillStyle = 'rgba(255,210,190,0.45)';
+      ctx.strokeStyle = 'rgba(200,150,110,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 105, y - 18, 210, 38, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22'; ctx.shadowBlur = 5;
+      ctx.beginPath(); ctx.arc(cx - 92, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 92, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#c06040';
+      ctx.font = 'bold 20px "Dancing Script", cursive';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Nora', cx, y - 2);
+      ctx.fillStyle = '#aa8866';
+      ctx.font = '11px "Nunito", sans-serif';
+      ctx.fillText('& her companions \u2726', cx, y + 12);
+    }
+
+    // ============================================================
+    // IMPROVED PARTS STORAGE
+    // ============================================================
+
+    var improvedFns = {};
+
+    // ============================================================
+    // MAIN DRAW FUNCTION
+    // ============================================================
+
+    function drawExisting(ctx, partName, frameCount) {
+      switch (partName) {
+        case 'hair_back': drawHairBack_default(ctx, frameCount); break;
+        case 'body': drawBody_default(ctx, frameCount); break;
+        case 'arms': drawArms_default(ctx, frameCount); break;
+        case 'legs': drawLegs_default(ctx, frameCount); break;
+        case 'head': drawHead_default(ctx, frameCount); break;
+        case 'face': drawFace_default(ctx, frameCount); break;
+        case 'hair_front': drawHairFront_default(ctx, frameCount); break;
+        case 'kraken': drawKraken_default(ctx, frameCount); break;
+        case 'octopus': drawOctopus_default(ctx, frameCount); break;
+        case 'sparkles': drawSparkles_default(ctx, frameCount); break;
+      }
+    }
+
+    function drawPart(ctx, partName, frameCount) {
+      var basePart = partName.replace('_back', '').replace('_front', '');
+      if (improvedFns[basePart]) {
+        try {
+          ctx.save();
+          improvedFns[basePart](ctx, frameCount);
+          ctx.restore();
+        } catch (e) {
+          console.error('Error in improved ' + partName, e);
+          ctx.restore();
+          drawExisting(ctx, partName, frameCount);
+        }
+      } else {
+        drawExisting(ctx, partName, frameCount);
+      }
+    }
+
+    function drawAll(ctx, frameCount) {
+      drawBackground_default(ctx, frameCount);
+
+      // hair uses two parts — if improved, the improved fn handles both
+      if (improvedFns['hair']) {
+        try {
+          ctx.save();
+          improvedFns['hair'](ctx, frameCount);
+          ctx.restore();
+        } catch(e) {
+          ctx.restore();
+          drawExisting(ctx, 'hair_back', frameCount);
+        }
+      } else {
+        drawExisting(ctx, 'hair_back', frameCount);
+      }
+
+      drawPart(ctx, 'body', frameCount);
+      drawPart(ctx, 'arms', frameCount);
+      drawPart(ctx, 'legs', frameCount);
+      drawPart(ctx, 'head', frameCount);
+      drawPart(ctx, 'face', frameCount);
+
+      if (!improvedFns['hair']) {
+        drawExisting(ctx, 'hair_front', frameCount);
+      }
+
+      drawPart(ctx, 'kraken', frameCount);
+      drawPart(ctx, 'octopus', frameCount);
+      drawPart(ctx, 'sparkles', frameCount);
+      drawNameCard(ctx, frameCount);
+    }
+
+    // ============================================================
+    // ANIMATION LOOP
+    // ============================================================
+
+    var canvas = document.getElementById('portrait-canvas');
+    var ctx = canvas.getContext('2d');
+    var currentFrame = 0;
+
+    function animate() {
+      currentFrame++;
+      ctx.clearRect(0, 0, 500, 650);
+      drawAll(ctx, currentFrame);
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ============================================================
+    // IMPROVED DRAWING FUNCTIONS (hand-written upgrades)
+    // ============================================================
+
+    function drawHair_improved(ctx, frameCount) {
+      var cx = 250, cy = 220, brown = '#6a3a18', brownDark = '#4a2208';
+      ctx.save();
+
+      // Back hair — left section with volume
+      ctx.shadowColor = brownDark; ctx.shadowBlur = 10;
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, cy - 58);
+      ctx.bezierCurveTo(cx - 95, cy - 5, cx - 108, cy + 120, cx - 78, cy + 255);
+      ctx.bezierCurveTo(cx - 65, cy + 278, cx - 36, cy + 262, cx - 40, cy + 178);
+      ctx.bezierCurveTo(cx - 44, cy + 95, cx - 50, cy + 15, cx - 42, cy - 52);
+      ctx.closePath();
+      ctx.fill();
+
+      // Back hair — right section
+      ctx.beginPath();
+      ctx.moveTo(cx + 44, cy - 58);
+      ctx.bezierCurveTo(cx + 95, cy - 5, cx + 108, cy + 120, cx + 78, cy + 255);
+      ctx.bezierCurveTo(cx + 65, cy + 278, cx + 36, cy + 262, cx + 40, cy + 178);
+      ctx.bezierCurveTo(cx + 44, cy + 95, cx + 50, cy + 15, cx + 42, cy - 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Inner hair highlight strips
+      ctx.fillStyle = '#8a5428';
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.ellipse(cx - 66, cy + 50, 8, 50, -0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 66, cy + 50, 8, 50, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 55, cy + 140, 6, 35, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 55, cy + 140, 6, 35, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Peach ombre tips — left
+      var peach = ctx.createLinearGradient(0, cy + 165, 0, cy + 280);
+      peach.addColorStop(0, 'rgba(255,160,110,0)');
+      peach.addColorStop(0.35, 'rgba(255,168,120,0.45)');
+      peach.addColorStop(0.7, 'rgba(255,150,105,0.7)');
+      peach.addColorStop(1, 'rgba(255,130,88,0.9)');
+      ctx.fillStyle = peach;
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, cy + 165);
+      ctx.bezierCurveTo(cx - 95, cy + 200, cx - 108, cy + 255, cx - 78, cy + 280);
+      ctx.bezierCurveTo(cx - 65, cy + 288, cx - 36, cy + 268, cx - 40, cy + 195);
+      ctx.closePath();
+      ctx.fill();
+
+      // Peach ombre tips — right
+      ctx.beginPath();
+      ctx.moveTo(cx + 44, cy + 165);
+      ctx.bezierCurveTo(cx + 95, cy + 200, cx + 108, cy + 255, cx + 78, cy + 280);
+      ctx.bezierCurveTo(cx + 65, cy + 288, cx + 36, cy + 268, cx + 40, cy + 195);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front hair — top volume
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, cy - 64);
+      ctx.bezierCurveTo(cx - 30, cy - 100, cx + 30, cy - 100, cx + 60, cy - 64);
+      ctx.bezierCurveTo(cx + 48, cy - 48, cx - 48, cy - 48, cx - 60, cy - 64);
+      ctx.fill();
+
+      // Top highlight
+      ctx.fillStyle = '#9a5a28';
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.ellipse(cx - 8, cy - 70, 18, 10, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Left front framing strand — thicker with wave
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, cy - 62);
+      ctx.bezierCurveTo(cx - 74, cy - 28, cx - 78, cy + 32, cx - 66, cy + 92);
+      ctx.bezierCurveTo(cx - 60, cy + 112, cx - 46, cy + 104, cx - 44, cy + 72);
+      ctx.bezierCurveTo(cx - 42, cy + 30, cx - 48, cy - 10, cx - 45, cy - 54);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right front framing strand
+      ctx.beginPath();
+      ctx.moveTo(cx + 50, cy - 62);
+      ctx.bezierCurveTo(cx + 74, cy - 28, cx + 78, cy + 32, cx + 66, cy + 92);
+      ctx.bezierCurveTo(cx + 60, cy + 112, cx + 46, cy + 104, cx + 44, cy + 72);
+      ctx.bezierCurveTo(cx + 42, cy + 30, cx + 48, cy - 10, cx + 45, cy - 54);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front strand highlights
+      ctx.fillStyle = '#9a5a28';
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath();
+      ctx.ellipse(cx - 56, cy + 10, 5, 28, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 56, cy + 10, 5, 28, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Peach tips on front strands
+      var peachF = ctx.createLinearGradient(0, cy + 52, 0, cy + 115);
+      peachF.addColorStop(0, 'rgba(255,160,110,0)');
+      peachF.addColorStop(1, 'rgba(255,148,100,0.82)');
+      ctx.fillStyle = peachF;
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, cy + 58);
+      ctx.bezierCurveTo(cx - 72, cy + 75, cx - 74, cy + 105, cx - 62, cy + 115);
+      ctx.bezierCurveTo(cx - 54, cy + 118, cx - 44, cy + 106, cx - 42, cy + 78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 50, cy + 58);
+      ctx.bezierCurveTo(cx + 72, cy + 75, cx + 74, cy + 105, cx + 62, cy + 115);
+      ctx.bezierCurveTo(cx + 54, cy + 118, cx + 44, cy + 106, cx + 42, cy + 78);
+      ctx.closePath();
+      ctx.fill();
+
+      // Flyaway wisps
+      ctx.strokeStyle = brown;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      [[cx-60,cy-64,cx-80,cy-90],[cx+60,cy-64,cx+78,cy-88],
+       [cx-56,cy-52,cx-76,cy-70],[cx+56,cy-52,cx+74,cy-68],
+       [cx-72,cy-16,cx-88,cy-32],[cx+72,cy-16,cx+86,cy-28]].forEach(function(p) {
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]);
+        ctx.quadraticCurveTo((p[0]+p[2])/2 + 4, (p[1]+p[3])/2 - 2, p[2], p[3]);
+        ctx.stroke();
+      });
+
+      // Lime green star hair clip
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22'; ctx.shadowBlur = 8;
+      var sx = cx + 48, sy = cy - 60;
+      ctx.beginPath();
+      for (var i = 0; i < 5; i++) {
+        var a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        var ar = a + Math.PI / 5;
+        if (i === 0) ctx.moveTo(sx + Math.cos(a)*10, sy + Math.sin(a)*10);
+        else ctx.lineTo(sx + Math.cos(a)*10, sy + Math.sin(a)*10);
+        ctx.lineTo(sx + Math.cos(ar)*4.5, sy + Math.sin(ar)*4.5);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Star highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(sx - 2, sy - 3, 3, 2, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawFace_improved(ctx, frameCount) {
+      var cx = 250, cy = 220;
+      var blink = frameCount % 200 < 7;
+      ctx.save();
+
+      // Eyebrows — soft double-thickness arch
+      ctx.strokeStyle = '#5a2e10';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, cy - 12);
+      ctx.bezierCurveTo(cx - 30, cy - 24, cx - 12, cy - 27, cx - 3, cy - 18);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 3, cy - 18);
+      ctx.bezierCurveTo(cx + 12, cy - 27, cx + 30, cy - 24, cx + 40, cy - 12);
+      ctx.stroke();
+      // Brow highlight
+      ctx.strokeStyle = '#7a4e28';
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 36, cy - 15);
+      ctx.bezierCurveTo(cx - 26, cy - 24, cx - 14, cy - 25, cx - 6, cy - 19);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 6, cy - 19);
+      ctx.bezierCurveTo(cx + 14, cy - 25, cx + 26, cy - 24, cx + 36, cy - 15);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if (!blink) {
+        // Enhanced eyes
+        [cx - 22, cx + 22].forEach(function(ex, idx) {
+          var side = idx === 0 ? 'left' : 'right';
+
+          // Eye white with subtle shadow
+          ctx.fillStyle = 'white';
+          ctx.shadowColor = 'rgba(80,60,40,0.15)';
+          ctx.shadowBlur = 5;
+          ctx.beginPath();
+          ctx.ellipse(ex, cy + 4, 17, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Upper lid shadow
+          ctx.fillStyle = 'rgba(140,100,80,0.08)';
+          ctx.beginPath();
+          ctx.ellipse(ex, cy + 1, 17, 8, 0, Math.PI * 1.05, 0);
+          ctx.fill();
+
+          // Iris with richer gradient
+          var ig = ctx.createRadialGradient(ex - 2, cy + 2, 1, ex, cy + 4, 12);
+          ig.addColorStop(0, '#aaddff');
+          ig.addColorStop(0.3, '#66aadd');
+          ig.addColorStop(0.6, '#4488cc');
+          ig.addColorStop(1, '#1a5588');
+          ctx.fillStyle = ig;
+          ctx.beginPath();
+          ctx.ellipse(ex, cy + 4, 12, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Iris shimmer rays
+          ctx.strokeStyle = 'rgba(120,180,230,0.25)';
+          ctx.lineWidth = 0.6;
+          for (var r = 0; r < 10; r++) {
+            var ra = (r / 10) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(ex + Math.cos(ra) * 4, cy + 4 + Math.sin(ra) * 4);
+            ctx.lineTo(ex + Math.cos(ra) * 11, cy + 4 + Math.sin(ra) * 11);
+            ctx.stroke();
+          }
+
+          // Pupil
+          ctx.fillStyle = '#06061a';
+          ctx.beginPath();
+          ctx.ellipse(ex + 1, cy + 5, 5.5, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Highlight 1 — large
+          ctx.fillStyle = 'white';
+          ctx.beginPath();
+          ctx.ellipse(ex - 5, cy, 5, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Highlight 2 — medium
+          ctx.beginPath();
+          ctx.ellipse(ex + 5, cy + 1, 3, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Highlight 3 — tiny bottom
+          ctx.beginPath();
+          ctx.ellipse(ex - 2, cy + 9, 1.8, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Colored rim glow
+          ctx.strokeStyle = 'rgba(80,150,220,0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(ex, cy + 4, 12, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+
+          // Upper lash line — thick
+          ctx.strokeStyle = '#120404';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ex - 16, cy - 2);
+          ctx.bezierCurveTo(ex - 7, cy - 13, ex + 7, cy - 13, ex + 16, cy - 2);
+          ctx.stroke();
+
+          // Cat-eye flick
+          ctx.lineWidth = 2.5;
+          if (side === 'right') {
+            ctx.beginPath();
+            ctx.moveTo(ex + 16, cy - 2);
+            ctx.bezierCurveTo(ex + 19, cy - 6, ex + 22, cy - 12, ex + 20, cy - 15);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(ex - 16, cy - 2);
+            ctx.bezierCurveTo(ex - 19, cy - 6, ex - 22, cy - 12, ex - 20, cy - 15);
+            ctx.stroke();
+          }
+
+          // Individual upper lashes
+          ctx.lineWidth = 1.3;
+          for (var l = 0; l < 6; l++) {
+            var lx = ex - 12 + l * 5;
+            var ly = cy - 9 - Math.sin((l / 5) * Math.PI) * 3;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly + 2);
+            ctx.lineTo(lx + (side === 'right' ? 0.6 : -0.6), ly - 4);
+            ctx.stroke();
+          }
+
+          // Lower lash
+          ctx.strokeStyle = 'rgba(50,30,15,0.3)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(ex - 14, cy + 12);
+          ctx.bezierCurveTo(ex - 5, cy + 16, ex + 5, cy + 16, ex + 14, cy + 12);
+          ctx.stroke();
+        });
+      } else {
+        // Blink — gentle curved lines
+        ctx.strokeStyle = '#1a0808';
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        [cx - 22, cx + 22].forEach(function(ex) {
+          ctx.beginPath();
+          ctx.moveTo(ex - 14, cy + 4);
+          ctx.bezierCurveTo(ex - 6, cy + 11, ex + 6, cy + 11, ex + 14, cy + 4);
+          ctx.stroke();
+        });
+      }
+
+      // Nose — soft button
+      ctx.fillStyle = '#d8a880';
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 20, 5.5, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Nose highlight
+      ctx.fillStyle = '#fff0e0';
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.ellipse(cx - 1, cy + 19, 2.5, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Smile — warm curve with thickness
+      ctx.strokeStyle = '#c07050';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 15, cy + 32);
+      ctx.bezierCurveTo(cx - 8, cy + 43, cx + 8, cy + 43, cx + 15, cy + 32);
+      ctx.stroke();
+
+      // Lip gloss
+      ctx.fillStyle = 'rgba(255,210,185,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 37, 10, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Lip highlight
+      ctx.fillStyle = 'rgba(255,240,230,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 2, cy + 35, 4, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blush — rosy peach ovals
+      ctx.fillStyle = 'rgba(245,135,115,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 42, cy + 22, 20, 11, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 42, cy + 22, 20, 11, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      // Inner blush glow
+      ctx.fillStyle = 'rgba(255,155,135,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 42, cy + 22, 12, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 42, cy + 22, 12, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBody_improved(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.save();
+
+      // Neck with shadow
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.roundRect(cx - 13, bodyTop, 26, 30, 6);
+      ctx.fill();
+      ctx.fillStyle = '#e8c8a8';
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 4, 10, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Underdress — gradient
+      var dressGrad = ctx.createLinearGradient(cx - 40, bodyTop + 20, cx + 40, bodyTop + 165);
+      dressGrad.addColorStop(0, '#ffd4b8');
+      dressGrad.addColorStop(1, '#ffc4a0');
+      ctx.fillStyle = dressGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 38, bodyTop + 20);
+      ctx.lineTo(cx + 38, bodyTop + 20);
+      ctx.lineTo(cx + 52, bodyTop + 162);
+      ctx.lineTo(cx - 52, bodyTop + 162);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dress fabric folds
+      ctx.strokeStyle = 'rgba(200,130,90,0.15)';
+      ctx.lineWidth = 1;
+      for (var f = 0; f < 5; f++) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 28 + f * 13, bodyTop + 40);
+        ctx.bezierCurveTo(cx - 26 + f * 13, bodyTop + 90, cx - 30 + f * 13, bodyTop + 130, cx - 27 + f * 13, bodyTop + 158);
+        ctx.stroke();
+      }
+
+      // Outer coat — gradient panels
+      var coatGrad = ctx.createLinearGradient(cx - 65, 0, cx + 65, 0);
+      coatGrad.addColorStop(0, '#f0e0d0');
+      coatGrad.addColorStop(0.5, '#faf2ea');
+      coatGrad.addColorStop(1, '#ece0d2');
+      ctx.fillStyle = coatGrad;
+
+      // Left coat panel
+      ctx.beginPath();
+      ctx.moveTo(cx - 38, bodyTop + 22);
+      ctx.lineTo(cx - 16, bodyTop + 22);
+      ctx.lineTo(cx - 20, bodyTop + 158);
+      ctx.lineTo(cx - 58, bodyTop + 148);
+      ctx.lineTo(cx - 65, bodyTop + 78);
+      ctx.closePath();
+      ctx.fill();
+      // Right coat panel
+      ctx.beginPath();
+      ctx.moveTo(cx + 38, bodyTop + 22);
+      ctx.lineTo(cx + 16, bodyTop + 22);
+      ctx.lineTo(cx + 20, bodyTop + 158);
+      ctx.lineTo(cx + 58, bodyTop + 148);
+      ctx.lineTo(cx + 65, bodyTop + 78);
+      ctx.closePath();
+      ctx.fill();
+
+      // Coat fold lines
+      ctx.strokeStyle = 'rgba(170,135,105,0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 54, bodyTop + 48);
+      ctx.bezierCurveTo(cx - 52, bodyTop + 90, cx - 50, bodyTop + 120, cx - 48, bodyTop + 145);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 54, bodyTop + 48);
+      ctx.bezierCurveTo(cx + 52, bodyTop + 90, cx + 50, bodyTop + 120, cx + 48, bodyTop + 145);
+      ctx.stroke();
+
+      // Coat collar
+      ctx.fillStyle = '#f8f0e8';
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, bodyTop + 20);
+      ctx.lineTo(cx - 10, bodyTop + 20);
+      ctx.lineTo(cx, bodyTop + 36);
+      ctx.lineTo(cx + 10, bodyTop + 20);
+      ctx.lineTo(cx + 22, bodyTop + 20);
+      ctx.bezierCurveTo(cx + 16, bodyTop + 28, cx + 6, bodyTop + 44, cx, bodyTop + 48);
+      ctx.bezierCurveTo(cx - 6, bodyTop + 44, cx - 16, bodyTop + 28, cx - 22, bodyTop + 20);
+      ctx.fill();
+
+      // Lime green bow — with shadow
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#55aa22'; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.ellipse(cx - 20, bodyTop + 34, 18, 11, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 20, bodyTop + 34, 18, 11, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      // Center knot
+      ctx.fillStyle = '#66aa22';
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 34, 9, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Bow tails
+      ctx.fillStyle = '#78bb38';
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, bodyTop + 40);
+      ctx.bezierCurveTo(cx - 14, bodyTop + 58, cx - 10, bodyTop + 68, cx - 5, bodyTop + 64);
+      ctx.bezierCurveTo(cx - 3, bodyTop + 60, cx - 3, bodyTop + 50, cx, bodyTop + 42);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 5, bodyTop + 40);
+      ctx.bezierCurveTo(cx + 14, bodyTop + 58, cx + 10, bodyTop + 68, cx + 5, bodyTop + 64);
+      ctx.bezierCurveTo(cx + 3, bodyTop + 60, cx + 3, bodyTop + 50, cx, bodyTop + 42);
+      ctx.fill();
+      // Bow highlights
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 22, bodyTop + 30, 9, 5, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 18, bodyTop + 30, 9, 5, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lime green buttons with highlight
+      ctx.shadowColor = '#66aa22'; ctx.shadowBlur = 5;
+      [bodyTop+57, bodyTop+82, bodyTop+107, bodyTop+132].forEach(function(by) {
+        ctx.fillStyle = '#88cc44';
+        ctx.beginPath();
+        ctx.arc(cx, by, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx - 1.5, by - 1.5, 2.5, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      // Lime coat edge trim
+      ctx.strokeStyle = 'rgba(136,204,68,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 58, bodyTop + 55);
+      ctx.bezierCurveTo(cx - 64, bodyTop + 100, cx - 62, bodyTop + 130, cx - 55, bodyTop + 150);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 58, bodyTop + 55);
+      ctx.bezierCurveTo(cx + 64, bodyTop + 100, cx + 62, bodyTop + 130, cx + 55, bodyTop + 150);
+      ctx.stroke();
+
+      // Skirt ruffles — two layers
+      ctx.fillStyle = '#ffbb99';
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, bodyTop + 148);
+      ctx.bezierCurveTo(cx - 62, bodyTop + 158, cx - 58, bodyTop + 172, cx - 46, bodyTop + 175);
+      ctx.lineTo(cx + 46, bodyTop + 175);
+      ctx.bezierCurveTo(cx + 58, bodyTop + 172, cx + 62, bodyTop + 158, cx + 50, bodyTop + 148);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffaa88';
+      ctx.beginPath();
+      ctx.moveTo(cx - 55, bodyTop + 155);
+      ctx.bezierCurveTo(cx - 68, bodyTop + 168, cx - 64, bodyTop + 184, cx - 50, bodyTop + 188);
+      ctx.lineTo(cx + 50, bodyTop + 188);
+      ctx.bezierCurveTo(cx + 64, bodyTop + 184, cx + 68, bodyTop + 168, cx + 55, bodyTop + 155);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ruffle detail — lime dashed trim
+      ctx.strokeStyle = 'rgba(136,204,68,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, bodyTop + 185);
+      ctx.lineTo(cx + 48, bodyTop + 185);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    function drawArms_improved(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.save();
+
+      // Left arm — skin
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.ellipse(cx - 64, bodyTop + 56, 15, 30, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 88, bodyTop + 102, 13, 26, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Left hand with finger bumps
+      ctx.beginPath();
+      ctx.ellipse(cx - 98, bodyTop + 132, 15, 12, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 108, bodyTop + 126, 5, 4.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx - 110, bodyTop + 134, 5, 4, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Hand highlight
+      ctx.fillStyle = '#fff4ea';
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.ellipse(cx - 96, bodyTop + 128, 6, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Left sleeve — coat fabric
+      ctx.fillStyle = '#f0e2d4';
+      ctx.beginPath();
+      ctx.ellipse(cx - 62, bodyTop + 53, 18, 32, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Sleeve shadow fold
+      ctx.fillStyle = 'rgba(200,160,130,0.15)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 58, bodyTop + 64, 10, 18, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // Lime cuff trim
+      ctx.strokeStyle = '#88cc44';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 75, bodyTop + 78);
+      ctx.bezierCurveTo(cx - 82, bodyTop + 82, cx - 84, bodyTop + 90, cx - 80, bodyTop + 94);
+      ctx.stroke();
+
+      // Right arm — skin
+      ctx.fillStyle = '#f5dfc8';
+      ctx.beginPath();
+      ctx.ellipse(cx + 64, bodyTop + 56, 15, 30, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 84, bodyTop + 102, 13, 26, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Right hand
+      ctx.beginPath();
+      ctx.ellipse(cx + 92, bodyTop + 130, 14, 11, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff4ea';
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.ellipse(cx + 90, bodyTop + 126, 6, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Right sleeve
+      ctx.fillStyle = '#f0e2d4';
+      ctx.beginPath();
+      ctx.ellipse(cx + 62, bodyTop + 53, 18, 32, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(200,160,130,0.15)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 58, bodyTop + 64, 10, 18, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#88cc44';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + 75, bodyTop + 78);
+      ctx.bezierCurveTo(cx + 82, bodyTop + 82, cx + 84, bodyTop + 90, cx + 80, bodyTop + 94);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawLegs_improved(ctx, frameCount) {
+      var cx = 250, bodyTop = 285;
+      ctx.save();
+
+      // Foot shadow
+      ctx.fillStyle = 'rgba(160,120,90,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(cx, bodyTop + 296, 58, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left leg — gradient
+      var legGrad = ctx.createLinearGradient(0, bodyTop + 172, 0, bodyTop + 282);
+      legGrad.addColorStop(0, '#3e2e50');
+      legGrad.addColorStop(1, '#2e2040');
+      ctx.fillStyle = legGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 33, bodyTop + 172, 24, 112, [0, 0, 6, 6]);
+      ctx.fill();
+      // Right leg
+      ctx.beginPath();
+      ctx.roundRect(cx + 9, bodyTop + 172, 24, 112, [0, 0, 6, 6]);
+      ctx.fill();
+
+      // Leg highlights
+      ctx.fillStyle = 'rgba(100,70,130,0.15)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 24, bodyTop + 220, 4, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 18, bodyTop + 220, 4, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left boot
+      ctx.fillStyle = '#2a1e38';
+      ctx.beginPath();
+      ctx.roundRect(cx - 40, bodyTop + 256, 36, 28, [5, 5, 0, 0]);
+      ctx.fill();
+      // Boot tongue/detail
+      ctx.fillStyle = '#342848';
+      ctx.beginPath();
+      ctx.roundRect(cx - 34, bodyTop + 256, 24, 10, [4, 4, 0, 0]);
+      ctx.fill();
+      // Platform sole — gradient
+      var soleGrad = ctx.createLinearGradient(0, bodyTop + 282, 0, bodyTop + 294);
+      soleGrad.addColorStop(0, '#221838');
+      soleGrad.addColorStop(1, '#18102a');
+      ctx.fillStyle = soleGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx - 42, bodyTop + 282, 40, 12, [0, 0, 6, 6]);
+      ctx.fill();
+
+      // Right boot
+      ctx.fillStyle = '#2a1e38';
+      ctx.beginPath();
+      ctx.roundRect(cx + 3, bodyTop + 256, 36, 28, [5, 5, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = '#342848';
+      ctx.beginPath();
+      ctx.roundRect(cx + 9, bodyTop + 256, 24, 10, [4, 4, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = soleGrad;
+      ctx.beginPath();
+      ctx.roundRect(cx + 1, bodyTop + 282, 40, 12, [0, 0, 6, 6]);
+      ctx.fill();
+
+      // Lime laces — cross pattern
+      ctx.strokeStyle = '#88cc44';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      // Left boot laces
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, bodyTop + 263);
+      ctx.lineTo(cx - 12, bodyTop + 268);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, bodyTop + 270);
+      ctx.lineTo(cx - 12, bodyTop + 275);
+      ctx.stroke();
+      // Right boot laces
+      ctx.beginPath();
+      ctx.moveTo(cx + 9, bodyTop + 263);
+      ctx.lineTo(cx + 31, bodyTop + 268);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 9, bodyTop + 270);
+      ctx.lineTo(cx + 31, bodyTop + 275);
+      ctx.stroke();
+
+      // Boot highlights
+      ctx.fillStyle = 'rgba(80,60,120,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 28, bodyTop + 270, 6, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 17, bodyTop + 270, 6, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawKraken_improved(ctx, frameCount) {
+      var kx = 110, ky = 360 + Math.sin(frameCount * 0.035) * 8;
+      ctx.save();
+      ctx.translate(kx, ky);
+
+      // Glow aura
+      var aura = ctx.createRadialGradient(0, 0, 20, 0, 0, 55);
+      aura.addColorStop(0, 'rgba(180,120,255,0.1)');
+      aura.addColorStop(1, 'rgba(180,120,255,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tentacles — curvier with gradient thickness
+      var tColors = ['#cc88ff','#ff88bb','#88ccff','#ffbb88','#88ffcc','#ff99aa','#bbaaff','#ffaacc'];
+      for (var t = 0; t < 8; t++) {
+        var a = (t / 8) * Math.PI * 2;
+        var wave = Math.sin(frameCount * 0.04 + t * 0.9) * 8;
+        var wave2 = Math.cos(frameCount * 0.03 + t * 1.1) * 4;
+        ctx.strokeStyle = tColors[t];
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 18, 16 + Math.sin(a) * 7);
+        ctx.bezierCurveTo(
+          Math.cos(a) * 34 + wave2, 16 + 22 + wave,
+          Math.cos(a) * 30 + wave * 0.5, 16 + 42 + wave2,
+          Math.cos(a) * 24, 16 + 58
+        );
+        ctx.stroke();
+        // Thinner tip
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 24, 16 + 58);
+        ctx.lineTo(Math.cos(a) * 22 + wave2 * 0.5, 16 + 66);
+        ctx.stroke();
+        // Sucker dots
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 30, 16 + 34, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 26, 16 + 50, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Body — richer rainbow gradient
+      var bg = ctx.createRadialGradient(-10, -10, 2, 0, 0, 32);
+      bg.addColorStop(0, '#ffccee');
+      bg.addColorStop(0.25, '#dd88ff');
+      bg.addColorStop(0.55, '#9988ff');
+      bg.addColorStop(0.8, '#66bbee');
+      bg.addColorStop(1, '#55ddcc');
+      ctx.fillStyle = bg;
+      ctx.shadowColor = 'rgba(160,80,255,0.35)';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Body highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath();
+      ctx.ellipse(-10, -12, 14, 10, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Swirl detail
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1.5;
+      for (var sw = 0; sw < 2; sw++) {
+        ctx.beginPath();
+        for (var sa = 0; sa < Math.PI * 3; sa += 0.15) {
+          var sr = sw * 9 + sa * 3.2;
+          if (sa < 0.2) ctx.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+          else ctx.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+        }
+        ctx.stroke();
+      }
+
+      // Crown — more detailed
+      ctx.fillStyle = '#ffcc22';
+      ctx.shadowColor = '#ffaa00';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.roundRect(-18, -48, 36, 12, [3, 3, 0, 0]);
+      ctx.fill();
+      [[-13, -48], [0, -48], [13, -48]].forEach(function(pt) {
+        ctx.beginPath();
+        ctx.moveTo(pt[0] - 6, pt[1]);
+        ctx.lineTo(pt[0], pt[1] - 14);
+        ctx.lineTo(pt[0] + 6, pt[1]);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+      // Crown highlight
+      ctx.fillStyle = 'rgba(255,240,180,0.5)';
+      ctx.beginPath();
+      ctx.roundRect(-14, -46, 28, 4, 2);
+      ctx.fill();
+      // Gems — larger with glow
+      [['#ff3344', -13], ['#3366ff', 0], ['#33cc44', 13]].forEach(function(g) {
+        ctx.fillStyle = g[0];
+        ctx.shadowColor = g[0]; ctx.shadowBlur = 5;
+        ctx.beginPath();
+        ctx.arc(g[1], -43, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(g[1] - 1, -44.5, 1.5, 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Eyes
+      drawSingleEye(ctx, -12, -4, 'left');
+      drawSingleEye(ctx, 12, -4, 'right');
+
+      // Blush
+      ctx.fillStyle = 'rgba(255,130,180,0.4)';
+      ctx.beginPath(); ctx.ellipse(-20, 8, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 8, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Smile — cat mouth
+      ctx.strokeStyle = '#7733aa';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 7, 9, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawOctopus_improved(ctx, frameCount) {
+      var ox = 390, oy = 375 + Math.sin(frameCount * 0.04 + 1.5) * 7;
+      ctx.save();
+      ctx.translate(ox, oy);
+
+      // Soft glow aura
+      var aura = ctx.createRadialGradient(0, 0, 15, 0, 0, 48);
+      aura.addColorStop(0, 'rgba(255,180,140,0.1)');
+      aura.addColorStop(1, 'rgba(255,180,140,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tentacles — rounder, cuter, with curled tips
+      var pColors = ['#ffaa88','#ffcc99','#ff9977','#ffbb88','#ffaaaa','#ff9988','#ffccaa','#ffbb99'];
+      for (var t = 0; t < 8; t++) {
+        var a = (t / 8) * Math.PI * 2;
+        var wave = Math.sin(frameCount * 0.05 + t * 0.8) * 6;
+        ctx.fillStyle = pColors[t];
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.cos(a) * 20,
+          22 + Math.sin(a * 0.5) * 9,
+          5.5, 18,
+          a + wave * 0.04,
+          0, Math.PI * 2
+        );
+        ctx.fill();
+        // Sucker on each tentacle
+        ctx.fillStyle = 'rgba(255,220,200,0.6)';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 18, 28 + Math.sin(a * 0.5) * 6, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Body — richer gradient
+      var pg = ctx.createRadialGradient(-8, -8, 2, 0, 0, 28);
+      pg.addColorStop(0, '#ffe8d8');
+      pg.addColorStop(0.4, '#ffccaa');
+      pg.addColorStop(0.8, '#ffbb99');
+      pg.addColorStop(1, '#ff9977');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body highlight
+      ctx.fillStyle = 'rgba(255,248,240,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-8, -8, 12, 10, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head bump — bigger and softer
+      var hg = ctx.createRadialGradient(-5, -24, 2, 0, -18, 20);
+      hg.addColorStop(0, '#ffede0');
+      hg.addColorStop(0.6, '#ffd8c0');
+      hg.addColorStop(1, '#ffccaa');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 18, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head highlight
+      ctx.fillStyle = 'rgba(255,248,240,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(-6, -26, 8, 6, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lime bow — bigger and cuter
+      ctx.fillStyle = '#88cc44';
+      ctx.shadowColor = '#66aa22'; ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.ellipse(-11, -34, 9, 5.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(11, -34, 9, 5.5, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#66aa22';
+      ctx.beginPath();
+      ctx.arc(0, -34, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Bow highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(-13, -36, 4, 2.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes — warm brown
+      [[-9, -20], [9, -20]].forEach(function(ep, idx) {
+        var ex = ep[0], ey = ep[1];
+        var side = idx === 0 ? 'left' : 'right';
+        ctx.fillStyle = 'white';
+        ctx.shadowColor = 'rgba(100,80,60,0.1)';
+        ctx.shadowBlur = 3;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 11, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        var eg = ctx.createRadialGradient(ex - 1, ey - 1, 1, ex, ey, 8);
+        eg.addColorStop(0, '#dd9966');
+        eg.addColorStop(0.5, '#cc7744');
+        eg.addColorStop(1, '#994422');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 8, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a0a04';
+        ctx.beginPath();
+        ctx.ellipse(ex + 0.5, ey + 0.5, 4, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.beginPath(); ctx.ellipse(ex - 3, ey - 3, 3, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(ex + 3, ey - 1.5, 1.8, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#2a0a04';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ex - 10, ey - 3);
+        ctx.bezierCurveTo(ex - 4, ey - 10, ex + 4, ey - 10, ex + 10, ey - 3);
+        ctx.stroke();
+      });
+
+      // Blush
+      ctx.fillStyle = 'rgba(255,140,110,0.38)';
+      ctx.beginPath(); ctx.ellipse(-16, -12, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(16, -12, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Smile — cute w shape
+      ctx.strokeStyle = '#cc7755';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-5, -9);
+      ctx.bezierCurveTo(-3, -5, 0, -4, 0, -4);
+      ctx.bezierCurveTo(0, -4, 3, -5, 5, -9);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSparkles_improved(ctx, frameCount) {
+      ctx.save();
+
+      // More sparkles in varied sizes and colors
+      var sparkles = [
+        [75, 100, 10, '#ffcc44'], [440, 125, 8, '#88cc44'], [470, 280, 9, '#ffaa88'],
+        [58, 330, 9, '#cc88ff'], [460, 440, 7, '#ffcc44'], [85, 470, 8, '#88cc44'],
+        [410, 520, 8, '#88ddff'], [115, 560, 7, '#ffcc44'], [375, 575, 8, '#ffaa88'],
+        [165, 145, 6, '#88aaff'], [340, 105, 5, '#ffccaa'], [48, 200, 6, '#cc88ff'],
+        [455, 365, 6, '#88cc44'], [140, 400, 5, '#ffcc44'],
+      ];
+      sparkles.forEach(function(s) {
+        var alpha = 0.4 + Math.sin(frameCount * 0.024 + s[0] * 0.5) * 0.35;
+        var sz = s[2] + Math.sin(frameCount * 0.032 + s[1] * 0.3) * 2;
+        var rot = Math.sin(frameCount * 0.01 + s[0]) * 0.15;
+
+        ctx.save();
+        ctx.translate(s[0], s[1]);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = s[3];
+        ctx.fillStyle = s[3];
+        ctx.lineWidth = sz * 0.18;
+        ctx.lineCap = 'round';
+        // Long cross
+        [[0, -sz], [0, sz], [-sz, 0], [sz, 0]].forEach(function(d) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(d[0], d[1]); ctx.stroke();
+        });
+        // Short diagonals
+        var s2 = sz * 0.45;
+        [[-s2, -s2], [s2, -s2], [-s2, s2], [s2, s2]].forEach(function(d) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(d[0], d[1]); ctx.stroke();
+        });
+        // Center glow dot
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Outer glow
+        ctx.globalAlpha = alpha * 0.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      });
+
+      // More hearts — varied sizes
+      var hearts = [
+        [108, 180, 8, '#ffaacc', 0],
+        [405, 225, 7, '#88cc44', 0.3],
+        [452, 365, 9, '#ffccaa', 0.6],
+        [72, 405, 7, '#cc88ff', 0.9],
+        [175, 530, 6, '#ffaa88', 1.2],
+        [360, 480, 6, '#88ddff', 1.5],
+      ];
+      hearts.forEach(function(h) {
+        var fy = h[1] + Math.sin(frameCount * 0.022 + h[4]) * 8;
+        var alpha = 0.32 + Math.sin(frameCount * 0.028 + h[4]) * 0.2;
+        var sc = 1 + Math.sin(frameCount * 0.018 + h[4]) * 0.08;
+        ctx.save();
+        ctx.translate(h[0], fy);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = h[3];
+        var s = h[2];
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.3);
+        ctx.bezierCurveTo(0, 0, -s, 0, -s, s * 0.4);
+        ctx.bezierCurveTo(-s, s, 0, s * 1.5, 0, s * 1.5);
+        ctx.bezierCurveTo(0, s * 1.5, s, s, s, s * 0.4);
+        ctx.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      });
+
+      // Tiny dot accents
+      [[165, 165, 'rgba(136,204,68,0.35)'],
+       [345, 175, 'rgba(255,170,136,0.35)'],
+       [135, 505, 'rgba(204,136,255,0.35)'],
+       [385, 510, 'rgba(136,220,255,0.35)'],
+       [45, 260, 'rgba(255,204,68,0.3)'],
+       [465, 200, 'rgba(136,204,68,0.3)']].forEach(function(d) {
+        ctx.fillStyle = d[2];
+        ctx.beginPath();
+        ctx.arc(d[0], d[1], 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    // ============================================================
+    // IMPROVE PART (no API key needed)
+    // ============================================================
+
+    var improvedDrawFns = {
+      hair: drawHair_improved,
+      face: drawFace_improved,
+      body: drawBody_improved,
+      arms: drawArms_improved,
+      legs: drawLegs_improved,
+      kraken: drawKraken_improved,
+      octopus: drawOctopus_improved,
+      sparkles: drawSparkles_improved
+    };
+
+    function improvePart() {
+      var part = document.getElementById('part-select').value;
+      var status = document.getElementById('status-msg');
+
+      if (improvedFns[part]) {
+        status.textContent = part + ' is already improved!';
+        return;
+      }
+
+      improvedFns[part] = improvedDrawFns[part];
+
+      var pill = document.getElementById('pill-' + part);
+      if (pill) pill.classList.add('done');
+
+      status.textContent = part + ' improved!! Look at the canvas!!';
+    }
+
+    // ============================================================
+    // DOWNLOAD
+    // ============================================================
+
+    function downloadPortrait() {
+      ctx.clearRect(0, 0, 500, 650);
+      drawAll(ctx, currentFrame);
+      var link = document.createElement('a');
+      link.download = 'nora-fantasy-portrait.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

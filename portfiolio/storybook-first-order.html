@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cirra's First Order ☁️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☁️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Press+Start+2P&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fdf6e8;
+    background-image:
+      radial-gradient(circle at 50% 50%, transparent 60%, rgba(180,140,80,0.10) 100%),
+      radial-gradient(rgba(180,140,80,0.05) 1px, transparent 1px);
+    background-size: auto, 12px 12px;
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #5a3a18;
+  }
+
+  .back-to-portfolio {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: rgba(255,204,102,0.92);
+    color: #5a3a18;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(180,140,80,0.3);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+  .back-to-portfolio:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(180,140,80,0.4);
+  }
+
+  .book-page {
+    max-width: 580px;
+    width: 95%;
+    margin: 0 auto;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px 40px;
+    display: none;
+  }
+  .book-page.active {
+    display: flex;
+    animation: pageIn 0.5s ease;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .page-canvas {
+    width: 500px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(180,140,80,0.25);
+    margin-bottom: 32px;
+    background: #fdf6e8;
+  }
+
+  .story-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: #5a3a18;
+    text-align: center;
+    line-height: 1.7;
+    max-width: 460px;
+    padding: 0 20px;
+    white-space: pre-line;
+  }
+
+  .book-title {
+    font-family: 'Press Start 2P', cursive;
+    color: #5a3a18;
+    font-size: 1.4rem;
+    text-align: center;
+    margin-top: 8px;
+    text-shadow: 2px 2px 0 rgba(255,204,102,0.5);
+  }
+  .book-subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #b8845c;
+    margin-top: 4px;
+  }
+
+  .end-text {
+    font-family: 'Press Start 2P', cursive;
+    color: #b8845c;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 18px;
+  }
+  .credit {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #8a6a3a;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .credit-small {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: #b8a070;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .page-counter {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: #b8a070;
+    margin-top: 24px;
+    font-weight: 700;
+  }
+
+  .nav-buttons {
+    display: flex;
+    gap: 20px;
+    margin-top: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .nav-btn {
+    background: #ffcc66;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #5a3a18;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(180,140,80,0.3);
+    transition: all 0.2s ease;
+  }
+  .nav-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(180,140,80,0.4);
+    background: #ffd980;
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d4b880;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: #ffcc66;
+    transform: scale(1.4);
+    box-shadow: 0 0 8px rgba(255,204,102,0.6);
+  }
+
+  .nav-fixed {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(to top, #fdf6e8, rgba(253,246,232,0.85) 70%, transparent);
+    padding: 20px 10px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 50;
+  }
+
+  @media (max-width: 600px) {
+    .book-title { font-size: 1rem; }
+    .story-text { font-size: 1.25rem; }
+    .nav-btn { padding: 10px 20px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<a href="noras-studio.html" class="back-to-portfolio">← Back to Nora's Studio</a>
+
+<!-- ============ PAGE 0 — COVER ============ -->
+<div class="book-page" id="page-0">
+  <canvas class="page-canvas" id="canvas-0" width="500" height="300"></canvas>
+  <div class="book-title">CIRRA'S FIRST ORDER</div>
+  <div class="book-subtitle">~ A Sky Kitchen Story ~</div>
+</div>
+
+<!-- ============ PAGE 1 — THE LETTER ============ -->
+<div class="book-page" id="page-1">
+  <canvas class="page-canvas" id="canvas-1" width="500" height="300"></canvas>
+  <div class="story-text">One perfectly ordinary Tuesday morning, a letter arrived at Cirra's sky kitchen.
+
+It had wings.
+
+Cumulus did not trust it at all.</div>
+</div>
+
+<!-- ============ PAGE 2 — THE ORDER ============ -->
+<div class="book-page" id="page-2">
+  <canvas class="page-canvas" id="canvas-2" width="500" height="300"></canvas>
+  <div class="story-text">The letter was from Young Tobias.
+
+He had one request: a perfect sunny day.
+
+He had also included a drawing of the sun, just in case Cirra had forgotten what one looked like.
+
+She had not forgotten. She was still touched.</div>
+</div>
+
+<!-- ============ PAGE 3 — THE MIXING BEGINS ============ -->
+<div class="book-page" id="page-3">
+  <canvas class="page-canvas" id="canvas-3" width="500" height="300"></canvas>
+  <div class="story-text">Cirra read every recipe book she had.
+
+She practiced her measuring.
+
+She did not notice that Cumulus had climbed into the mixing bowl.
+
+Cumulus had noticed.
+
+Cumulus was very comfortable.</div>
+</div>
+
+<!-- ============ PAGE 4 — THE DISASTER ============ -->
+<div class="book-page" id="page-4">
+  <canvas class="page-canvas" id="canvas-4" width="500" height="300"></canvas>
+  <div class="story-text">Cirra added the sunshine drops.
+
+She discovered Cumulus.
+
+The sunshine drops discovered Cumulus.
+
+Cumulus discovered that sunshine drops are sticky.
+
+Everyone learned something that day.</div>
+</div>
+
+<!-- ============ PAGE 5 — TRYING AGAIN ============ -->
+<div class="book-page" id="page-5">
+  <canvas class="page-canvas" id="canvas-5" width="500" height="300"></canvas>
+  <div class="story-text">Cirra tried again.
+
+This time without Cumulus.
+
+Cumulus watched from the shelf with great dignity.
+
+The sign was unnecessary, Cirra. Cumulus knew it was not a bowl.
+
+Cumulus had simply been testing her.
+
+This is what Cumulus told itself.</div>
+</div>
+
+<!-- ============ PAGE 6 — THE DELIVERY ============ -->
+<div class="book-page" id="page-6">
+  <canvas class="page-canvas" id="canvas-6" width="500" height="300"></canvas>
+  <div class="story-text">The sunny day arrived exactly on time.
+
+Tobias's grandmother had the most perfect garden party.
+
+Tobias sent Cirra a thank-you letter with another drawing — this one of a sun AND a rainbow, because Cirra should take credit for it.
+
+She did not correct him.</div>
+</div>
+
+<!-- ============ PAGE 7 — THE END ============ -->
+<div class="book-page" id="page-7">
+  <canvas class="page-canvas" id="canvas-7" width="500" height="300"></canvas>
+  <div class="story-text">That evening Cirra read Tobias's letter three times.
+
+Cumulus purred in her lap.
+
+She had forgotten to be nervous.
+
+She had forgotten to be perfect.
+
+She had just baked.
+
+And somehow — with a cloud cat, a spilled jar, a small disaster, and a rainbow she didn't plan — it had been exactly right.</div>
+  <div class="end-text">THE END ☁️</div>
+  <div class="credit">Written and illustrated by Nora</div>
+  <div class="credit-small">A Sky Kitchen Story — Book 1</div>
+</div>
+
+<!-- ============ NAV ============ -->
+<div class="nav-fixed">
+  <div class="nav-buttons">
+    <button class="nav-btn" id="prev-btn" onclick="prevPage()">← Previous</button>
+    <button class="nav-btn" id="next-btn" onclick="nextPage()">Next →</button>
+  </div>
+  <div class="page-counter" id="page-counter">📖 Cover</div>
+  <div class="progress-dots" id="progress-dots"></div>
+</div>
+
+<script>
+  // ============ SEEDED RANDOM ============
+  function makeRand(seed) {
+    let s = seed;
+    return function() {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+
+  // ============ WATERCOLOR WASH ============
+  function watercolorWash(ctx, x, y, w, h, color, opacity, seed) {
+    const r = makeRand(seed || 1);
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity / 8;
+      ctx.beginPath();
+      ctx.ellipse(
+        x + (r() - 0.5) * 20,
+        y + (r() - 0.5) * 20,
+        w / 2 + (r() - 0.5) * 10,
+        h / 2 + (r() - 0.5) * 10,
+        0, 0, Math.PI * 2
+      );
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function softCloud(ctx, x, y, scale, color, alpha) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    const puffs = [
+      [0, 0, 30], [25, -8, 26], [-25, -5, 26],
+      [12, -18, 22], [-12, -18, 22], [40, 5, 20], [-40, 5, 20]
+    ];
+    puffs.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(x + p[0]*scale, y + p[1]*scale, p[2]*scale, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function softOutline(ctx) {
+    ctx.strokeStyle = 'rgba(80,40,20,0.55)';
+    ctx.lineWidth = 1.2;
+  }
+
+  // ============ DRAW CIRRA ============
+  // expression: 'determined','excited','horror','focused','happy','peaceful','smile'
+  function drawCirra(ctx, cx, cy, scale, expression) {
+    ctx.save();
+    const s = scale;
+    // Cloud dress
+    ctx.fillStyle = 'rgba(255,252,245,0.95)';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 1.2 * s;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 35*s, 28*s, 26*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Cloud puffs on dress
+    [[-18,30],[18,30],[-22,42],[22,42],[0,48]].forEach(p => {
+      ctx.beginPath();
+      ctx.arc(cx + p[0]*s, cy + p[1]*s, 9*s, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    });
+
+    // Head
+    ctx.fillStyle = '#fde6cf';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 5*s, 16*s, 18*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    // Hair (lime green, soft watercolor)
+    ctx.fillStyle = '#aad888';
+    ctx.beginPath();
+    ctx.ellipse(cx - 14*s, cy - 2*s, 8*s, 12*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx + 14*s, cy - 2*s, 8*s, 12*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Hair top peeking out
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 16*s, 12*s, 5*s, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Witch hat (lavender)
+    ctx.fillStyle = '#c8b0e8';
+    ctx.beginPath();
+    ctx.moveTo(cx - 18*s, cy - 15*s);
+    ctx.lineTo(cx + 18*s, cy - 15*s);
+    ctx.lineTo(cx + 4*s, cy - 42*s);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Hat brim
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 14*s, 22*s, 4*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Star on hat
+    ctx.fillStyle = '#ffd966';
+    ctx.font = `${10*s}px serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('✦', cx + 2*s, cy - 26*s);
+
+    // Eyes
+    ctx.fillStyle = '#2a1a0a';
+    if (expression === 'horror') {
+      ctx.beginPath(); ctx.arc(cx - 5*s, cy - 5*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 5*s, cy - 5*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+      // Mouth O
+      ctx.beginPath(); ctx.arc(cx, cy + 4*s, 3*s, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(80,40,20,0.7)'; ctx.lineWidth = 1.5*s;
+      ctx.stroke();
+    } else if (expression === 'focused') {
+      ctx.fillRect(cx - 6*s, cy - 5*s, 3*s, 1.5*s);
+      ctx.fillRect(cx + 3*s, cy - 5*s, 3*s, 1.5*s);
+      // tongue out
+      ctx.beginPath();
+      ctx.moveTo(cx - 2*s, cy + 4*s); ctx.lineTo(cx + 2*s, cy + 4*s);
+      ctx.lineTo(cx + 1*s, cy + 7*s); ctx.closePath();
+      ctx.fillStyle = '#ff9999'; ctx.fill();
+    } else if (expression === 'peaceful' || expression === 'happy' || expression === 'smile') {
+      // closed happy eyes
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.5*s;
+      ctx.beginPath(); ctx.arc(cx - 5*s, cy - 5*s, 2*s, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 5*s, cy - 5*s, 2*s, Math.PI, 0); ctx.stroke();
+      // smile
+      ctx.beginPath(); ctx.arc(cx, cy + 2*s, 3*s, 0, Math.PI); ctx.stroke();
+    } else {
+      // determined / default
+      ctx.fillRect(cx - 6*s, cy - 6*s, 2.5*s, 2.5*s);
+      ctx.fillRect(cx + 3.5*s, cy - 6*s, 2.5*s, 2.5*s);
+      // brows
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.moveTo(cx - 8*s, cy - 9*s); ctx.lineTo(cx - 3*s, cy - 8*s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 8*s, cy - 9*s); ctx.lineTo(cx + 3*s, cy - 8*s); ctx.stroke();
+      // small mouth
+      ctx.beginPath(); ctx.moveTo(cx - 2*s, cy + 3*s); ctx.lineTo(cx + 2*s, cy + 3*s); ctx.stroke();
+    }
+    // cheeks
+    ctx.fillStyle = 'rgba(255,150,150,0.4)';
+    ctx.beginPath(); ctx.arc(cx - 9*s, cy + 1*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 9*s, cy + 1*s, 2.5*s, 0, Math.PI*2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ============ DRAW CUMULUS (cloud cat) ============
+  // state: 'normal','suspicious','sticky','sleeping','content','offended'
+  function drawCumulus(ctx, cx, cy, scale, state) {
+    ctx.save();
+    const s = scale;
+    const tint = state === 'sticky' ? 'rgba(255,220,140,0.95)' : 'rgba(255,253,248,0.95)';
+    ctx.fillStyle = tint;
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 1.2*s;
+    // Body cloud
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 18*s, 13*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Cloud puffs around body
+    [[-12, 2, 6],[12, 2, 6],[-8, -6, 5],[8, -6, 5]].forEach(p => {
+      ctx.beginPath();
+      ctx.arc(cx + p[0]*s, cy + p[1]*s, p[2]*s, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    });
+    // Head
+    ctx.beginPath();
+    ctx.ellipse(cx - 12*s, cy - 6*s, 9*s, 8*s, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Ears
+    ctx.beginPath();
+    ctx.moveTo(cx - 18*s, cy - 12*s);
+    ctx.lineTo(cx - 15*s, cy - 18*s);
+    ctx.lineTo(cx - 12*s, cy - 12*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 10*s, cy - 12*s);
+    ctx.lineTo(cx - 7*s, cy - 18*s);
+    ctx.lineTo(cx - 4*s, cy - 11*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Tail
+    ctx.beginPath();
+    ctx.ellipse(cx + 18*s, cy - 4*s, 6*s, 3*s, -0.5, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    // Eyes
+    ctx.fillStyle = '#2a1a0a';
+    if (state === 'sleeping') {
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.arc(cx - 14*s, cy - 6*s, 1.5*s, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 10*s, cy - 6*s, 1.5*s, Math.PI, 0); ctx.stroke();
+      // z's
+      ctx.fillStyle = '#88aacc';
+      ctx.font = `${7*s}px serif`;
+      ctx.fillText('z', cx - 4*s, cy - 14*s);
+      ctx.fillText('z', cx, cy - 18*s);
+    } else if (state === 'suspicious') {
+      // narrowed eyes
+      ctx.fillRect(cx - 15*s, cy - 6*s, 3*s, 1*s);
+      ctx.fillRect(cx - 11*s, cy - 6*s, 3*s, 1*s);
+    } else if (state === 'offended' || state === 'sticky') {
+      // huge eyes with tiny pupils, judgmental
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(cx - 14*s, cy - 6*s, 2*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 9*s, cy - 6*s, 2*s, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2a1a0a';
+      ctx.beginPath(); ctx.arc(cx - 14*s, cy - 6*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 9*s, cy - 6*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+    } else {
+      // huge round content eyes
+      ctx.beginPath(); ctx.arc(cx - 14*s, cy - 6*s, 1.6*s, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 10*s, cy - 6*s, 1.6*s, 0, Math.PI*2); ctx.fill();
+    }
+    // Tiny nose & mouth
+    ctx.fillStyle = '#ff9999';
+    ctx.beginPath(); ctx.arc(cx - 12*s, cy - 3*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ============ SKY BACKGROUND ============
+  function drawSkyBackground(ctx, w, h) {
+    // Layered gradient washes
+    watercolorWash(ctx, w/2, h*0.85, w*1.4, h*0.4, '#ffd9b0', 0.6, 11);
+    watercolorWash(ctx, w/2, h*0.5, w*1.4, h*0.6, '#ddc8ee', 0.45, 22);
+    watercolorWash(ctx, w/2, h*0.2, w*1.4, h*0.4, '#b8d2ff', 0.45, 33);
+  }
+
+  // ============ KITCHEN BACKGROUND ============
+  function drawKitchenBackground(ctx, w, h, sunlight) {
+    // Cream walls
+    ctx.fillStyle = '#fdf0d8';
+    ctx.fillRect(0, 0, w, h);
+    watercolorWash(ctx, w/2, h/2, w*1.2, h*1.2, '#f8e2c2', 0.5, 7);
+    // Counter
+    ctx.fillStyle = '#e8c89c';
+    ctx.fillRect(0, h*0.7, w, h*0.3);
+    watercolorWash(ctx, w/2, h*0.78, w*1.1, h*0.25, '#d4a878', 0.5, 14);
+    // Window with golden light
+    if (sunlight !== false) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(w*0.85, h*0.25, 5, w*0.85, h*0.25, 200);
+      grad.addColorStop(0, 'rgba(255,240,180,0.6)');
+      grad.addColorStop(1, 'rgba(255,240,180,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Window frame
+      ctx.strokeStyle = 'rgba(180,140,80,0.6)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(w*0.78, h*0.12, 70, 80);
+      ctx.beginPath();
+      ctx.moveTo(w*0.78 + 35, h*0.12); ctx.lineTo(w*0.78 + 35, h*0.12 + 80);
+      ctx.moveTo(w*0.78, h*0.12 + 40); ctx.lineTo(w*0.78 + 70, h*0.12 + 40);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // ============ PAGE 0: COVER ============
+  function drawPage0(ctx, w, h) {
+    // Sky
+    drawSkyBackground(ctx, w, h);
+    // Big puffy clouds
+    softCloud(ctx, 90, 70, 1.2, 'rgba(255,252,245,0.9)', 1);
+    softCloud(ctx, 410, 60, 1.0, 'rgba(255,252,245,0.85)', 1);
+    softCloud(ctx, 250, 100, 0.8, 'rgba(255,252,245,0.7)', 1);
+    // Cloud platform
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,252,245,0.95)';
+    ctx.strokeStyle = 'rgba(80,40,20,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(250, 230, 220, 30, 0, 0, Math.PI*2);
+    ctx.fill();
+    // Puffs
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.arc(50 + i*55, 220 + Math.sin(i)*4, 22, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+    // Tiny kitchen on platform behind Cirra
+    ctx.fillStyle = '#f5d8b8';
+    ctx.fillRect(330, 180, 50, 30);
+    ctx.fillStyle = '#c8a8d8';
+    ctx.beginPath();
+    ctx.moveTo(325, 180); ctx.lineTo(355, 158); ctx.lineTo(385, 180); ctx.closePath();
+    ctx.fill();
+    // Cirra center
+    drawCirra(ctx, 250, 175, 1.6, 'determined');
+    // Wand raised
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(280, 145); ctx.lineTo(310, 95); ctx.stroke();
+    ctx.fillStyle = '#ffd966';
+    ctx.font = '20px serif';
+    ctx.fillText('✦', 304, 100);
+    ctx.restore();
+    // Cumulus at her feet
+    drawCumulus(ctx, 200, 235, 1.0, 'content');
+    // Title scroll
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,250,235,0.95)';
+    ctx.strokeStyle = 'rgba(180,140,80,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(250, 35, 180, 22, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a3a18';
+    ctx.font = '700 22px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText("Cirra's First Order", 250, 42);
+    ctx.restore();
+  }
+
+  // ============ PAGE 1: THE LETTER ============
+  function drawPage1(ctx, w, h) {
+    drawKitchenBackground(ctx, w, h, true);
+    // Mixing bowl on counter
+    ctx.save();
+    ctx.fillStyle = '#fdfdfd';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(150, 230, 45, 14, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(105, 230);
+    ctx.bezierCurveTo(110, 260, 190, 260, 195, 230);
+    ctx.fill(); ctx.stroke();
+    // Blue flowers
+    ctx.fillStyle = '#a8c8e8';
+    [125, 145, 165, 180].forEach(x => {
+      ctx.beginPath(); ctx.arc(x, 245, 2.5, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+    // Letter with wings flying in
+    ctx.save();
+    ctx.translate(330, 130);
+    ctx.rotate(-0.15);
+    // Wings
+    ctx.fillStyle = 'rgba(255,252,245,0.9)';
+    ctx.strokeStyle = 'rgba(80,40,20,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(-25, -2, 18, 10, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(35, -2, 18, 10, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Envelope
+    ctx.fillStyle = '#fff5dc';
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-22, -14, 44, 28);
+    ctx.strokeRect(-22, -14, 44, 28);
+    ctx.beginPath();
+    ctx.moveTo(-22, -14); ctx.lineTo(0, 4); ctx.lineTo(22, -14);
+    ctx.stroke();
+    // Wax seal
+    ctx.fillStyle = '#cc4466';
+    ctx.beginPath(); ctx.arc(0, 8, 4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    // Trail dots
+    ctx.fillStyle = 'rgba(200,180,255,0.5)';
+    [[380,150],[400,170],[418,195]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI*2); ctx.fill();
+    });
+    // Cirra reaching up
+    drawCirra(ctx, 250, 195, 1.1, 'excited');
+    // Arms reaching up
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(258, 200); ctx.lineTo(295, 160); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(242, 200); ctx.lineTo(220, 165); ctx.stroke();
+    ctx.restore();
+    // Cumulus on counter, suspicious
+    drawCumulus(ctx, 80, 215, 0.9, 'suspicious');
+  }
+
+  // ============ PAGE 2: THE ORDER (the letter unfolded) ============
+  function drawPage2(ctx, w, h) {
+    // Soft cream background
+    watercolorWash(ctx, 250, 150, 600, 350, '#fde8c8', 0.8, 41);
+    // Big letter
+    ctx.save();
+    ctx.translate(250, 150);
+    ctx.rotate(-0.04);
+    ctx.fillStyle = '#fffaeb';
+    ctx.strokeStyle = 'rgba(80,40,20,0.55)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(-180, -120, 360, 240);
+    ctx.strokeRect(-180, -120, 360, 240);
+    // Letter text
+    ctx.fillStyle = '#5a3a18';
+    ctx.textAlign = 'left';
+    ctx.font = '600 13px "Dancing Script", cursive';
+    const lines = [
+      "Dear Weather Baker,",
+      "",
+      "I need ONE PERFECT SUNNY DAY",
+      "for my grandmother's garden party.",
+      "",
+      "She turns 100 years old tomorrow.",
+      "Please do not make it rain.",
+      "Please do not make it storm.",
+      "Please PLEASE do not make it snow.",
+      "",
+      "Yours very nervously,",
+      "Young Tobias (age 7 and 3/4)",
+    ];
+    lines.forEach((line, i) => {
+      ctx.fillText(line, -160, -100 + i*15);
+    });
+    // Tobias's child sun drawing
+    ctx.save();
+    ctx.translate(110, 70);
+    ctx.strokeStyle = '#cc8800';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.stroke();
+    // Wobbly rays
+    for (let i = 0; i < 8; i++) {
+      const a = (i/8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*16, Math.sin(a)*16);
+      ctx.lineTo(Math.cos(a)*22 + (i%2-0.5)*3, Math.sin(a)*22 + (i%2-0.5)*3);
+      ctx.stroke();
+    }
+    // Wobbly smile
+    ctx.beginPath();
+    ctx.arc(0, 1, 6, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    // dots eyes
+    ctx.fillStyle = '#cc8800';
+    ctx.beginPath(); ctx.arc(-4, -3, 1.2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -3, 1.2, 0, Math.PI*2); ctx.fill();
+    // Label
+    ctx.fillStyle = '#cc8800';
+    ctx.font = '600 9px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE SUN (please)', 0, 38);
+    ctx.restore();
+    ctx.restore();
+    // Cirra in corner reading
+    drawCirra(ctx, 60, 230, 0.7, 'horror');
+    // Reaction sequence (3 small cirra heads above)
+    ['excited', 'focused', 'horror'].forEach((exp, i) => {
+      ctx.save();
+      ctx.translate(440, 60 + i*55);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.fill();
+      drawCirra(ctx, 0, 5, 0.5, exp);
+      ctx.restore();
+    });
+  }
+
+  // ============ PAGE 3: THE MIXING BEGINS ============
+  function drawPage3(ctx, w, h) {
+    drawKitchenBackground(ctx, w, h, true);
+    // Shelf with jars
+    ctx.save();
+    ctx.fillStyle = 'rgba(180,140,80,0.7)';
+    ctx.fillRect(20, 60, 180, 6);
+    // Jars
+    const jars = [
+      { x: 40, color: '#ffd966', label: 'sun', glow: 'rgba(255,217,102,0.4)' },
+      { x: 85, color: '#fff8dc', label: 'star', glow: 'rgba(255,248,220,0.4)' },
+      { x: 130, color: '#a8c8e8', label: 'rain', glow: 'rgba(168,200,232,0.4)' },
+      { x: 175, color: '#e0c8ff', label: 'mist', glow: 'rgba(224,200,255,0.4)' },
+    ];
+    jars.forEach(j => {
+      // glow halo
+      ctx.fillStyle = j.glow;
+      ctx.beginPath(); ctx.arc(j.x, 45, 22, 0, Math.PI*2); ctx.fill();
+      // jar
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+      ctx.lineWidth = 1;
+      ctx.fillRect(j.x - 10, 30, 20, 28);
+      ctx.strokeRect(j.x - 10, 30, 20, 28);
+      // contents
+      ctx.fillStyle = j.color;
+      ctx.fillRect(j.x - 9, 42, 18, 15);
+      // lid
+      ctx.fillStyle = '#b8845c';
+      ctx.fillRect(j.x - 11, 28, 22, 4);
+    });
+    ctx.restore();
+    // Mixing bowl with Cumulus inside
+    ctx.save();
+    ctx.fillStyle = '#fdfdfd';
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(280, 220, 60, 18, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(220, 220);
+    ctx.bezierCurveTo(225, 270, 335, 270, 340, 220);
+    ctx.fill(); ctx.stroke();
+    // Blue flowers on bowl
+    ctx.fillStyle = '#a8c8e8';
+    [240,260,280,300,320].forEach(x => {
+      ctx.beginPath(); ctx.arc(x, 240, 2.5, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.restore();
+    // Cumulus inside the bowl, content
+    drawCumulus(ctx, 275, 215, 1.0, 'content');
+    // Cirra at the bowl, focused, doesn't notice
+    drawCirra(ctx, 400, 195, 1.05, 'focused');
+    // Wand stirring above bowl
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(385, 200); ctx.lineTo(330, 200); ctx.stroke();
+    ctx.fillStyle = '#ffd966';
+    ctx.font = '14px serif';
+    ctx.fillText('✦', 322, 205);
+    ctx.restore();
+  }
+
+  // ============ PAGE 4: THE DISASTER ============
+  function drawPage4(ctx, w, h) {
+    drawKitchenBackground(ctx, w, h, true);
+    // Golden splatter on wall
+    watercolorWash(ctx, 100, 80, 120, 90, '#ffd966', 0.6, 55);
+    watercolorWash(ctx, 150, 130, 70, 60, '#ffcc44', 0.5, 56);
+    // More splatter drips
+    ctx.fillStyle = 'rgba(255,217,102,0.7)';
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      ctx.arc(80 + i*30, 60 + Math.sin(i*1.5)*40, 4 + (i%3), 0, Math.PI*2);
+      ctx.fill();
+    }
+    // Tilted bowl
+    ctx.save();
+    ctx.translate(260, 220);
+    ctx.rotate(0.4);
+    ctx.fillStyle = '#fdfdfd';
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 55, 16, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-55, 0);
+    ctx.bezierCurveTo(-50, 50, 50, 50, 55, 0);
+    ctx.fill(); ctx.stroke();
+    // Sunshine pouring out
+    ctx.fillStyle = 'rgba(255,217,102,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(35, 5, 30, 8, 0.3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // Sunshine spilling toward floor
+    watercolorWash(ctx, 320, 260, 100, 30, '#ffd966', 0.7, 60);
+    // Cumulus drenched in gold
+    drawCumulus(ctx, 290, 215, 1.0, 'sticky');
+    // Drops on Cumulus
+    ctx.fillStyle = 'rgba(255,217,102,0.9)';
+    [[285,205],[295,210],[280,220],[300,213]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 2.5, 0, Math.PI*2); ctx.fill();
+    });
+    // Cirra horrified
+    drawCirra(ctx, 400, 190, 1.05, 'horror');
+    // Hands up
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(408, 195); ctx.lineTo(430, 165); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(392, 195); ctx.lineTo(370, 165); ctx.stroke();
+    ctx.restore();
+    // Dropped wand
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)';
+    ctx.lineWidth = 2.5;
+    ctx.translate(360, 260);
+    ctx.rotate(-0.6);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(20, 0); ctx.stroke();
+    ctx.fillStyle = '#ffd966';
+    ctx.font = '12px serif';
+    ctx.fillText('✦', 18, 4);
+    ctx.restore();
+    // Sympathetic rain cloud outside window
+    ctx.save();
+    softCloud(ctx, 410, 75, 0.5, 'rgba(140,140,170,0.85)', 1);
+    // tiny eyes on cloud
+    ctx.fillStyle = '#2a1a0a';
+    ctx.beginPath(); ctx.arc(406, 73, 1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(414, 73, 1, 0, Math.PI*2); ctx.fill();
+    // tiny mouth
+    ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(410, 78, 1.5, 0.1, Math.PI - 0.1); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ============ PAGE 5: TRYING AGAIN ============
+  function drawPage5(ctx, w, h) {
+    drawKitchenBackground(ctx, w, h, true);
+    // Faint golden stains still on wall
+    watercolorWash(ctx, 100, 90, 80, 60, '#ffd966', 0.18, 70);
+    // Shelf with Cumulus on it
+    ctx.fillStyle = 'rgba(180,140,80,0.7)';
+    ctx.fillRect(20, 80, 100, 5);
+    // Cumulus on shelf, slightly golden, offended
+    drawCumulus(ctx, 65, 65, 0.85, 'offended');
+    // Tiny golden tinge
+    ctx.fillStyle = 'rgba(255,217,102,0.25)';
+    ctx.beginPath(); ctx.arc(65, 65, 16, 0, Math.PI*2); ctx.fill();
+    // "NOT A BOWL" sign in front
+    ctx.save();
+    ctx.translate(65, 92);
+    ctx.rotate(-0.05);
+    ctx.fillStyle = '#fff5dc';
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(-26, -8, 52, 16);
+    ctx.strokeRect(-26, -8, 52, 16);
+    ctx.fillStyle = '#5a3a18';
+    ctx.font = '600 9px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('NOT A BOWL', 0, 3);
+    ctx.restore();
+    // Glowing mixing bowl
+    ctx.save();
+    // glow halo
+    const glow = ctx.createRadialGradient(280, 220, 5, 280, 220, 90);
+    glow.addColorStop(0, 'rgba(255,217,102,0.55)');
+    glow.addColorStop(1, 'rgba(255,217,102,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(180, 130, 200, 200);
+    // bowl
+    ctx.fillStyle = '#fdfdfd';
+    ctx.strokeStyle = 'rgba(80,40,20,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(280, 220, 60, 18, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(220, 220);
+    ctx.bezierCurveTo(225, 270, 335, 270, 340, 220);
+    ctx.fill(); ctx.stroke();
+    // golden swirl inside
+    ctx.fillStyle = 'rgba(255,217,102,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(280, 222, 50, 12, 0, 0, Math.PI*2);
+    ctx.fill();
+    // sparkles above
+    ctx.fillStyle = '#fff8dc';
+    ctx.font = '14px serif';
+    ['✦','✧','✦','✧','✦'].forEach((s, i) => {
+      ctx.fillText(s, 240 + i*22, 195 - Math.sin(i)*10);
+    });
+    ctx.restore();
+    // Cirra with two-handed wand grip, focused-with-small-smile
+    drawCirra(ctx, 410, 195, 1.05, 'focused');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,40,20,0.7)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(395, 200); ctx.lineTo(335, 205); ctx.stroke();
+    ctx.fillStyle = '#ffd966';
+    ctx.font = '14px serif';
+    ctx.fillText('✦', 327, 210);
+    ctx.restore();
+    // Sweat bead
+    ctx.fillStyle = 'rgba(120,180,255,0.7)';
+    ctx.beginPath();
+    ctx.arc(424, 180, 2, 0, Math.PI*2); ctx.fill();
+  }
+
+  // ============ PAGE 6: THE DELIVERY ============
+  function drawPage6(ctx, w, h) {
+    // Bright sunny sky
+    watercolorWash(ctx, 250, 100, 600, 250, '#ffe8b8', 0.85, 81);
+    watercolorWash(ctx, 250, 60, 500, 150, '#ffd680', 0.6, 82);
+    // Big sun
+    ctx.save();
+    const sunGrad = ctx.createRadialGradient(250, 90, 5, 250, 90, 80);
+    sunGrad.addColorStop(0, 'rgba(255,240,150,1)');
+    sunGrad.addColorStop(0.4, 'rgba(255,217,102,0.85)');
+    sunGrad.addColorStop(1, 'rgba(255,217,102,0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(150, 0, 200, 180);
+    ctx.fillStyle = '#fff8b8';
+    ctx.beginPath();
+    ctx.arc(250, 90, 35, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // Soft pink and white clouds at edges
+    softCloud(ctx, 60, 60, 0.9, 'rgba(255,240,240,0.9)', 1);
+    softCloud(ctx, 440, 50, 0.9, 'rgba(255,240,240,0.9)', 1);
+    softCloud(ctx, 80, 130, 0.6, 'rgba(255,225,235,0.8)', 1);
+    softCloud(ctx, 420, 130, 0.6, 'rgba(255,225,235,0.8)', 1);
+    // Rainbow at the edge
+    ctx.save();
+    const rainbowColors = ['#ff8888','#ffb86b','#ffd966','#88dd88','#88c8ee','#aa88dd'];
+    rainbowColors.forEach((c, i) => {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(440, 200, 100 - i*5, Math.PI*1.1, Math.PI*1.7);
+      ctx.stroke();
+    });
+    ctx.restore();
+    // Garden below
+    watercolorWash(ctx, 250, 270, 500, 60, '#a8d888', 0.85, 91);
+    // Tiny party tables
+    ctx.fillStyle = '#fff5dc';
+    ctx.fillRect(150, 250, 30, 8);
+    ctx.fillRect(220, 255, 30, 8);
+    ctx.fillRect(290, 250, 30, 8);
+    // Bunting
+    ctx.strokeStyle = 'rgba(180,140,80,0.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(140, 235); ctx.quadraticCurveTo(250, 220, 360, 235); ctx.stroke();
+    ['#ff88cc','#ffd966','#88dd88','#88c8ee','#ff88cc','#ffd966'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(150 + i*40, 230);
+      ctx.lineTo(155 + i*40, 240);
+      ctx.lineTo(160 + i*40, 230);
+      ctx.closePath();
+      ctx.fill();
+    });
+    // Tiny Tobias with arms up
+    ctx.save();
+    ctx.fillStyle = '#5a3a18';
+    // body
+    ctx.fillRect(245, 255, 6, 14);
+    // head
+    ctx.fillStyle = '#fde6cf';
+    ctx.beginPath(); ctx.arc(248, 252, 4, 0, Math.PI*2); ctx.fill();
+    // party hat
+    ctx.fillStyle = '#ff88cc';
+    ctx.beginPath();
+    ctx.moveTo(245, 250); ctx.lineTo(248, 244); ctx.lineTo(251, 250); ctx.closePath();
+    ctx.fill();
+    // arms up
+    ctx.strokeStyle = '#fde6cf';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(246, 258); ctx.lineTo(241, 252); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(250, 258); ctx.lineTo(255, 252); ctx.stroke();
+    ctx.restore();
+    // Cirra leaning out of sky kitchen window upper area
+    ctx.save();
+    // cloud platform she's on
+    softCloud(ctx, 100, 200, 0.7, 'rgba(255,252,245,0.9)', 1);
+    drawCirra(ctx, 100, 180, 0.85, 'happy');
+    // hands clasped
+    ctx.fillStyle = '#fde6cf';
+    ctx.beginPath(); ctx.arc(100, 200, 4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    // Cumulus beside her
+    drawCumulus(ctx, 130, 200, 0.6, 'content');
+  }
+
+  // ============ PAGE 7: THE END ============
+  function drawPage7(ctx, w, h) {
+    // Sunset kitchen — warm peach light
+    ctx.fillStyle = '#fde0c0';
+    ctx.fillRect(0, 0, w, h);
+    watercolorWash(ctx, 250, 150, 600, 350, '#f8c8a0', 0.5, 99);
+    watercolorWash(ctx, 100, 80, 200, 150, '#ffcc88', 0.4, 100);
+    // Counter
+    ctx.fillStyle = '#d4a878';
+    ctx.fillRect(0, h*0.7, w, h*0.3);
+    watercolorWash(ctx, w/2, h*0.78, w*1.1, h*0.25, '#b8845c', 0.5, 14);
+    // Window with sunset
+    ctx.save();
+    ctx.fillStyle = '#ffb088';
+    ctx.fillRect(355, 40, 110, 110);
+    // Sunset gradient inside window
+    const sgrad = ctx.createLinearGradient(355, 40, 355, 150);
+    sgrad.addColorStop(0, '#ffd0a0');
+    sgrad.addColorStop(0.5, '#ff9988');
+    sgrad.addColorStop(1, '#cc88aa');
+    ctx.fillStyle = sgrad;
+    ctx.fillRect(355, 40, 110, 110);
+    // Tiny stars
+    ctx.fillStyle = '#fff8dc';
+    ctx.font = '10px serif';
+    ['✦','✧','✦'].forEach((s, i) => ctx.fillText(s, 370 + i*30, 55 + i*5));
+    // Window frame
+    ctx.strokeStyle = '#5a3a18';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(355, 40, 110, 110);
+    ctx.beginPath();
+    ctx.moveTo(355 + 55, 40); ctx.lineTo(355 + 55, 150);
+    ctx.moveTo(355, 40 + 55); ctx.lineTo(465, 40 + 55);
+    ctx.stroke();
+    ctx.restore();
+    // Cirra sitting on counter
+    drawCirra(ctx, 180, 180, 1.1, 'peaceful');
+    // Letter in her hands
+    ctx.save();
+    ctx.translate(180, 220);
+    ctx.rotate(0.1);
+    ctx.fillStyle = '#fff5dc';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(-22, -10, 44, 22);
+    ctx.strokeRect(-22, -10, 44, 22);
+    // little drawing inside
+    ctx.fillStyle = '#ffd966';
+    ctx.beginPath(); ctx.arc(-8, 0, 3, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#88c8ee';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(8, 4, 6, Math.PI, 0); ctx.stroke();
+    ctx.restore();
+    // Cumulus asleep in lap
+    drawCumulus(ctx, 220, 235, 0.85, 'sleeping');
+    // On counter beside: jar
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(80, 215, 18, 22);
+    ctx.strokeRect(80, 215, 18, 22);
+    ctx.fillStyle = '#fff8dc';
+    ctx.fillRect(81, 222, 16, 14);
+    ctx.fillStyle = '#b8845c';
+    ctx.fillRect(79, 213, 20, 4);
+    // Recipe book
+    ctx.fillStyle = '#cc8866';
+    ctx.fillRect(105, 225, 30, 20);
+    ctx.strokeRect(105, 225, 30, 20);
+    // stain on book
+    ctx.fillStyle = 'rgba(255,217,102,0.5)';
+    ctx.beginPath(); ctx.arc(118, 232, 4, 0, Math.PI*2); ctx.fill();
+    // Golden paw print on counter
+    ctx.fillStyle = 'rgba(255,217,102,0.6)';
+    ctx.beginPath(); ctx.arc(290, 235, 3, 0, Math.PI*2); ctx.fill();
+    [[287,231],[293,231],[285,234],[295,234]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 1.2, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  // ============ DRAW DISPATCHER ============
+  const drawFns = [drawPage0, drawPage1, drawPage2, drawPage3, drawPage4, drawPage5, drawPage6, drawPage7];
+  const drawn = new Array(8).fill(false);
+
+  function drawPageIllustration(pageNum) {
+    if (drawn[pageNum]) return;
+    const canvas = document.getElementById('canvas-' + pageNum);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    drawFns[pageNum](ctx, canvas.width, canvas.height);
+    drawn[pageNum] = true;
+  }
+
+  // ============ NAVIGATION ============
+  let currentPage = 0;
+  const totalPages = 8;
+
+  function showPage(pageNum) {
+    document.querySelectorAll('.book-page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + pageNum);
+    if (!el) return;
+    el.classList.add('active');
+    currentPage = pageNum;
+    document.getElementById('prev-btn').disabled = currentPage === 0;
+    document.getElementById('next-btn').disabled = currentPage === totalPages - 1;
+    document.getElementById('page-counter').textContent =
+      currentPage === 0 ? '📖 Cover' : `Page ${currentPage} of ${totalPages - 1}`;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentPage);
+    });
+    drawPageIllustration(pageNum);
+    playPageTurn();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextPage() { if (currentPage < totalPages - 1) showPage(currentPage + 1); }
+  function prevPage() { if (currentPage > 0) showPage(currentPage - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
+  });
+
+  // ============ PROGRESS DOTS ============
+  const dotsEl = document.getElementById('progress-dots');
+  for (let i = 0; i < totalPages; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.addEventListener('click', () => showPage(i));
+    dotsEl.appendChild(d);
+  }
+
+  // ============ PAGE TURN SOUND ============
+  let audioCtx = null;
+  function playPageTurn() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.18, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const fade = 1 - i / data.length;
+        data[i] = (Math.random() * 2 - 1) * fade * 0.15;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2000;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.4;
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start();
+    } catch(e) {}
+  }
+
+  // ============ INIT ============
+  showPage(0);
+</script>
+</body>
+</html>

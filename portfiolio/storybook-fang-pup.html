@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fang and the Very Loud Pup 🐺</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐺</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Press+Start+2P&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: #fdf6e8; background-image: radial-gradient(circle at 50% 50%, transparent 60%, rgba(180,140,80,0.10) 100%), radial-gradient(rgba(180,140,80,0.05) 1px, transparent 1px); background-size: auto, 12px 12px; font-family: 'Nunito', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; color: #5a3a18; }
+  .back-to-portfolio { position: fixed; top: 16px; left: 16px; background: rgba(255,204,102,0.92); color: #5a3a18; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.85rem; padding: 8px 16px; border-radius: 20px; text-decoration: none; box-shadow: 0 2px 10px rgba(180,140,80,0.3); transition: all 0.2s ease; z-index: 100; }
+  .back-to-portfolio:hover { transform: translateY(-2px); }
+  .book-page { max-width: 580px; width: 95%; margin: 0 auto; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px 40px; display: none; }
+  .book-page.active { display: flex; animation: pageIn 0.5s ease; }
+  @keyframes pageIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+  .page-canvas { width: 500px; max-width: 100%; height: auto; border-radius: 16px; box-shadow: 0 8px 30px rgba(180,140,80,0.25); margin-bottom: 32px; background: #fdf6e8; }
+  .story-text { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: #5a3a18; text-align: center; line-height: 1.7; max-width: 480px; padding: 0 20px; white-space: pre-line; }
+  .book-title { font-family: 'Press Start 2P', cursive; color: #5a3a18; font-size: 1.05rem; text-align: center; margin-top: 8px; line-height: 1.5; text-shadow: 2px 2px 0 rgba(255,204,102,0.5); }
+  .book-subtitle { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: #b8845c; margin-top: 4px; }
+  .end-text { font-family: 'Press Start 2P', cursive; color: #b8845c; font-size: 1.1rem; text-align: center; margin-top: 18px; }
+  .credit { font-family: 'Dancing Script', cursive; font-size: 1.3rem; color: #8a6a3a; text-align: center; margin-top: 6px; }
+  .credit-small { font-family: 'Nunito', sans-serif; font-size: 0.85rem; color: #b8a070; text-align: center; margin-top: 6px; }
+  .nav-fixed { position: sticky; bottom: 0; width: 100%; background: linear-gradient(to top, #fdf6e8, rgba(253,246,232,0.85) 70%, transparent); padding: 20px 10px 16px; display: flex; flex-direction: column; align-items: center; z-index: 50; }
+  .nav-buttons { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .nav-btn { background: #ffcc66; border: none; border-radius: 50px; padding: 12px 28px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; color: #5a3a18; cursor: pointer; box-shadow: 0 4px 12px rgba(180,140,80,0.3); transition: all 0.2s ease; }
+  .nav-btn:hover:not(:disabled) { transform: translateY(-2px); background: #ffd980; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-counter { font-family: 'Nunito', sans-serif; font-size: 0.85rem; color: #b8a070; margin-top: 16px; font-weight: 700; }
+  .progress-dots { display: flex; gap: 8px; margin-top: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d4b880; transition: all 0.3s ease; cursor: pointer; }
+  .dot.active { background: #ffcc66; transform: scale(1.4); box-shadow: 0 0 8px rgba(255,204,102,0.6); }
+  @media (max-width: 600px) { .book-title { font-size: 0.85rem; } .story-text { font-size: 1.25rem; } }
+</style>
+</head>
+<body>
+<a href="noras-studio.html" class="back-to-portfolio">← Back to Nora's Studio</a>
+
+<div class="book-page" id="page-0">
+  <canvas class="page-canvas" id="canvas-0" width="500" height="300"></canvas>
+  <div class="book-title">FANG AND THE<br>VERY LOUD PUP</div>
+  <div class="book-subtitle">~ A Wolf Pack Story ~</div>
+</div>
+
+<div class="book-page" id="page-1">
+  <canvas class="page-canvas" id="canvas-1" width="500" height="300"></canvas>
+  <div class="story-text">Moon decided today was the day she learned to howl.
+
+She had been practicing.
+
+The practice sounded like a question mark.
+
+"What was that?" asked Grey.
+
+"Howling," said Moon, with great confidence.</div>
+</div>
+
+<div class="book-page" id="page-2">
+  <canvas class="page-canvas" id="canvas-2" width="500" height="300"></canvas>
+  <div class="story-text">Night one.
+
+Moon practiced.
+
+The forest woke up.
+
+An owl filed a complaint.
+
+Fang pulled her ears down.
+
+Moon did not stop.</div>
+</div>
+
+<div class="book-page" id="page-3">
+  <canvas class="page-canvas" id="canvas-3" width="500" height="300"></canvas>
+  <div class="story-text">Night two.
+
+Moon practiced louder.
+
+She had theories about what was wrong with her howl.
+
+All the theories involved more volume.
+
+SHADOW watched from the trees with the expression of someone who had seen many things and this was certainly one of them.</div>
+</div>
+
+<div class="book-page" id="page-4">
+  <canvas class="page-canvas" id="canvas-4" width="500" height="300"></canvas>
+  <div class="story-text">Night three.
+
+Fang sat up.
+
+She padded over to Moon. She sat beside the small pup in the moonlight.
+
+She showed Moon how to howl —
+
+not loud.
+
+Just true.
+
+Just clear.
+
+Just from somewhere real.</div>
+</div>
+
+<div class="book-page" id="page-5">
+  <canvas class="page-canvas" id="canvas-5" width="500" height="300"></canvas>
+  <div class="story-text">Moon tried again.
+
+Small.
+
+Wobbly.
+
+Real.
+
+A real howl.
+
+Not perfect. Not loud.
+
+Real.</div>
+</div>
+
+<div class="book-page" id="page-6">
+  <canvas class="page-canvas" id="canvas-6" width="500" height="300"></canvas>
+  <div class="story-text">From the distance — Grey's howl answered.
+
+Then Ivory's.
+
+Then SHADOW's, from somewhere impossibly far.
+
+The forest, answering.</div>
+</div>
+
+<div class="book-page" id="page-7">
+  <canvas class="page-canvas" id="canvas-7" width="500" height="300"></canvas>
+  <div class="story-text">Moon stared at where the howls had come from.
+
+Then at Fang.
+
+"They heard me," said Moon.
+
+"They always would have," said Fang. "You just had to find your real voice first."
+
+Moon curled up against Fang's side.
+
+Fang let her.
+
+The forest was quiet. The moon was full.</div>
+  <div class="end-text">THE END 🐺</div>
+  <div class="credit">Written and illustrated by Nora</div>
+  <div class="credit-small">A Wolf Pack Story — Book 1</div>
+</div>
+
+<div class="nav-fixed">
+  <div class="nav-buttons">
+    <button class="nav-btn" id="prev-btn" onclick="prevPage()">← Previous</button>
+    <button class="nav-btn" id="next-btn" onclick="nextPage()">Next →</button>
+  </div>
+  <div class="page-counter" id="page-counter">📖 Cover</div>
+  <div class="progress-dots" id="progress-dots"></div>
+</div>
+
+<script>
+  function makeRand(seed) { let s = seed; return function() { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function wash(ctx, x, y, w, h, color, opacity, seed) {
+    const r = makeRand(seed || 1);
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacity / 8;
+      ctx.beginPath();
+      ctx.ellipse(x + (r()-0.5)*20, y + (r()-0.5)*20, w/2 + (r()-0.5)*10, h/2 + (r()-0.5)*10, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawForestNight(ctx, w, h) {
+    // Dark blue night sky
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0a0a30');
+    grad.addColorStop(0.5, '#1a1a4a');
+    grad.addColorStop(1, '#0a1a1a');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+    // Stars
+    ctx.fillStyle = '#fff';
+    const r = makeRand(31);
+    for (let i = 0; i < 40; i++) {
+      const x = r()*w, y = r()*h*0.6;
+      ctx.globalAlpha = 0.4 + r()*0.5;
+      ctx.beginPath(); ctx.arc(x, y, r()*1.2 + 0.5, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Moon
+    const moonGrad = ctx.createRadialGradient(420, 60, 5, 420, 60, 60);
+    moonGrad.addColorStop(0, 'rgba(255,255,240,1)');
+    moonGrad.addColorStop(0.4, 'rgba(255,250,220,0.6)');
+    moonGrad.addColorStop(1, 'rgba(255,250,220,0)');
+    ctx.fillStyle = moonGrad; ctx.fillRect(360, 0, 120, 120);
+    ctx.fillStyle = '#fff8e0';
+    ctx.beginPath(); ctx.arc(420, 60, 22, 0, Math.PI*2); ctx.fill();
+    // Trees silhouettes
+    ctx.fillStyle = '#0a1a0a';
+    [50, 110, 180, 280, 340, 460].forEach((x, i) => {
+      const tw = 18 + (i%3)*4;
+      const th = 100 + (i%2)*30;
+      ctx.beginPath();
+      ctx.moveTo(x - tw, h - 50);
+      ctx.lineTo(x, h - 50 - th);
+      ctx.lineTo(x + tw, h - 50);
+      ctx.closePath(); ctx.fill();
+      // trunk
+      ctx.fillRect(x - 3, h - 70, 6, 30);
+    });
+    // Ground
+    ctx.fillStyle = '#0a1a0a';
+    ctx.fillRect(0, h - 50, w, 50);
+    wash(ctx, w/2, h - 30, w*1.2, 60, '#1a3a1a', 0.6, 22);
+  }
+
+  // Wolf
+  function drawWolf(ctx, cx, cy, scale, color, mode) {
+    ctx.save();
+    const s = scale;
+    ctx.strokeStyle = 'rgba(40,30,30,0.7)';
+    ctx.lineWidth = 1.2*s;
+    // body
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.ellipse(cx, cy + 5*s, 30*s, 16*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // legs
+    ctx.fillRect(cx - 18*s, cy + 12*s, 5*s, 14*s);
+    ctx.fillRect(cx - 8*s, cy + 12*s, 5*s, 14*s);
+    ctx.fillRect(cx + 6*s, cy + 12*s, 5*s, 14*s);
+    ctx.fillRect(cx + 16*s, cy + 12*s, 5*s, 14*s);
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(cx + 28*s, cy + 2*s);
+    ctx.quadraticCurveTo(cx + 45*s, cy - 5*s, cx + 50*s, cy + 8*s);
+    ctx.quadraticCurveTo(cx + 38*s, cy + 5*s, cx + 28*s, cy + 8*s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // head
+    ctx.beginPath(); ctx.ellipse(cx - 28*s, cy - 5*s, 14*s, 12*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // snout
+    ctx.beginPath();
+    ctx.moveTo(cx - 38*s, cy - 5*s);
+    ctx.lineTo(cx - 48*s, cy - 2*s);
+    ctx.lineTo(cx - 44*s, cy + 4*s);
+    ctx.lineTo(cx - 36*s, cy + 2*s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // ears
+    ctx.beginPath();
+    ctx.moveTo(cx - 33*s, cy - 14*s); ctx.lineTo(cx - 36*s, cy - 22*s); ctx.lineTo(cx - 28*s, cy - 16*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 24*s, cy - 14*s); ctx.lineTo(cx - 22*s, cy - 22*s); ctx.lineTo(cx - 18*s, cy - 16*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // eye
+    if (mode === 'sleeping') {
+      ctx.strokeStyle = '#2a1a0a'; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.arc(cx - 30*s, cy - 5*s, 1.5*s, Math.PI, 0); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ffd966';
+      ctx.beginPath(); ctx.arc(cx - 30*s, cy - 5*s, 2*s, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2a1a0a';
+      ctx.beginPath(); ctx.arc(cx - 30*s, cy - 5*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+    }
+    // nose
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(cx - 47*s, cy - 1*s, 1.3*s, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Moon the pup
+  function drawPup(ctx, cx, cy, scale, mode) {
+    ctx.save();
+    const s = scale;
+    ctx.strokeStyle = 'rgba(40,30,30,0.7)';
+    ctx.lineWidth = 1.2*s;
+    // body
+    ctx.fillStyle = '#d8d8e8';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 4*s, 16*s, 10*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // legs
+    ctx.fillRect(cx - 10*s, cy + 8*s, 4*s, 10*s);
+    ctx.fillRect(cx - 4*s, cy + 8*s, 4*s, 10*s);
+    ctx.fillRect(cx + 2*s, cy + 8*s, 4*s, 10*s);
+    ctx.fillRect(cx + 8*s, cy + 8*s, 4*s, 10*s);
+    // tail (wagging)
+    ctx.beginPath();
+    ctx.moveTo(cx + 14*s, cy + 2*s);
+    ctx.quadraticCurveTo(cx + 22*s, cy - 6*s, cx + 26*s, cy + 4*s);
+    ctx.quadraticCurveTo(cx + 20*s, cy + 4*s, cx + 14*s, cy + 6*s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // head
+    ctx.beginPath(); ctx.ellipse(cx - 14*s, cy - 3*s, 10*s, 9*s, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // snout
+    ctx.beginPath();
+    ctx.moveTo(cx - 22*s, cy - 3*s);
+    ctx.lineTo(cx - 28*s, cy - 1*s);
+    ctx.lineTo(cx - 25*s, cy + 3*s);
+    ctx.lineTo(cx - 20*s, cy + 2*s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // ears (oversized)
+    ctx.beginPath();
+    ctx.moveTo(cx - 18*s, cy - 10*s); ctx.lineTo(cx - 22*s, cy - 18*s); ctx.lineTo(cx - 14*s, cy - 12*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 12*s, cy - 11*s); ctx.lineTo(cx - 10*s, cy - 18*s); ctx.lineTo(cx - 6*s, cy - 12*s); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    if (mode === 'howling') {
+      // mouth open in O
+      ctx.fillStyle = '#2a1a0a';
+      ctx.beginPath(); ctx.arc(cx - 26*s, cy + 1*s, 1.5*s, 0, Math.PI*2); ctx.fill();
+      // tilt face up — small extra arc
+    }
+    // big eyes
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(cx - 16*s, cy - 4*s, 2*s, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - 12*s, cy - 4*s, 2*s, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#2a1a0a';
+    ctx.beginPath(); ctx.arc(cx - 16*s, cy - 4*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - 12*s, cy - 4*s, 0.8*s, 0, Math.PI*2); ctx.fill();
+    // nose
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(cx - 27*s, cy, 1*s, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHowlSound(ctx, x, y, size, label) {
+    ctx.save();
+    ctx.strokeStyle = '#ffd966';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(x, y, (i+1) * size, -Math.PI*0.6, -Math.PI*0.4);
+      ctx.stroke();
+    }
+    if (label) {
+      ctx.fillStyle = '#ffd966';
+      ctx.font = '600 14px "Dancing Script", cursive';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y - size*4);
+    }
+    ctx.restore();
+  }
+
+  // ============ PAGES ============
+  function drawPage0(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    // Moon the pup howling small
+    drawPup(ctx, 180, 200, 1.4, 'howling');
+    drawHowlSound(ctx, 130, 180, 8, 'AWOOO?');
+    // Fang with pillow over head
+    drawWolf(ctx, 350, 215, 1.0, '#c8c8d8', 'sleeping');
+    // pillow shape over Fang's head
+    ctx.fillStyle = '#fff5dc';
+    ctx.strokeStyle = 'rgba(80,40,20,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(310, 200, 22, 12, 0.1, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    // Title scroll
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,250,235,0.95)';
+    ctx.strokeStyle = 'rgba(180,140,80,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(250, 35, 220, 25, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a3a18';
+    ctx.font = '700 18px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText("Fang and the Loud Pup", 250, 42);
+    ctx.restore();
+  }
+  function drawPage1(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    drawPup(ctx, 200, 215, 1.5, 'howling');
+    drawHowlSound(ctx, 140, 195, 10, 'awoo?');
+    // Grey wolf looking confused beside
+    drawWolf(ctx, 360, 220, 1.0, '#888899', 'normal');
+    // question mark above Grey
+    ctx.fillStyle = '#fff';
+    ctx.font = '24px serif'; ctx.textAlign = 'center';
+    ctx.fillText('?', 380, 175);
+  }
+  function drawPage2(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    drawPup(ctx, 220, 215, 1.5, 'howling');
+    drawHowlSound(ctx, 160, 190, 12, 'AWOOOO!');
+    // Owl in tree complaining
+    ctx.fillStyle = '#5a4a3a';
+    ctx.beginPath(); ctx.ellipse(420, 90, 14, 16, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(416, 86, 4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(424, 86, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(416, 86, 1.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(424, 86, 1.5, 0, Math.PI*2); ctx.fill();
+    // angry owl face — frown
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(420, 95, 3, Math.PI + 0.3, -0.3); ctx.stroke();
+    // Fang with paws over ears
+    drawWolf(ctx, 380, 230, 0.95, '#c8c8d8', 'sleeping');
+  }
+  function drawPage3(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    drawPup(ctx, 200, 215, 1.6, 'howling');
+    drawHowlSound(ctx, 130, 185, 14, 'AWOOOOO!!!');
+    // SHADOW between trees — eyes glowing
+    ctx.fillStyle = '#ffd966';
+    ctx.beginPath(); ctx.arc(420, 200, 3, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(430, 200, 3, 0, Math.PI*2); ctx.fill();
+    // dark wolf shape
+    ctx.fillStyle = '#0a0a14';
+    ctx.beginPath(); ctx.ellipse(425, 220, 18, 12, 0, 0, Math.PI*2); ctx.fill();
+  }
+  function drawPage4(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    // Fang and Moon sitting side by side under big moon
+    drawWolf(ctx, 200, 215, 1.0, '#c8c8d8', 'normal');
+    drawPup(ctx, 280, 220, 1.2, 'normal');
+    // Fang demonstrating — gentle howl arcs
+    drawHowlSound(ctx, 160, 195, 6);
+  }
+  function drawPage5(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    // Moon alone, head tilted up, gentle
+    drawPup(ctx, 250, 215, 1.6, 'howling');
+    // small wobbly howl arc
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,217,102,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(180, 190, 12, -Math.PI*0.6, -Math.PI*0.4);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,217,102,0.8)';
+    ctx.font = '600 14px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('aawoo...', 180, 160);
+  }
+  function drawPage6(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    // Moon center with multiple howls returning from forest
+    drawPup(ctx, 250, 220, 1.4, 'howling');
+    // 3 distant howls coming back — arcs from edges
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,217,102,0.6)';
+    ctx.lineWidth = 1.5;
+    [50, 460, 240].forEach((x, i) => {
+      ctx.beginPath();
+      ctx.arc(x, 100 + i*15, 18, -Math.PI*0.6, -Math.PI*0.4);
+      ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(255,217,102,0.8)';
+    ctx.font = '600 14px "Dancing Script", cursive';
+    ctx.textAlign = 'center';
+    ctx.fillText('awooo...', 50, 80);
+    ctx.fillText('awooo...', 460, 90);
+    ctx.fillText('...awooo', 240, 70);
+    ctx.restore();
+  }
+  function drawPage7(ctx, w, h) {
+    drawForestNight(ctx, w, h);
+    // Moon curled against Fang's side
+    drawWolf(ctx, 230, 220, 1.2, '#c8c8d8', 'normal');
+    drawPup(ctx, 300, 232, 1.0, 'normal');
+    // Bright full moon especially prominent — already in bg
+    // small heart between them
+    ctx.fillStyle = '#ff88cc';
+    ctx.font = '14px serif'; ctx.textAlign = 'center';
+    ctx.fillText('♡', 270, 180);
+  }
+
+  const drawFns = [drawPage0, drawPage1, drawPage2, drawPage3, drawPage4, drawPage5, drawPage6, drawPage7];
+  const drawn = new Array(8).fill(false);
+  function drawPageIllustration(pageNum) {
+    if (drawn[pageNum]) return;
+    const canvas = document.getElementById('canvas-' + pageNum);
+    if (!canvas) return;
+    drawFns[pageNum](canvas.getContext('2d'), canvas.width, canvas.height);
+    drawn[pageNum] = true;
+  }
+
+  let currentPage = 0;
+  const totalPages = 8;
+  function showPage(pageNum) {
+    document.querySelectorAll('.book-page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + pageNum);
+    if (!el) return;
+    el.classList.add('active');
+    currentPage = pageNum;
+    document.getElementById('prev-btn').disabled = currentPage === 0;
+    document.getElementById('next-btn').disabled = currentPage === totalPages - 1;
+    document.getElementById('page-counter').textContent = currentPage === 0 ? '📖 Cover' : `Page ${currentPage} of ${totalPages - 1}`;
+    document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i === currentPage); });
+    drawPageIllustration(pageNum);
+    playPageTurn();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function nextPage() { if (currentPage < totalPages - 1) showPage(currentPage + 1); }
+  function prevPage() { if (currentPage > 0) showPage(currentPage - 1); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
+  });
+  const dotsEl = document.getElementById('progress-dots');
+  for (let i = 0; i < totalPages; i++) {
+    const d = document.createElement('div'); d.className = 'dot';
+    d.addEventListener('click', () => showPage(i));
+    dotsEl.appendChild(d);
+  }
+  let audioCtx = null;
+  function playPageTurn() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.18, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) { const fade = 1 - i / data.length; data[i] = (Math.random() * 2 - 1) * fade * 0.15; }
+      const src = audioCtx.createBufferSource(); src.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 2000;
+      const gain = audioCtx.createGain(); gain.gain.value = 0.4;
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start();
+    } catch(e) {}
+  }
+  showPage(0);
+</script>
+</body>
+</html>
